@@ -31,6 +31,10 @@ object CarProfiles {
         "aa_audio_route",
     )
 
+    /** Per-car reconnect policy keys, stored inside the profile snapshot. */
+    const val KEY_RECONNECT_MAX_ATTEMPTS = "profile_reconnect_max_attempts"
+    const val KEY_RECONNECT_BASE_DELAY_MS = "profile_reconnect_base_delay_ms"
+
     private fun store(context: Context) = context.getSharedPreferences(PREFS_FILE, Context.MODE_PRIVATE)
     private fun logger(context: Context) = app.x3pro.diagnostics.DiagnosticLogger(context, "car-profiles")
 
@@ -124,6 +128,38 @@ object CarProfiles {
             .forEach { e.remove(it) }
         e.apply()
         logger(context).log("deleted profile '$name'")
+    }
+
+    /**
+     * Reconnect policy saved inside profile [name]'s snapshot: (max attempts,
+     * base delay ms). Returns null when the profile has no policy (service
+     * falls back to its defaults). Values are clamped to sane ranges so a
+     * hand-edited prefs file can't wedge the retry loop.
+     */
+    fun reconnectPolicy(context: Context, name: String): Pair<Int, Long>? {
+        val json = store(context).getString(name, null) ?: return null
+        val snapshot = runCatching { JSONObject(json) }.getOrNull() ?: return null
+        return parseReconnectPolicy(snapshot)
+    }
+
+    /** Parses (and clamps) a policy from a profile snapshot JSON; null when absent or malformed. */
+    internal fun parseReconnectPolicy(snapshot: JSONObject): Pair<Int, Long>? {
+        if (!snapshot.has(KEY_RECONNECT_MAX_ATTEMPTS)) return null
+        val max = snapshot.optInt(KEY_RECONNECT_MAX_ATTEMPTS, 0)
+        val base = snapshot.optLong(KEY_RECONNECT_BASE_DELAY_MS, 0L)
+        if (max !in 1..20) return null
+        return max to base.coerceIn(0L, 30_000L)
+    }
+
+    /** Saves a reconnect policy into profile [name]'s snapshot. */
+    fun setReconnectPolicy(context: Context, name: String, maxAttempts: Int, baseDelayMs: Long) {
+        val key = name.trim()
+        val json = store(context).getString(key, null) ?: return
+        val snapshot = runCatching { JSONObject(json) }.getOrNull() ?: return
+        snapshot.put(KEY_RECONNECT_MAX_ATTEMPTS, maxAttempts.coerceIn(1, 20))
+        snapshot.put(KEY_RECONNECT_BASE_DELAY_MS, baseDelayMs.coerceIn(0L, 30_000L))
+        store(context).edit().putString(key, snapshot.toString()).apply()
+        logger(context).log("reconnect policy for '$key': max=$maxAttempts base=${baseDelayMs}ms")
     }
 }
 

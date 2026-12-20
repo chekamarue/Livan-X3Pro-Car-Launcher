@@ -53,6 +53,11 @@
     <string name="set_profile_delete">حذف</string>
     <string name="set_profile_loaded">تم تحميل «%1$s» — تتم إعادة الاتصال إذا كان Android Auto نشطًا</string>
     <string name="set_profile_deleted">تم حذف «%1$s»</string>
+    <string name="set_profile_reconnect_policy">سياسة إعادة الاتصال</string>
+    <string name="set_profile_reconnect_policy_info">عدد مرات إعادة محاولة اتصال النقل وزمن الأساس. يتضاعف الزمن مع كل محاولة.</string>
+    <string name="set_profile_reconnect_attempts_hint">عدد المحاولات (1–20، الافتراضي 4)</string>
+    <string name="set_profile_reconnect_delay_hint">زمن الأساس بالميلي ثانية (الافتراضي 2000)</string>
+    <string name="set_profile_reconnect_saved">تم حفظ سياسة إعادة الاتصال لـ «%1$s»</string>
     <string name="set_save">حفظ</string>
     <string name="set_cancel">إلغاء</string>
     <string name="set_close">إغلاق</string>

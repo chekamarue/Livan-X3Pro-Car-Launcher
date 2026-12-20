@@ -253,14 +253,56 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
             val context = requireContext()
             android.app.AlertDialog.Builder(context)
                 .setTitle(name)
-                .setItems(arrayOf(getString(R.string.set_profile_load), getString(R.string.set_profile_delete))) { _, which ->
-                    if (which == 0) {
-                        CarProfiles.loadProfile(context, name)
-                        Toast.makeText(context, context.getString(R.string.set_profile_loaded, name), Toast.LENGTH_SHORT).show()
-                    } else {
-                        CarProfiles.deleteProfile(context, name)
-                        Toast.makeText(context, context.getString(R.string.set_profile_deleted, name), Toast.LENGTH_SHORT).show()
+                .setItems(arrayOf(
+                    getString(R.string.set_profile_load),
+                    getString(R.string.set_profile_delete),
+                    getString(R.string.set_profile_reconnect_policy),
+                )) { _, which ->
+                    when (which) {
+                        0 -> {
+                            CarProfiles.loadProfile(context, name)
+                            Toast.makeText(context, context.getString(R.string.set_profile_loaded, name), Toast.LENGTH_SHORT).show()
+                        }
+                        1 -> {
+                            CarProfiles.deleteProfile(context, name)
+                            Toast.makeText(context, context.getString(R.string.set_profile_deleted, name), Toast.LENGTH_SHORT).show()
+                        }
+                        2 -> promptReconnectPolicy(context, name)
                     }
+                }
+                .setNegativeButton(R.string.set_cancel, null)
+                .show()
+        }
+
+        /** Per-profile reconnect policy: retry count + base delay (exponential backoff from there). */
+        private fun promptReconnectPolicy(context: android.content.Context, name: String) {
+            val existing = CarProfiles.reconnectPolicy(context, name)
+            val attemptsInput = android.widget.EditText(context).apply {
+                inputType = android.text.InputType.TYPE_CLASS_NUMBER
+                setHint(R.string.set_profile_reconnect_attempts_hint)
+                existing?.let { setText(it.first.toString()) }
+            }
+            val delayInput = android.widget.EditText(context).apply {
+                inputType = android.text.InputType.TYPE_CLASS_NUMBER
+                setHint(R.string.set_profile_reconnect_delay_hint)
+                existing?.let { setText(it.second.toString()) }
+            }
+            val layout = android.widget.LinearLayout(context).apply {
+                orientation = android.widget.LinearLayout.VERTICAL
+                val pad = (resources.displayMetrics.density * 16).toInt()
+                setPadding(pad, pad, pad, pad)
+                addView(attemptsInput)
+                addView(delayInput)
+            }
+            android.app.AlertDialog.Builder(context)
+                .setTitle(getString(R.string.set_profile_reconnect_policy))
+                .setView(layout)
+                .setMessage(R.string.set_profile_reconnect_policy_info)
+                .setPositiveButton(R.string.set_save) { _, _ ->
+                    val max = attemptsInput.text.toString().toIntOrNull() ?: 4
+                    val base = delayInput.text.toString().toLongOrNull() ?: 2000L
+                    CarProfiles.setReconnectPolicy(context, name, max, base)
+                    Toast.makeText(context, context.getString(R.string.set_profile_reconnect_saved, name), Toast.LENGTH_SHORT).show()
                 }
                 .setNegativeButton(R.string.set_cancel, null)
                 .show()

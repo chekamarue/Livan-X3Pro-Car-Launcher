@@ -53,6 +53,11 @@
     <string name="set_profile_delete">Supprimer</string>
     <string name="set_profile_loaded">« %1$s » chargé — reconnexion si AA est actif</string>
     <string name="set_profile_deleted">« %1$s » supprimé</string>
+    <string name="set_profile_reconnect_policy">Politique de reconnexion</string>
+    <string name="set_profile_reconnect_policy_info">Nombre de tentatives de reconnexion du transport et délai de base. Le délai double à chaque tentative.</string>
+    <string name="set_profile_reconnect_attempts_hint">Nombre de tentatives (1–20, défaut 4)</string>
+    <string name="set_profile_reconnect_delay_hint">Délai de base en ms (défaut 2000)</string>
+    <string name="set_profile_reconnect_saved">Politique de reconnexion enregistrée pour « %1$s »</string>
     <string name="set_save">Enregistrer</string>
     <string name="set_cancel">Annuler</string>
     <string name="set_close">Fermer</string>

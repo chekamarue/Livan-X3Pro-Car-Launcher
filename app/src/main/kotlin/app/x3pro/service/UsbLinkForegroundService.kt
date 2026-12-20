@@ -80,6 +80,10 @@ class UsbLinkForegroundService : Service() {
     // before). Capped and backed off so a permanently-dead link still gives
     // up instead of retrying forever.
     private var transportReconnectAttempts = 0
+    // Per-profile reconnect policy (car profile snapshot keys); see
+    // CarProfiles.reconnectPolicy(). Zero means "use the default".
+    private var profileReconnectMax = 0
+    private var profileReconnectBaseMs = 0L
     // Notification throttle state; see updateNotification()'s coalescing.
     // Written from the read thread (under ConnectionStateHolder's lock) and the
     // main thread (deferred notify) -- volatile so both see each other's writes.
@@ -205,7 +209,15 @@ class UsbLinkForegroundService : Service() {
     /** Loads the saved car profile that matches this car's identity, if any (see CarProfiles). */
     private fun autoLoadProfileFor(identity: String?) {
         runCatching { app.x3pro.settings.CarProfiles.autoLoadFor(this, identity) }
-            .onSuccess { if (it != null) Log.i(TAG, "profile '$it' auto-loaded for '$identity'") }
+            .onSuccess { name ->
+                if (name != null) {
+                    Log.i(TAG, "profile '$name' auto-loaded for '$identity'")
+                    app.x3pro.settings.CarProfiles.reconnectPolicy(this, name)?.let { (max, baseMs) ->
+                        profileReconnectMax = max
+                        profileReconnectBaseMs = baseMs
+                    }
+                }
+            }
     }
 
     private fun beginAdbProbe(accessory: UsbAccessory) {
@@ -375,14 +387,16 @@ class UsbLinkForegroundService : Service() {
 
     private fun scheduleTransportReconnect() {
         val accessory = pendingAccessory ?: return
-        if (transportReconnectAttempts >= MAX_TRANSPORT_RECONNECT_ATTEMPTS) {
+        val max = if (profileReconnectMax > 0) profileReconnectMax else MAX_TRANSPORT_RECONNECT_ATTEMPTS
+        if (transportReconnectAttempts >= max) {
             Log.w(TAG, "scheduleTransportReconnect: giving up after $transportReconnectAttempts attempts")
             stopSelfCleanly()
             return
         }
         transportReconnectAttempts++
-        val delayMs = TRANSPORT_RECONNECT_BASE_DELAY_MS * (1L shl (transportReconnectAttempts - 1))
-        Log.i(TAG, "scheduleTransportReconnect: attempt $transportReconnectAttempts in ${delayMs}ms")
+        val base = if (profileReconnectBaseMs > 0) profileReconnectBaseMs else TRANSPORT_RECONNECT_BASE_DELAY_MS
+        val delayMs = base * (1L shl (transportReconnectAttempts - 1))
+        Log.i(TAG, "scheduleTransportReconnect: attempt $transportReconnectAttempts/$max in ${delayMs}ms")
         val runnable = Runnable {
             transportReconnectRunnable = null
             if (!stopping) beginSession(accessory)

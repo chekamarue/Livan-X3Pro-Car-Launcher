@@ -8,7 +8,7 @@ Status legend: ⏳ planned ▶ in-progress ✅ done 🚫 skipped ❗ blocked
 |---|---|---|---|
 | 0.1 | Intent-URI connect (`x3pro://connect?car=…`) | ✅ done | Phase 0.1 commit |
 | 0.2 | Wi-Fi scan pause while wireless session active | ⏳ planned | |
-| 0.3 | Per-profile reconnect policy (window/attempts) | ⏳ planned | |
+| 0.3 | Per-profile reconnect policy (window/attempts) | ✅ done | Phase 0.3 commit |
 | 0.4 | Media3 controls for radio/Quran (play/pause/skip on car home) | ⏳ planned | |
 | 0.5 | Compatibility database (JSON asset, suggest-only) | ⏳ planned | |
 

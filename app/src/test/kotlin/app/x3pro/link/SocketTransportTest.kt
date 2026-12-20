@@ -37,7 +37,7 @@ class SocketTransportTest {
     }
 
     @Test
-    fun `a throwing handler does not wedge the read loop; the stream still closes on disconnect`() {
+    fun `a throwing handler does not wedge the read loop and the stream still closes on disconnect`() {
         val handled = CountDownLatch(1)
         val closed = CountDownLatch(1)
         val handler = object : AdbTransport.StreamHandler {

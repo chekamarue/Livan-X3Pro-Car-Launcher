@@ -12,6 +12,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import app.x3pro.R
 import com.google.android.material.button.MaterialButton
 
 /**
@@ -44,21 +45,20 @@ class DeveloperToolsActivity : Activity() {
         }
 
         root.addView(TextView(this).apply {
-            text = "Developer tools"
+            text = getString(R.string.ui_dev_title)
             setTextColor(Color.parseColor("#F2F5F7"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 26f)
             setPadding(0, 0, 0, dp(20))
         })
 
-        root.addView(button("Export latest log") { exportLatestLog() })
-        root.addView(button("Save log to Downloads") { saveLogToDownloads() })
-        root.addView(button("Clear logs") { clearLogs() })
+        root.addView(button(getString(R.string.ui_dev_export_log)) { exportLatestLog() })
+        root.addView(button(getString(R.string.ui_dev_save_log)) { saveLogToDownloads() })
+        root.addView(button(getString(R.string.ui_dev_save_bundle)) { saveBundle() })
+        root.addView(button(getString(R.string.ui_dev_clear_logs)) { clearLogs() })
 
-        root.addView(section("Car Preview: shows X3Pro's own car home screen on this phone, " +
-            "same as the car sees it -- tap its Android Auto tile to start (or attach to) a " +
-            "real AA session with decoded video and touch, for testing without the car."))
+        root.addView(section(getString(R.string.ui_dev_preview_section)))
 
-        root.addView(button("Car Preview") {
+        root.addView(button(getString(R.string.ui_dev_preview)) {
             startActivity(Intent(this@DeveloperToolsActivity, app.x3pro.aa.AaPreviewActivity::class.java))
         })
 
@@ -104,35 +104,48 @@ class DeveloperToolsActivity : Activity() {
         val logger = DiagnosticLogger(this, "app")
         val file = logger.latestLogFile()
         if (!file.exists() || file.length() == 0L) {
-            Toast.makeText(this, "No logs yet", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.ui_dev_no_logs), Toast.LENGTH_LONG).show()
             return
         }
         Log.i(TAG, "exportLatestLog: sharing ${file.name} (${file.length()} bytes)")
-        Toast.makeText(this, "Sharing ${file.name}", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, getString(R.string.ui_dev_sharing, file.name), Toast.LENGTH_SHORT).show()
         startActivity(
             Intent.createChooser(
                 logger.shareFileIntent(file),
-                "Share X3Pro logs",
+                getString(R.string.ui_dev_export_log),
             )
         )
     }
 
     private fun clearLogs() {
         DiagnosticLogger.clearAll(this)
-        Toast.makeText(this, "Logs cleared", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, getString(R.string.ui_dev_clear_logs), Toast.LENGTH_SHORT).show()
     }
 
     private fun saveLogToDownloads() {
         val logger = DiagnosticLogger(this, "app")
         val file = logger.latestLogFile()
         if (!file.exists() || file.length() == 0L) {
-            Toast.makeText(this, "No logs yet", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.ui_dev_no_logs), Toast.LENGTH_LONG).show()
             return
         }
         val name = logger.saveToDownloads(file)
         Toast.makeText(
             this,
-            if (name != null) "Saved $name to Downloads" else "Save failed",
+            if (name != null) getString(R.string.ui_dev_saved, name) else getString(R.string.ui_dev_save_failed),
+            Toast.LENGTH_LONG,
+        ).show()
+    }
+
+    private fun saveBundle() {
+        val dir = java.io.File(getExternalFilesDir(null), "bundles")
+        val (snap, trip) = DiagnosticBundle.liveText()
+        val text = DiagnosticBundle.reportText(snap, PerfStats.summary(), CrashMarker.peekLastCrashTrace(this), trip)
+        val file = DiagnosticBundle.write(this, dir, text)
+        val name = DiagnosticLogger(this, "app").saveToDownloads(file)
+        Toast.makeText(
+            this,
+            if (name != null) getString(R.string.ui_dev_saved, name) else getString(R.string.ui_dev_bundle_failed),
             Toast.LENGTH_LONG,
         ).show()
     }

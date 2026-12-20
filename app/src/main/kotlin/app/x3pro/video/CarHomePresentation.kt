@@ -197,12 +197,15 @@ fun buildHomeContent(
     val batteryView = label(15f, HOME_TEXT_LO)
     // Live encoder stats (PerfStats.summary()), shown only while a stream runs.
     val perfView = label(12f, HOME_TEXT_LO).apply { maxLines = 1 }
+    // Last finished trip (TripLogger), kept on the brand row after disconnect.
+    val tripView = label(12f, HOME_TEXT_LO).apply { maxLines = 1 }
     val brandRow = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
         addView(label(17f, HOME_TEXT, bold = true).apply { text = "X3Pro" })
         addView(statusView, LinearLayout.LayoutParams(0, wrap, 1f).apply { marginStart = dp(12); marginEnd = dp(12) })
         addView(batteryView)
+        addView(tripView, LinearLayout.LayoutParams(wrap, wrap).apply { marginStart = dp(12) })
         addView(perfView, LinearLayout.LayoutParams(wrap, wrap).apply { marginStart = dp(12) })
     }
     clockCol.addView(brandRow, LinearLayout.LayoutParams(match, wrap))
@@ -246,11 +249,19 @@ fun buildHomeContent(
 
     // Live GPS speed readout beside the clock; shows "--" until it has a fix
     // (or ever, without location permission -- it checks for itself).
-    hero.addView(SpeedGauge(context), LinearLayout.LayoutParams(dp(150), dp(150)).apply {
+    // Same feed drives the optional over-limit banner (speed_limit_kmh pref).
+    val speedWarning = SpeedLimitWarning(context)
+    val gauge = SpeedGauge(context, onKmh = speedWarning::onKmh)
+    hero.addView(gauge, LinearLayout.LayoutParams(dp(150), dp(150)).apply {
         gravity = Gravity.CENTER_VERTICAL
     })
 
     root.addView(hero)
+
+    root.addView(speedWarning, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
+    speedWarning.setLimit(
+        androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).getInt("speed_limit_kmh", 0)
+    )
 
 
 
@@ -363,6 +374,8 @@ fun buildHomeContent(
             batteryView.text = if (battery != null) context.getString(R.string.car_home_battery, battery) else ""
             val perf = app.x3pro.diagnostics.PerfStats.summary()
             perfView.text = if (perf.contains("fps")) perf else ""
+            val trip = app.x3pro.diagnostics.TripLogger.summary()
+            tripView.text = if (trip.hasData) context.getString(R.string.car_home_trip, trip.distanceM / 1000.0, trip.avgKmh.toInt()) else ""
             refreshMiddle()
             handler.postDelayed(this, 3000)
         }

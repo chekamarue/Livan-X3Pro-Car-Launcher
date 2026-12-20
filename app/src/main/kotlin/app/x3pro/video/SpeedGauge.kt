@@ -9,12 +9,17 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Looper
 import android.util.TypedValue
+import android.view.Gravity
 import android.view.View
+import android.widget.LinearLayout
+import android.widget.TextView
+import app.x3pro.R
 
 /**
  * A circular speed gauge for the car home screen: a 270° arc that fills with
@@ -26,7 +31,7 @@ import android.view.View
  * second lightweight read purely for the display.
  */
 @SuppressLint("ViewConstructor")
-class SpeedGauge(context: Context) : View(context) {
+class SpeedGauge(context: Context, onKmh: (Float) -> Unit = {}) : View(context) {
 
     private val maxKmh = 180f
     private var kmh = 0f
@@ -62,6 +67,7 @@ class SpeedGauge(context: Context) : View(context) {
         // Location.speed is m/s; treat tiny values as stationary noise.
         val v = if (loc.hasSpeed()) loc.speed * 3.6f else 0f
         kmh = if (v < 1.5f) 0f else v
+        onKmh(kmh)
         invalidate()
     }
 
@@ -106,6 +112,62 @@ class SpeedGauge(context: Context) : View(context) {
     private fun hasPermission() =
         context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
             context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+    private fun dp(v: Float) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, resources.displayMetrics)
+}
+
+/** True when the current speed warrants the warning banner (see [SpeedLimitWarning]). */
+internal fun overLimit(kmh: Float, limit: Int): Boolean = limit > 0 && kmh > limit
+
+/**
+ * A small banner over the car home screen: shows the speed-limit the owner
+ * picked in Settings ("Speed limit" > 0) and turns into an over-limit
+ * warning once the GPS speed exceeds it. Without a limit set it stays hidden.
+ */
+@SuppressLint("ViewConstructor")
+class SpeedLimitWarning(context: Context) : LinearLayout(context) {
+
+    private val pill = TextView(context).apply {
+        setTextColor(Color.WHITE)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+        typeface = android.graphics.Typeface.DEFAULT_BOLD
+        includeFontPadding = false
+        setPadding(dp(14f), dp(5f), dp(14f), dp(5f))
+    }
+    private var kmh = 0f
+
+    init {
+        orientation = VERTICAL
+        gravity = Gravity.CENTER_HORIZONTAL
+        visibility = View.GONE
+        addView(pill, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
+    }
+
+    /** Feeds the live GPS speed from [SpeedGauge]'s callback. */
+    fun onKmh(kmh: Float) {
+        this.kmh = kmh
+        refresh()
+    }
+
+    fun setLimit(limit: Int) {
+        refresh(limit = limit)
+    }
+
+    private fun refresh(limit: Int = limitPref()) {
+        if (limit <= 0) { visibility = View.GONE; return }
+        visibility = View.VISIBLE
+        val over = overLimit(kmh, limit)
+        pill.text = if (over) context.getString(R.string.car_speed_over, limit, kmh.toInt())
+        else context.getString(R.string.car_speed_limit, limit)
+        pill.background = GradientDrawable().apply {
+            cornerRadius = dp(999f)
+            setColor(if (over) Color.parseColor("#D9534F") else Color.parseColor("#16191B"))
+        }
+    }
+
+    /** 0 when unset -- "Speed limit" key in the default preferences, written by SettingsActivity. */
+    private fun limitPref(): Int =
+        androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).getInt("speed_limit_kmh", 0)
 
     private fun dp(v: Float) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, resources.displayMetrics)
 }

@@ -177,6 +177,12 @@
         </PreferenceCategory>
 
         <PreferenceCategory android:title="@string/set_cat_connection">
+            <EditTextPreference
+                android:key="speed_limit_kmh"
+                android:title="@string/set_speed_limit_title"
+                android:summary="@string/set_speed_limit_summary"
+                android:inputType="number"
+                android:defaultValue="0" />
             <SwitchPreferenceCompat
                 android:key="auto_start_head_unit_server"
                 android:title="@string/set_auto_start_hus_title"
@@ -187,6 +193,11 @@
                 android:title="@string/set_auto_reconnect_title"
                 android:summary="@string/set_auto_reconnect_summary"
                 android:defaultValue="true" />
+            <SwitchPreferenceCompat
+                android:key="auto_start_session_boot"
+                android:title="@string/set_auto_start_boot_title"
+                android:summary="@string/set_auto_start_boot_summary"
+                android:defaultValue="false" />
             <ListPreference
                 android:key="usb_role_override"
                 android:title="@string/set_usb_role_title"

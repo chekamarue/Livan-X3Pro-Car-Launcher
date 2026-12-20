@@ -10,7 +10,10 @@
     <string name="car_home_not_set">Non défini</string>
     <string name="car_home_now_playing">En cours de lecture</string>
     <string name="car_home_paused">En pause</string>
-    <string name="car_home_battery">Batterie %1$d %%</string>
+    <string name="car_home_battery">Batterie %1$d %%</string>
+    <string name="car_speed_limit">Limite %1$d km/h</string>
+    <string name="car_speed_over">Limite dépassée ! %1$d km/h — vous roulez à %2$d km/h</string>
+    <string name="car_home_trip">Trajet %1$.1f km · moy. %2$d km/h</string>
     <string name="car_date_pattern">EEEE d MMMM yyyy</string>
 
     <string name="car_hijri_date">%1$d %2$s %3$d H</string>

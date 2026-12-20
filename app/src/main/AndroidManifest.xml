@@ -22,6 +22,9 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!-- Boot-time session start (see BootReceiver); the receiver itself is
+         gated on the "Auto-start session on boot" preference. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Without this, ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS silently
          fails on many OEM builds instead of showing the system dialog. -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
@@ -127,6 +130,18 @@
             android:name=".service.UsbLinkForegroundService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice|mediaProjection|microphone|location" />
+
+        <!-- "Auto-start session on boot": reconnect the saved wireless car at
+             boot instead of waiting for the user to open the app. The USB
+             path is handled by the normal accessory-attach flow (the OS
+             launches MainActivity then), so only wireless needs this. -->
+        <receiver
+            android:name=".service.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
 
         <service
             android:name=".widgets.MediaListenerService"

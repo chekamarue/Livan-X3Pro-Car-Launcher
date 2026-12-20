@@ -121,4 +121,18 @@
     <string name="ui_dashboard_footer">Conçu pour une conduite plus simple et plus sûre</string>
     <string name="ui_dashboard_connected">Connecté</string>
     <string name="ui_dashboard_ready">Prêt</string>
+
+    <!-- Developer tools -->
+    <string name="ui_dev_export_log">Exporter le dernier journal</string>
+    <string name="ui_dev_save_log">Enregistrer le journal dans Téléchargements</string>
+    <string name="ui_dev_save_bundle">Enregistrer le pack de diagnostic</string>
+    <string name="ui_dev_clear_logs">Effacer les journaux</string>
+    <string name="ui_dev_no_logs">Aucun journal pour l\'instant</string>
+    <string name="ui_dev_sharing">Partage de %1$s</string>
+    <string name="ui_dev_saved">%1$s enregistré dans Téléchargements</string>
+    <string name="ui_dev_save_failed">Échec de l\'enregistrement</string>
+    <string name="ui_dev_bundle_failed">Échec de l\'enregistrement du pack</string>
+    <string name="ui_dev_preview_section">Aperçu voiture : affiche l\'écran d\'accueil X3Pro tel que la voiture le voit — appuyez sur la tuile Android Auto pour démarrer (ou rejoindre) une session AA réelle avec vidéo décodée et tactile, pour tester sans la voiture.</string>
+    <string name="ui_dev_preview">Aperçu voiture</string>
+    <string name="ui_dev_title">Outils développeur</string>
 </resources>

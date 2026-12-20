@@ -67,6 +67,12 @@
     <string name="set_update_available_message">X3Pro %1$s is available on GitHub. Download it from there and install it over the current version.</string>
     <string name="set_update_download">Download</string>
 
+    <!-- Driving safety -->
+    <string name="set_speed_limit_title">Speed limit (km/h)</string>
+    <string name="set_speed_limit_summary">0 disables the over-limit warning on the car screen</string>
+    <string name="set_auto_start_boot_title">Auto-start session on boot</string>
+    <string name="set_auto_start_boot_summary">Reconnect the remembered car wirelessly at boot (USB reconnects on its own)</string>
+
     <!-- Appearance -->
     <string name="set_background_title">Car home background</string>
     <string name="set_background_summary">Pick a photo for the car home screen</string>

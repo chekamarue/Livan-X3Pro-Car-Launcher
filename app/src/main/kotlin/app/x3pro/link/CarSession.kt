@@ -221,6 +221,7 @@ class CarSession(
             it.copy(phase = ConnectionPhase.ATTACHED, accessoryManufacturer = accessory.manufacturer,
                 accessoryModel = accessory.model, bytesRead = 0, bytesWritten = 0, lastError = null)
         }
+        app.x3pro.diagnostics.TripLogger.start(context)
         features.start()
         transport = AdbTransport(conn, logger, channels(), ::onTransportClosed).also { it.start() }
         return true
@@ -228,6 +229,7 @@ class CarSession(
 
     /** The same channels over the car's Wi-Fi Direct TCP connections (no USB). */
     fun startWireless() {
+        app.x3pro.diagnostics.TripLogger.start(context)
         features.start()
         transport = SocketTransport(logger, channels(), ::onTransportClosed).also { it.start() }
     }
@@ -273,6 +275,7 @@ class CarSession(
         aaDecoder?.stop()
         aaDecoder = null
         android.os.Handler(android.os.Looper.getMainLooper()).post { features.stop() }
+        app.x3pro.diagnostics.TripLogger.end(context)
         encoder?.release()
         encoder = null
         display.release()

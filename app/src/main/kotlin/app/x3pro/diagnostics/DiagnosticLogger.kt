@@ -70,7 +70,7 @@ class DiagnosticLogger(private val context: Context, private val tag: String) {
         val resolver = context.contentResolver
         val values = android.content.ContentValues().apply {
             put(android.provider.MediaStore.Downloads.DISPLAY_NAME, name)
-            put(android.provider.MediaStore.Downloads.MIME_TYPE, "text/plain")
+            put(android.provider.MediaStore.Downloads.MIME_TYPE, mimeOf(file.name))
         }
         val uri = resolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return null
         return runCatching {
@@ -78,6 +78,10 @@ class DiagnosticLogger(private val context: Context, private val tag: String) {
             name
         }.getOrNull()
     }
+
+    /** MediaStore MIME for a file name; .zip for bundles, plain text otherwise. */
+    internal fun mimeOf(fileName: String): String =
+        if (fileName.endsWith(".zip", ignoreCase = true)) "application/zip" else "text/plain"
 
     companion object {
         private const val MAX_BYTES_PER_FILE = 4L * 1024 * 1024 // 4 MiB, then roll over

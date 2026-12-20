@@ -121,4 +121,18 @@
     <string name="ui_dashboard_footer">مصمم لقيادة أبسط وأكثر أماناً</string>
     <string name="ui_dashboard_connected">متصل</string>
     <string name="ui_dashboard_ready">جاهز</string>
+
+    <!-- Developer tools -->
+    <string name="ui_dev_export_log">تصدير آخر سجل</string>
+    <string name="ui_dev_save_log">حفظ السجل في التنزيلات</string>
+    <string name="ui_dev_save_bundle">حفظ حزمة التشخيص</string>
+    <string name="ui_dev_clear_logs">مسح السجلات</string>
+    <string name="ui_dev_no_logs">لا توجد سجلات بعد</string>
+    <string name="ui_dev_sharing">مشاركة %1$s</string>
+    <string name="ui_dev_saved">تم حفظ %1$s في التنزيلات</string>
+    <string name="ui_dev_save_failed">فشل الحفظ</string>
+    <string name="ui_dev_bundle_failed">فشل حفظ حزمة التشخيص</string>
+    <string name="ui_dev_preview_section">معاينة السيارة: تعرض شاشة X3Pro الرئيسية كما تراها السيارة — اضغط على بلاية Android Auto لبدء جلسة AA حقيقية مع فيديو مفكوش ترميزياً و لمس، للتجربة بدون السيارة.</string>
+    <string name="ui_dev_preview">معاينة السيارة</string>
+    <string name="ui_dev_title">أدوات المطور</string>
 </resources>

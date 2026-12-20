@@ -95,7 +95,7 @@ object CarProfiles {
         val trimmed = raw?.trim().orEmpty()
         if (trimmed.isEmpty()) return null
         val parts = trimmed.split('/', limit = 2)
-        val joined = parts.filter { it.isNotBlank() }.joinToString("/")
+        val joined = parts.map { it.trim() }.filter { it.isNotBlank() }.joinToString("/")
         return joined.ifBlank { null }
     }
 

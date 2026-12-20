@@ -21,8 +21,14 @@ import org.json.JSONObject
 class CarFeatures(private val context: Context) {
 
     @Volatile private var last: Location? = null
-    private val listener = LocationListener { last = it }
     private var started = false
+
+    // Trip accumulation rides along on the GPS fixes this class already
+    // collects, so there is no second listener.
+    private val listener = LocationListener { loc ->
+        last = loc
+        app.x3pro.diagnostics.TripLogger.onLocation(loc)
+    }
 
     fun start() {
         if (started || !hasLocation()) return

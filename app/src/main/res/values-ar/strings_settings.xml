@@ -67,6 +67,12 @@
     <string name="set_update_available_message">يتوفر X3Pro %1$s على GitHub. نزّله من هناك وثبّته فوق الإصدار الحالي.</string>
     <string name="set_update_download">تنزيل</string>
 
+    <!-- Driving safety -->
+    <string name="set_speed_limit_title">حد السرعة (كم/س)</string>
+    <string name="set_speed_limit_summary">0 يعطّل تحذير تجاوز الحد على شاشة السيارة</string>
+    <string name="set_auto_start_boot_title">بدء الجلسة تلقائياً عند التشغيل</string>
+    <string name="set_auto_start_boot_summary">إعادة الاتصال بالسيارة المحفوظة لاسلكياً عند بدء التشغيل (USB يتصل تلقائياً)</string>
+
     <!-- Appearance -->
     <string name="set_background_title">خلفية الشاشة الرئيسية للسيارة</string>
     <string name="set_background_summary">اختر صورة للشاشة الرئيسية في السيارة</string>

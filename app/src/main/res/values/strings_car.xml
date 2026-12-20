@@ -11,6 +11,9 @@
     <string name="car_home_now_playing">Now playing</string>
     <string name="car_home_paused">Paused</string>
     <string name="car_home_battery">Battery %1$d%%</string>
+    <string name="car_speed_limit">Speed limit %1$d km/h</string>
+    <string name="car_speed_over">Over the limit! %1$d km/h — you are doing %2$d km/h</string>
+    <string name="car_home_trip">Trip %1$.1f km · avg %2$d km/h</string>
     <string name="car_date_pattern">EEEE, d MMMM yyyy</string>
 
     <string name="car_hijri_date">%1$d %2$s %3$d AH</string>

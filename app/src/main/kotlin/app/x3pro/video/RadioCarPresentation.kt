@@ -160,6 +160,30 @@ fun buildRadioContent(context: Context): RadioContent {
     /** The station list the controls step through; null on the country screen. */
     var stationList: List<RadioStation>? = null
 
+    fun stopPlayer() {
+        player?.release(); player = null
+        currentUrl = null
+        nowPlayingBar.visibility = View.GONE
+        currentCountry?.let { showStations(it) }
+    }
+    fun play(name: String, url: String) {
+        if (url.isBlank()) return
+        player?.release()
+        val p = ExoPlayer.Builder(context).setMediaSourceFactory(mediaSourceFactory).build()
+        runCatching { p.setPreferredAudioDevice(audio.preferredDevice()) }
+        p.setMediaItem(MediaItem.fromUri(url)); p.prepare(); p.playWhenReady = true
+        player = p
+        currentUrl = url
+        nowPlaying.text = "▶  $name"
+        nowPlayingBar.visibility = View.VISIBLE
+        refreshPlayBtn()
+        currentCountry?.let { showStations(it) } // re-mark the playing station
+    }
+    playBtn.setOnClickListener { togglePlay() }
+    prevBtn.setOnClickListener { step(-1) }
+    nextBtn.setOnClickListener { step(1) }
+    stopBtn.setOnClickListener { stopPlayer() }
+
     fun stationRows(stations: List<RadioStation>): List<Row> =
         stations.map { s ->
             val sub = listOfNotNull(s.codec.ifBlank { null }, if (s.bitrate > 0) "${s.bitrate} kbps" else null).joinToString(" · ")
@@ -199,30 +223,6 @@ fun buildRadioContent(context: Context): RadioContent {
         val next = list.getOrNull(idx + delta) ?: return
         play(next.name, next.url)
     }
-
-    fun stopPlayer() {
-        player?.release(); player = null
-        currentUrl = null
-        nowPlayingBar.visibility = View.GONE
-        currentCountry?.let { showStations(it) }
-    }
-    fun play(name: String, url: String) {
-        if (url.isBlank()) return
-        player?.release()
-        val p = ExoPlayer.Builder(context).setMediaSourceFactory(mediaSourceFactory).build()
-        runCatching { p.setPreferredAudioDevice(audio.preferredDevice()) }
-        p.setMediaItem(MediaItem.fromUri(url)); p.prepare(); p.playWhenReady = true
-        player = p
-        currentUrl = url
-        nowPlaying.text = "▶  $name"
-        nowPlayingBar.visibility = View.VISIBLE
-        refreshPlayBtn()
-        currentCountry?.let { showStations(it) } // re-mark the playing station
-    }
-    playBtn.setOnClickListener { togglePlay() }
-    prevBtn.setOnClickListener { step(-1) }
-    nextBtn.setOnClickListener { step(1) }
-    stopBtn.setOnClickListener { stopPlayer() }
 
     showStations = { country ->
         currentCountry = country

@@ -47,6 +47,8 @@ class WirelessLink(
     private var scanning = false
     private var closed = false
     private var groupFormed = false
+    // Scans are paused once the group is up: they disrupt the live p2p link.
+    private var paused = false
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(c: Context, intent: Intent) {
@@ -65,7 +67,7 @@ class WirelessLink(
 
     private val rescan = object : Runnable {
         override fun run() {
-            if (!scanning || closed) return
+            if (!scanning || closed || paused) return
             manager.discoverPeers(channel, logged("scan"))
             main.postDelayed(this, RESCAN_MS)
         }
@@ -86,12 +88,31 @@ class WirelessLink(
 
     /** Scans now and again every 8 s until [connect] or [close]. */
     fun scan() {
-        if (scanning || closed) return
+        if (scanning || closed || paused) return
         scanning = true
         rescan.run()
     }
 
+    /** Pauses scanning (in-flight or scheduled) — call while the group is up. */
+    fun pauseScanning() {
+        paused = true
+        scanning = false
+        main.removeCallbacks(rescan)
+    }
+
+    /** Resumes scanning if the group is down again. */
+    fun resumeScanning() {
+        if (!paused) return
+        paused = false
+        if (!closed && !scanning) {
+            scanning = true
+            rescan.run()
+        }
+    }
+
     fun connect(address: String) {
+        // Stop the scan loop first; an in-flight scan can still finish, but no
+        // new one is scheduled while we negotiate the group.
         stopScanning()
         val device = seen[address]
         val config = WifiP2pConfig().apply {
@@ -136,6 +157,8 @@ class WirelessLink(
         if (info.groupFormed) {
             if (groupFormed) return
             groupFormed = true
+            // Scans disrupt the live link: pause them while the group is up.
+            pauseScanning()
             logger.log("group formed: phoneIsOwner=${info.isGroupOwner} owner=${info.groupOwnerAddress?.hostAddress}")
             val owner = info.groupOwnerAddress?.hostAddress
             if (!info.isGroupOwner && owner != null) listener.onCarReachable(owner, p2pAddress()) else findCarByMdns()
@@ -143,6 +166,8 @@ class WirelessLink(
             groupFormed = false
             stopNsd()
             logger.log("group lost")
+            // Resume scanning now: the service-side reconnect depends on it.
+            resumeScanning()
             listener.onGroupLost()
         }
     }

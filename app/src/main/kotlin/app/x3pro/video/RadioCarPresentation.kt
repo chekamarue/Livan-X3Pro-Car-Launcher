@@ -157,8 +157,13 @@ fun buildRadioContent(context: Context): RadioContent {
     var onBack: (() -> Unit)? = null
     var showCountries: () -> Unit = {}
     var showStations: (RadioCountry) -> Unit = {}
-    /** The station list the controls step through; null on the country screen. */
+    /** Station list the transport steps through; refreshed by the screens below. */
     var stationList: List<RadioStation>? = null
+
+    // Declared as a var lambda (not a local function) because play() below calls
+    // it and Kotlin resolves local functions in declaration order -- same pattern
+    // as QuranCarPresentation's refreshPanel.
+    var refreshPlayBtn: () -> Unit = {}
 
     fun stopPlayer() {
         player?.release(); player = null
@@ -179,32 +184,18 @@ fun buildRadioContent(context: Context): RadioContent {
         refreshPlayBtn()
         currentCountry?.let { showStations(it) } // re-mark the playing station
     }
-    playBtn.setOnClickListener { togglePlay() }
-    prevBtn.setOnClickListener { step(-1) }
-    nextBtn.setOnClickListener { step(1) }
-    stopBtn.setOnClickListener { stopPlayer() }
-
-    fun stationRows(stations: List<RadioStation>): List<Row> =
-        stations.map { s ->
-            val sub = listOfNotNull(s.codec.ifBlank { null }, if (s.bitrate > 0) "${s.bitrate} kbps" else null).joinToString(" · ")
-            Row((if (s.url == currentUrl) "▶  " else "") + s.name, sub.ifBlank { null }, s.favicon) { play(s.name, s.url) }
-        }
-
-    fun refreshPlayBtn() {
-        val p = player
-        val playing = p != null && p.playWhenReady && p.playbackState != Player.STATE_ENDED
-        playBtn.text = context.getString(if (playing) R.string.car_radio_pause else R.string.car_radio_play)
-        playBtn.isEnabled = p != null
-        val idx = currentStationIndex()
-        prevBtn.isEnabled = idx > 0
-        nextBtn.isEnabled = idx in 0 until (stationList?.size ?: 0) - 1
-    }
 
     fun currentStationIndex(): Int {
         val list = stationList ?: return -1
         val url = currentUrl ?: return -1
         return list.indexOfFirst { it.url == url }
     }
+
+    fun stationRows(stations: List<RadioStation>): List<Row> =
+        stations.map { s ->
+            val sub = listOfNotNull(s.codec.ifBlank { null }, if (s.bitrate > 0) "${s.bitrate} kbps" else null).joinToString(" · ")
+            Row((if (s.url == currentUrl) "▶  " else "") + s.name, sub.ifBlank { null }, s.favicon) { play(s.name, s.url) }
+        }
 
     fun togglePlay() {
         val p = player ?: return
@@ -223,6 +214,24 @@ fun buildRadioContent(context: Context): RadioContent {
         val next = list.getOrNull(idx + delta) ?: return
         play(next.name, next.url)
     }
+
+    // Assigned after the functions below, mirroring QuranCarPresentation's
+    // refreshPanel var (a station row's play() re-renders the list, so the
+    // screen lambdas must be assignable after their own definition).
+    refreshPlayBtn = {
+        val p = player
+        val playing = p != null && p.playWhenReady && p.playbackState != Player.STATE_ENDED
+        playBtn.text = context.getString(if (playing) R.string.car_radio_pause else R.string.car_radio_play)
+        playBtn.isEnabled = p != null
+        val idx = currentStationIndex()
+        prevBtn.isEnabled = idx > 0
+        nextBtn.isEnabled = idx in 0 until (stationList?.size ?: 0) - 1
+    }
+
+    playBtn.setOnClickListener { togglePlay() }
+    prevBtn.setOnClickListener { step(-1) }
+    nextBtn.setOnClickListener { step(1) }
+    stopBtn.setOnClickListener { stopPlayer() }
 
     showStations = { country ->
         currentCountry = country

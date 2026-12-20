@@ -142,5 +142,5 @@
     <string name="ui_dev_title">Developer tools</string>
 
     <!-- Intent URI connect -->
-    <string name="ui_connect_not_found">Couldn't find that car. Check the car name or use the wireless picker.</string>
+    <string name="ui_connect_not_found">Couldn\'t find that car. Check the car name or use the wireless picker.</string>
 </resources>

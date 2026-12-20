@@ -10,6 +10,13 @@ Android Auto. No dongle, no extra hardware.
 
 ## What it does
 
+### 1.0.6 update
+- Hardened the Wi-Fi transport: a handler exception no longer wedges the read loop; the stream still closes cleanly.
+- Capped Android Auto frame reassembly at 8 MiB, bounding a malformed peer's memory allocation.
+- Coalesced foreground-service notification rebuilds (max one per 250 ms) to cut redundant updates during rapid state changes.
+- Removed the unused `:protocol` Gradle dependency from the app build.
+- Added wire-protocol unit tests (framing, config parsing, TLS reassembly cap, transport resilience) and a CI step that runs them before every build.
+
 ### 1.0.5 update
 - Redesigned the phone home screen as a modern dark dashboard with a connection status card, compact device metrics, and quick actions.
 - Added direct access to connection diagnostics from the home screen.
@@ -92,7 +99,9 @@ owner already owns.
 ```
 
 The debug APK installs as its own app (`app.aadrive`), alongside any other
-build.
+build. A release build (`./gradlew assembleRelease`) is signed with the
+shared debug key so it installs over existing debug builds; CI publishes
+tagged releases (e.g. `v1.0.6`) as GitHub Releases.
 
 ## Credits & license
 

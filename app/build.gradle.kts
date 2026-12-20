@@ -26,8 +26,8 @@ android {
         applicationId = "app.x3pro"
         minSdk = 29
         targetSdk = 34
-        versionCode = 7
-        versionName = "1.0.5"
+        versionCode = 8
+        versionName = "1.0.6"
         buildConfigField("String", "GIT_SHA", "\"${gitSha()}\"")
     }
 
@@ -73,7 +73,10 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
-            if (hasReleaseKeystore) signingConfig = signingConfigs.getByName("release")
+            // Personal app, no release keystore on hand: sign with the shared
+            // debug key so release APKs install over existing debug builds.
+            // Add keystore.properties (gitignored) to switch to a real key.
+            signingConfig = if (hasReleaseKeystore) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
         }
     }
 

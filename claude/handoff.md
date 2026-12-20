@@ -1,6 +1,21 @@
 # Handoff
 
-## LATEST (2026-11-09, part 2)
+## LATEST (2026-12-20) -- security audit findings #1-#5 implemented, version 1.0.6
+
+**What changed (all pushed to main, CI green at 9a28b66):**
+- #1 `SocketTransport.readLoop` guards `handler.onData` in `runCatching` + log (matches AdbTransport's CMD_WRTE behavior).
+- #2 `AaTlsChannel` 8 MiB reassembly cap (MAX_MESSAGE_BYTES), checked after each frame append; error propagates to the session probe's catch, which closes the socket -> session failure + reconnect.
+- #3 Wire-protocol tests: `SocketTransportTest` (throwing handler doesn't wedge read loop), `AaTlsChannelTest` (byte cap + single-frame round trip, mock SSLEngine/SSLSession), truncation test in `MirrorChannelsTest`. New `TestDirs.kt` helper fixes the pre-existing broken `createTempDir()` references that had kept the whole test source set uncompilable in CI.
+- #4 Removed dead `implementation(project(":protocol"))` from `app/build.gradle.kts`; module kept for future protocol code.
+- #5 Notification rebuild throttled to max one per 250 ms (phase change always notifies immediately); `removeCallbacks` added to `onDestroy`.
+
+**CI learnings:** first-ever test run exposed that the pre-existing `CaptureConfig` tests built 20-byte buffers while the parser reads 24 bytes of required fields (per roadmap.md's documented layout) -- parser is correct, fixtures fixed. `SSLContext.getInstance` throws on the JVM unit-test classpath (no JSSE provider), so TLS tests mock the engine. Kotlin backtick test names cannot contain `;`.
+
+**Verification:** CI-only (no JDK/Android SDK on the owner's machine). `testDebugUnitTest` + `assembleDebug` both green on run 50668306925 (head 9a28b66). 52 unit tests pass.
+
+**Open:** release signing -- no keystore exists on this machine; release builds fall back to debug signing until `keystore.properties` + a release keystore are provided. Version bumped to 1.0.6 (code 8). Notification throttle timing not unit-tested (needs Android Handler/SystemClock; review-verified only).
+
+## Previous (2026-11-09, part 2)
 
 **Merged (PR #23):** USB reconnect was giving up permanently on the
 first `openAccessory()` miss during a retry attempt instead of going

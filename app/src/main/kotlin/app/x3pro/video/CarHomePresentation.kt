@@ -241,6 +241,12 @@ fun buildHomeContent(
 
     hero.addView(clockCol, LinearLayout.LayoutParams(0, match, 5f))
 
+    // Live GPS speed readout beside the clock; shows "--" until it has a fix
+    // (or ever, without location permission -- it checks for itself).
+    hero.addView(SpeedGauge(context), LinearLayout.LayoutParams(dp(150), dp(150)).apply {
+        gravity = Gravity.CENTER_VERTICAL
+    })
+
     root.addView(hero)
 
 

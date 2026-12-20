@@ -41,8 +41,8 @@ Android Auto. No dongle, no extra hardware.
 - **Car home screen** — a clean dashboard shown on the car when nothing else
   is focused on connection status and quick access to core functions.
 - **Built-in media** — a YouTube screen (with an on-screen keyboard and
-  phone-side sign-in), internet **radio**, a **Quran** player and **prayer
-  times**, all on the car without the phone screen on.
+  phone-side sign-in), internet **radio** and a **Quran** player, all on the
+  car without the phone screen on.
 
 Audio reaches the car over its Bluetooth, the same path Android Auto uses.
 

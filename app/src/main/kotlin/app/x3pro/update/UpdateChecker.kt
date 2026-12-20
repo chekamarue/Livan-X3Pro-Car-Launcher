@@ -14,7 +14,7 @@ import java.net.URL
  */
 object UpdateChecker {
 
-    private const val API = "https://api.github.com/repos/chekamarue/Livan-X3Pro-Launcher_1.0.5/releases/latest"
+    private const val API = "https://api.github.com/repos/chekamarue/Livan-X3Pro-Car-Launcher/releases/latest"
 
     /** The published release when it's newer than this build, else null (or on any error). */
     fun check(): UpdateInfo? = runCatching {

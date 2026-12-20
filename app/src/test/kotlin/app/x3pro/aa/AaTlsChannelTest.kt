@@ -65,13 +65,16 @@ class AaTlsChannelTest {
     }
 
     @Test
-    fun `a peer that never terminates with 64 KiB frames hits the byte cap, not the 512-frame guard`() {
-        // Cap is 8 MiB; 64 KiB frames => the cap trips at frame 129, well under
-        // the 512-frame guard, so only the byte cap can stop this. FRAME_MIDDLE
-        // (no LAST bit) keeps receiveMessage() looping until the cap fires.
-        val payload = ByteArray(64 * 1024)
+    fun `a peer that never terminates with max-size frames hits the byte cap, not the 512-frame guard`() {
+        // Cap is 8 MiB; the u16 frame-size field maxes at 65535 bytes, so the
+        // cap trips at frame 129 -- well under the 512-frame guard, so only the
+        // byte cap can stop this. FRAME_MIDDLE (no LAST bit) keeps
+        // receiveMessage() looping until the cap fires.
+        val payload = ByteArray(65535)
         val mid = frame(AaFraming.FRAME_MIDDLE, 3, payload)
         val wire = ByteArrayOutputStream()
+        // ceil(8 MiB / 65535) + 1: after 129 frames the accumulator is at
+        // 8454015 > 8388608, so the cap fires on frame 129, not EOF.
         repeat(AaTlsChannel.MAX_MESSAGE_BYTES / payload.size + 1) { wire.write(mid) }
         val err = assertThrows(IllegalStateException::class.java) {
             channel(wire.toByteArray()).receiveMessage()

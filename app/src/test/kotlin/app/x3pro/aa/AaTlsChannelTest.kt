@@ -6,7 +6,8 @@ import app.x3pro.link.createTempDir
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
-import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLEngine
+import javax.net.ssl.SSLSession
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -26,10 +27,15 @@ class AaTlsChannelTest {
     private fun channel(bytes: ByteArray): AaTlsChannel {
         val context = mock(Context::class.java)
         `when`(context.getExternalFilesDir(null)).thenReturn(createTempDir())
-        // A real engine: the constructor reads engine.session.* buffer sizes,
-        // which a bare mock would NPE on. PLAIN frames never wrap/unwrap, so
-        // the engine is otherwise idle.
-        val engine = SSLContext.getInstance("TLS").createSSLEngine()
+        // The constructor reads engine.session.{application,packet}BufferSize,
+        // so a bare engine mock NPEs; stub a session with sane sizes. PLAIN
+        // frames never wrap/unwrap, so the engine itself is otherwise idle --
+        // no real TLS handshake (and no JVM SSL provider) is needed here.
+        val session = mock(SSLSession::class.java)
+        `when`(session.applicationBufferSize).thenReturn(64 * 1024)
+        `when`(session.packetBufferSize).thenReturn(64 * 1024)
+        val engine = mock(SSLEngine::class.java)
+        `when`(engine.session).thenReturn(session)
         return AaTlsChannel(
             engine,
             DataInputStream(ByteArrayInputStream(bytes)),

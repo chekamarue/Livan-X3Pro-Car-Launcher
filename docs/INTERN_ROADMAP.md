@@ -6,9 +6,9 @@ Status legend: ⏳ planned ▶ in-progress ✅ done 🚫 skipped ❗ blocked
 
 | Item | Feature | Status | Commits |
 |---|---|---|---|
-| 0.1 | Intent-URI connect (`x3pro://connect?car=…`) | ✅ done | Phase 0.1 commit |
-| 0.2 | Wi-Fi scan pause while wireless session active | ⏳ planned | |
-| 0.3 | Per-profile reconnect policy (window/attempts) | ✅ done | Phase 0.3 commit |
+| 0.1 | Intent-URI connect (`x3pro://connect?car=…`) | ✅ done | `55e47b8` + CI fixes `f724762` `e1006c6` |
+| 0.2 | Wi-Fi scan pause while wireless session active | ✅ done | `1c06095` |
+| 0.3 | Per-profile reconnect policy (window/attempts) | ✅ done | `6deec40` |
 | 0.4 | Media3 controls for radio/Quran (play/pause/skip on car home) | ⏳ planned | |
 | 0.5 | Compatibility database (JSON asset, suggest-only) | ⏳ planned | |
 
@@ -55,4 +55,4 @@ Status legend: ⏳ planned ▶ in-progress ✅ done 🚫 skipped ❗ blocked
 | R3 | Mirror multi-touch `slot` semantics (sniffer) |
 | R4 | AA NAV data availability (inspect protocol) |
 
-Last updated: planning
+Last updated: CI green at `e1006c6` (tests + assembleDebug + APK artifact OK); Phase 0.1–0.3 complete

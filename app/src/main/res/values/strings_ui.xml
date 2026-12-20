@@ -140,4 +140,7 @@
     <string name="ui_dev_preview_section">Car Preview: shows X3Pro\'s own car home screen on this phone, same as the car sees it -- tap its Android Auto tile to start (or attach to) a real AA session with decoded video and touch, for testing without the car.</string>
     <string name="ui_dev_preview">Car Preview</string>
     <string name="ui_dev_title">Developer tools</string>
+
+    <!-- Intent URI connect -->
+    <string name="ui_connect_not_found">Couldn't find that car. Check the car name or use the wireless picker.</string>
 </resources>

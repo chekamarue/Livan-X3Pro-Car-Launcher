@@ -1,0 +1,58 @@
+# Internal Implementation Roadmap — Live tracking
+
+Status legend: ⏳ planned ▶ in-progress ✅ done 🚫 skipped ❗ blocked
+
+## Phase 0 — Quick wins (no transport changes)
+
+| Item | Feature | Status | Commits |
+|---|---|---|---|
+| 0.1 | Intent-URI connect (`x3pro://connect?car=…`) | ✅ done | Phase 0.1 commit |
+| 0.2 | Wi-Fi scan pause while wireless session active | ⏳ planned | |
+| 0.3 | Per-profile reconnect policy (window/attempts) | ⏳ planned | |
+| 0.4 | Media3 controls for radio/Quran (play/pause/skip on car home) | ⏳ planned | |
+| 0.5 | Compatibility database (JSON asset, suggest-only) | ⏳ planned | |
+
+## Phase 1 — Theme & day/night
+
+| Item | Feature | Status |
+|---|---|---|
+| 1.1 | Curated palettes (day/dusk/night/hc) | ⏳ planned |
+| 1.2 | Auto day/night from NightMode | ⏳ planned |
+| 1.3 | Theme picker in settings | ⏳ planned |
+
+## Phase 2 — Car UX
+
+| Item | Feature | Status |
+|---|---|---|
+| 2.1 | Tile editor (enable/reorder/remove) | ⏳ planned |
+| 2.2 | Floating quick-control strip | ⏳ planned |
+| 2.3 | Configurable home widgets | ⏳ planned |
+| 2.4 | Split-screen nav+media (pref-gated) | ⏳ planned |
+
+## Phase 3 — Phone integration
+
+| Item | Feature | Status |
+|---|---|---|
+| 3.1 | Notification center (opt-in, parked-only) | ⏳ planned |
+| 3.2 | WhatsApp read-aloud (TTS) | ⏳ planned |
+| 3.3 | Favorite contacts (dial) | ⏳ planned |
+| 3.4 | Third-party media session controls | ⏳ planned |
+
+## Phase 4 — Connectivity & performance
+
+| Item | Feature | Status |
+|---|---|---|
+| 4.1 | USB↔Wi-Fi session switch | ⏳ planned (needs test plan) |
+| 4.2 | Unified connection watchdog | ⏳ planned (needs test plan) |
+| 4.3 | Touch latency instrumentation | ⏳ planned (needs hardware capture) |
+
+## Research track
+
+| Item | Status |
+|---|---|
+| R1 | CarPlay feasibility note (desk research) |
+| R2 | Steering-wheel button codes (sniffer capture) |
+| R3 | Mirror multi-touch `slot` semantics (sniffer) |
+| R4 | AA NAV data availability (inspect protocol) |
+
+Last updated: planning

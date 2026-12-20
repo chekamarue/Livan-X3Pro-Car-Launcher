@@ -20,6 +20,7 @@ import app.x3pro.aa.AaVersionProbe
 import app.x3pro.connection.ConnectionStateHolder
 import app.x3pro.onboarding.OnboardingActivity
 import app.x3pro.service.UsbLinkForegroundService
+import app.x3pro.settings.AppSettings
 import app.x3pro.settings.SettingsActivity
 
 /**
@@ -40,6 +41,7 @@ class MainActivity : androidx.activity.ComponentActivity() {
         private const val PREF_FREE_NOTICE_LAST_SHOWN = "free_app_notice_last_shown_ms"
         /** The free-app / anti-scam notice reappears once this much time has passed. */
         private const val FREE_NOTICE_INTERVAL_MS = 3L * 24 * 60 * 60 * 1000 // 3 days
+        const val ACTION_CONNECT = "app.x3pro.action.CONNECT"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -74,8 +76,12 @@ class MainActivity : androidx.activity.ComponentActivity() {
         }
         // On first launch the onboarding waits until the free-app notice is dismissed.
         if (!showFreeNotice.value) maybeShowOnboarding()
-        maybeAutoStartOnAttach(intent)
-        maybeStartAaTls(intent)
+        when (intent?.action) {
+            ACTION_CONNECT -> handleConnectIntent(intent)
+            UsbManager.ACTION_USB_ACCESSORY_ATTACHED -> maybeAutoStartOnAttach(intent)
+            null -> Unit // regular launch
+            else -> maybeStartAaTls(intent)
+        }
         if (intent?.action != UsbManager.ACTION_USB_ACCESSORY_ATTACHED &&
             checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED
         ) {
@@ -180,14 +186,45 @@ class MainActivity : androidx.activity.ComponentActivity() {
         startForegroundService(serviceIntent)
     }
 
+    /** Handles ACTION_CONNECT intent with optional `car` or `address` query parameters.
+     *  URI format: x3pro://connect?car=CarName&address=192.168.1.100
+     *  If only `car` is given, looks up the remembered car's address. */
+    private fun handleConnectIntent(intent: Intent) {
+        val uri = intent.data ?: return
+        if (uri.scheme != "x3pro" || uri.host != "connect") return
+        val car = uri.getQueryParameter("car")
+        val address = uri.getQueryParameter("address")
+        Log.i(TAG, "handleConnectIntent: car='$car' address='$address'")
+        val target = when {
+            address != null -> app.x3pro.wireless.RememberedCar(car ?: address, address)
+            car != null -> AppSettings.wirelessCar(this)?.let { if (it.name == car) it else null }
+            else -> null
+        }
+        if (target == null) {
+            Log.w(TAG, "handleConnectIntent: no matching car found")
+            Toast.makeText(this, R.string.ui_connect_not_found).show()
+            return
+        }
+        val serviceIntent = Intent(this, UsbLinkForegroundService::class.java)
+            .setAction(UsbLinkForegroundService.ACTION_START_WIRELESS)
+            .putExtra(UsbLinkForegroundService.EXTRA_CAR_NAME, target.name)
+            .putExtra(UsbLinkForegroundService.EXTRA_CAR_ADDRESS, target.address)
+        startForegroundService(serviceIntent)
+    }
+
     // When the app is already running, picking it in the USB chooser delivers
     // the attach intent here instead of onCreate.
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         Log.i(TAG, "onNewIntent: action=${intent.action}")
-        maybeAutoStartOnAttach(intent)
-        maybeStartAaTls(intent)
+        when (intent.action) {
+            ACTION_CONNECT -> handleConnectIntent(intent)
+            else -> {
+                maybeAutoStartOnAttach(intent)
+                maybeStartAaTls(intent)
+            }
+        }
     }
 
     private fun maybeShowOnboarding() {

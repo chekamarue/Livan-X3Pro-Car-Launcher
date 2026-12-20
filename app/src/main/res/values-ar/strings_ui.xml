@@ -135,4 +135,7 @@
     <string name="ui_dev_preview_section">معاينة السيارة: تعرض شاشة X3Pro الرئيسية كما تراها السيارة — اضغط على بلاية Android Auto لبدء جلسة AA حقيقية مع فيديو مفكوش ترميزياً و لمس، للتجربة بدون السيارة.</string>
     <string name="ui_dev_preview">معاينة السيارة</string>
     <string name="ui_dev_title">أدوات المطور</string>
+
+    <!-- Intent URI connect -->
+    <string name="ui_connect_not_found">تعذّر العثور على تلك السيارة. تحقق من اسم السيارة أو استخدم مُختير الاتصال اللاسلكي.</string>
 </resources>

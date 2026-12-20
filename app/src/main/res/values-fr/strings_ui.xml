@@ -135,4 +135,7 @@
     <string name="ui_dev_preview_section">Aperçu voiture : affiche l\'écran d\'accueil X3Pro tel que la voiture le voit — appuyez sur la tuile Android Auto pour démarrer (ou rejoindre) une session AA réelle avec vidéo décodée et tactile, pour tester sans la voiture.</string>
     <string name="ui_dev_preview">Aperçu voiture</string>
     <string name="ui_dev_title">Outils développeur</string>
+
+    <!-- Intent URI connect -->
+    <string name="ui_connect_not_found">Impossible de trouver cette voiture. Vérifiez le nom de la voiture ou utilisez le sélecteur sans fil.</string>
 </resources>

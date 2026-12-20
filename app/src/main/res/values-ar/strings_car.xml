@@ -37,6 +37,11 @@
     <string name="car_channels">☰  القنوات</string>
     <string name="car_close">✕  إغلاق</string>
     <string name="car_stop">■  إيقاف</string>
+    <string name="car_radio_play">▶  تشغيل</string>
+    <string name="car_radio_pause">❚❚  إيقاف مؤقت</string>
+    <string name="car_radio_prev">‹‹  السابقة</string>
+    <string name="car_radio_next">التالية  ››</string>
+    <string name="car_radio_stop">■  إيقاف</string>
     <string name="car_loading">جارٍ تحميل %1$s…</string>
     <string name="car_load_failed">تعذّر تحميل %1$s. %2$s</string>
     <string name="car_what_channels">القنوات</string>

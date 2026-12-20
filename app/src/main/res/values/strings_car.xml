@@ -37,6 +37,11 @@
     <string name="car_channels">☰  Channels</string>
     <string name="car_close">✕  Close</string>
     <string name="car_stop">■  Stop</string>
+    <string name="car_radio_play">▶  Play</string>
+    <string name="car_radio_pause">❚❚  Pause</string>
+    <string name="car_radio_prev">‹‹  Prev</string>
+    <string name="car_radio_next">Next  ››</string>
+    <string name="car_radio_stop">■  Stop</string>
     <string name="car_loading">Loading %1$s…</string>
     <string name="car_load_failed">Couldn\'t load %1$s. %2$s</string>
     <string name="car_what_channels">channels</string>

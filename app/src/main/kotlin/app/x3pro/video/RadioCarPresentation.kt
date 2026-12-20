@@ -16,6 +16,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
@@ -105,23 +106,32 @@ fun buildRadioContent(context: Context): RadioContent {
     }
     fun render(rows: List<Row>) { setStatus(null); adapter.submit(rows) }
 
-    // --- now-playing bar ---
+    // --- now-playing bar (play/pause + prev/next station + stop) ---
     val nowPlaying = TextView(context).apply {
         setTextColor(Color.WHITE)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
         setPadding(dp(16), dp(14), dp(16), dp(14))
         typeface = AppFonts.regular(context)
     }
-    val stopBtn = TextView(context).apply {
-        text = context.getString(R.string.car_stop)
+    val pill = GradientDrawable().apply {
+        setColor(Color.parseColor("#B3000000"))
+        cornerRadius = dp(22).toFloat()
+    }
+    // One look for every transport button, so they differ only by label (ai-design-check).
+    fun transportBtn(textRes: Int): TextView = TextView(context).apply {
+        text = context.getString(textRes)
         gravity = Gravity.CENTER
         setTextColor(Color.WHITE)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
         typeface = AppFonts.regular(context)
         setPadding(dp(18), dp(10), dp(18), dp(10))
         isClickable = true
-        background = GradientDrawable().apply { setColor(Color.parseColor("#B3000000")); cornerRadius = dp(22).toFloat() }
+        background = pill
     }
+    val prevBtn = transportBtn(R.string.car_radio_prev)
+    val playBtn = transportBtn(R.string.car_radio_play)
+    val nextBtn = transportBtn(R.string.car_radio_next)
+    val stopBtn = transportBtn(R.string.car_radio_stop)
     val nowPlayingBar = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
@@ -129,7 +139,17 @@ fun buildRadioContent(context: Context): RadioContent {
         setPaddingRelative(dp(8), dp(6), dp(12), dp(6))
         visibility = View.GONE
         addView(nowPlaying, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        addView(stopBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        // LTR so the transport order (prev, play, next, stop) never mirrors.
+        val controls = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_LTR
+            addView(prevBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            addView(playBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(8) })
+            addView(nextBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(8) })
+            addView(stopBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(8) })
+        }
+        addView(controls, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     }
 
     // Navigation + player are mutually recursive (a station row plays and then
@@ -137,6 +157,48 @@ fun buildRadioContent(context: Context): RadioContent {
     var onBack: (() -> Unit)? = null
     var showCountries: () -> Unit = {}
     var showStations: (RadioCountry) -> Unit = {}
+    /** The station list the controls step through; null on the country screen. */
+    var stationList: List<RadioStation>? = null
+
+    fun stationRows(stations: List<RadioStation>): List<Row> =
+        stations.map { s ->
+            val sub = listOfNotNull(s.codec.ifBlank { null }, if (s.bitrate > 0) "${s.bitrate} kbps" else null).joinToString(" · ")
+            Row((if (s.url == currentUrl) "▶  " else "") + s.name, sub.ifBlank { null }, s.favicon) { play(s.name, s.url) }
+        }
+
+    fun refreshPlayBtn() {
+        val p = player
+        val playing = p != null && p.playWhenReady && p.playbackState != Player.STATE_ENDED
+        playBtn.text = context.getString(if (playing) R.string.car_radio_pause else R.string.car_radio_play)
+        playBtn.isEnabled = p != null
+        val idx = currentStationIndex()
+        prevBtn.isEnabled = idx > 0
+        nextBtn.isEnabled = idx in 0 until (stationList?.size ?: 0) - 1
+    }
+
+    fun currentStationIndex(): Int {
+        val list = stationList ?: return -1
+        val url = currentUrl ?: return -1
+        return list.indexOfFirst { it.url == url }
+    }
+
+    fun togglePlay() {
+        val p = player ?: return
+        when {
+            p.isPlaying -> p.pause()
+            p.playbackState == Player.STATE_ENDED -> { p.seekTo(0); p.play() }
+            else -> { if (p.playbackState == Player.STATE_IDLE) p.prepare(); p.play() }
+        }
+        refreshPlayBtn()
+    }
+
+    /** Next/previous station in the current country's list. */
+    fun step(delta: Int) {
+        val list = stationList ?: return
+        val idx = currentStationIndex().takeIf { it >= 0 } ?: return
+        val next = list.getOrNull(idx + delta) ?: return
+        play(next.name, next.url)
+    }
 
     fun stopPlayer() {
         player?.release(); player = null
@@ -154,29 +216,33 @@ fun buildRadioContent(context: Context): RadioContent {
         currentUrl = url
         nowPlaying.text = "▶  $name"
         nowPlayingBar.visibility = View.VISIBLE
+        refreshPlayBtn()
         currentCountry?.let { showStations(it) } // re-mark the playing station
     }
+    playBtn.setOnClickListener { togglePlay() }
+    prevBtn.setOnClickListener { step(-1) }
+    nextBtn.setOnClickListener { step(1) }
     stopBtn.setOnClickListener { stopPlayer() }
-
-    fun stationRows(stations: List<RadioStation>): List<Row> =
-        stations.map { s ->
-            val sub = listOfNotNull(s.codec.ifBlank { null }, if (s.bitrate > 0) "${s.bitrate} kbps" else null).joinToString(" · ")
-            Row((if (s.url == currentUrl) "▶  " else "") + s.name, sub.ifBlank { null }, s.favicon) { play(s.name, s.url) }
-        }
 
     showStations = { country ->
         currentCountry = country
         onBack = { showCountries() }
         val cached = RadioCache.stationsByCountry[country.code]
         if (cached != null) {
+            stationList = cached
+            refreshPlayBtn()
             if (cached.isEmpty()) setStatus(context.getString(R.string.car_radio_no_stations, country.name)) else render(stationRows(cached))
         } else {
+            stationList = null
+            refreshPlayBtn()
             setStatus(context.getString(R.string.car_radio_loading_stations, country.name))
             Thread {
                 val r = runCatching { RadioApi.stations(country.code) }
                 main.post {
                     r.onSuccess {
                         RadioCache.stationsByCountry[country.code] = it
+                        stationList = it
+                        refreshPlayBtn()
                         if (it.isEmpty()) setStatus(context.getString(R.string.car_radio_no_stations, country.name)) else render(stationRows(it))
                     }.onFailure { setStatus(context.getString(R.string.car_radio_load_stations_failed, it.message ?: "")) }
                 }
@@ -190,6 +256,8 @@ fun buildRadioContent(context: Context): RadioContent {
     showCountries = {
         onBack = null
         currentCountry = null
+        stationList = null
+        refreshPlayBtn()
         val cached = RadioCache.countries
         if (cached != null) {
             renderCountries(cached)

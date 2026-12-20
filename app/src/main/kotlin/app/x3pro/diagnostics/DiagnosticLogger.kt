@@ -79,11 +79,11 @@ class DiagnosticLogger(private val context: Context, private val tag: String) {
         }.getOrNull()
     }
 
-    /** MediaStore MIME for a file name; .zip for bundles, plain text otherwise. */
-    internal fun mimeOf(fileName: String): String =
-        if (fileName.endsWith(".zip", ignoreCase = true)) "application/zip" else "text/plain"
-
     companion object {
+        /** MediaStore MIME for a file name; .zip for bundles, plain text otherwise. */
+        internal fun mimeOf(fileName: String): String =
+            if (fileName.endsWith(".zip", ignoreCase = true)) "application/zip" else "text/plain"
+
         private const val MAX_BYTES_PER_FILE = 4L * 1024 * 1024 // 4 MiB, then roll over
         private val TIMESTAMP_FORMAT = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS", Locale.US)
 

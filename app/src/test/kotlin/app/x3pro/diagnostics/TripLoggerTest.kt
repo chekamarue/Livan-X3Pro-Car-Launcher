@@ -63,4 +63,18 @@ class TripLoggerTest {
         assertTrue(trip.durationMs > 0)
         assertTrue(trip.hasData) // a recorded (empty) trip is still data
     }
+
+    private fun fix(speed: Float, time: Long, accuracy: Float = 5f): Location = mock<Location>().also {
+        `when`(it.speed).thenReturn(speed)
+        `when`(it.hasSpeed()).thenReturn(true)
+        `when`(it.time).thenReturn(time)
+        `when`(it.accuracy).thenReturn(accuracy)
+        `when`(it.hasAccuracy()).thenReturn(true)
+    }
+
+    /** Stub the distanceTo pair so either fix can be the "previous" one. */
+    private fun pair(a: Location, b: Location, meters: Float) {
+        `when`(a.distanceTo(b)).thenReturn(meters)
+        `when`(b.distanceTo(a)).thenReturn(meters)
+    }
 }

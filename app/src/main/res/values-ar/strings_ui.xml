@@ -88,6 +88,7 @@
     <string name="ui_svc_status_error">خطأ: %1$s</string>
     <string name="ui_svc_status_error_unknown">غير معروف</string>
     <string name="ui_svc_stop">إيقاف</string>
+    <string name="ui_svc_battery">البطارية %1$d%%</string>
     <string name="ui_dashboard_battery">البطارية</string>
     <string name="ui_dashboard_phone">حالة الهاتف</string>
     <string name="ui_dashboard_link">اتصال السيارة</string>

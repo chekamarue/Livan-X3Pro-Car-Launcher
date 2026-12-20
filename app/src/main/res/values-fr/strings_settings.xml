@@ -57,6 +57,16 @@
     <string name="set_cancel">Annuler</string>
     <string name="set_close">Fermer</string>
 
+    <!-- Updates -->
+    <string name="set_update_title">Rechercher des mises à jour</string>
+    <string name="set_update_summary">Comparer avec la dernière version publiée sur GitHub</string>
+    <string name="set_update_checking">Vérification…</string>
+    <string name="set_update_up_to_date">À jour</string>
+    <string name="set_update_available_title">Mise à jour disponible</string>
+    <string name="set_update_available_summary">La version %1$s est disponible</string>
+    <string name="set_update_available_message">X3Pro %1$s est disponible sur GitHub. Téléchargez-le puis installez-le par-dessus la version actuelle.</string>
+    <string name="set_update_download">Télécharger</string>
+
     <!-- Appearance -->
     <string name="set_background_title">Fond d\'écran de l\'accueil voiture</string>
     <string name="set_background_summary">Choisir une photo pour l\'écran d\'accueil de la voiture</string>

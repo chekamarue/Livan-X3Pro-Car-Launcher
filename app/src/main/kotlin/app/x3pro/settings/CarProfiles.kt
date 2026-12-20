@@ -14,6 +14,9 @@ import org.json.JSONObject
 object CarProfiles {
     private const val PREFS_FILE = "car_profiles"
 
+    /** Maps a car identity ("Carbit/CarbitDriverOversea" or car name) to the profile name to auto-load. */
+    private const val IDENTITY_PREFIX = "identity::"
+
     /** Keys worth remembering per car; everything else in Settings is phone-wide, not car-specific. */
     private val PROFILE_KEYS = listOf(
         "car_orientation",
@@ -32,10 +35,25 @@ object CarProfiles {
     private fun logger(context: Context) = app.x3pro.diagnostics.DiagnosticLogger(context, "car-profiles")
 
     fun listProfiles(context: Context): List<String> =
-        store(context).all.keys.sorted()
+        store(context).all.keys
+            .filterNot { it.startsWith(IDENTITY_PREFIX) }
+            .sorted()
 
     fun saveProfile(context: Context, name: String) {
         if (name.isBlank()) return
+        saveProfile(context, name, null)
+    }
+
+    /** Saves the snapshot, remembering the connected car's identity so it auto-loads next time ([identity]). */
+    fun saveProfile(context: Context, name: String, identity: String?) {
+        store(context).edit()
+            .putString(name.trim(), snapshotJson(context).toString())
+            .apply()
+        if (!identity.isNullOrBlank()) store(context).edit().putString(IDENTITY_PREFIX + identity, name.trim()).apply()
+        logger(context).log("saved profile '${name.trim()}' for '$identity': ${snapshotJson(context)}")
+    }
+
+    private fun snapshotJson(context: Context): JSONObject {
         val defaults = PreferenceManagerCompat.default(context)
         val snapshot = JSONObject()
         for (key in PROFILE_KEYS) {
@@ -46,8 +64,39 @@ object CarProfiles {
                 else -> snapshot.put(key, value.toString())
             }
         }
-        store(context).edit().putString(name.trim(), snapshot.toString()).apply()
-        logger(context).log("saved profile '${name.trim()}': $snapshot")
+        return snapshot
+    }
+
+    /**
+     * Auto-loads the profile whose saved identity equals [identity] (USB
+     * manufacturer/model or wireless car name). Returns the profile name, or
+     * null when no saved profile matches -- callers treat null as "nothing
+     * to do", not an error.
+     */
+    fun autoLoadFor(context: Context, identity: String?): String? {
+        val key = normalizeIdentity(identity) ?: return null
+        val profile = store(context).getString(IDENTITY_PREFIX + key, null) ?: return null
+        return if (loadProfile(context, profile)) profile else null
+    }
+
+    /**
+     * Identity string for the currently connected car: USB accessory
+     * manufacturer/model ("Carbit/CarbitDriverOversea") or the wireless
+     * remembered-car name, from the live [app.x3pro.connection.ConnectionSnapshot].
+     */
+    fun currentIdentity(): String? {
+        val s = app.x3pro.connection.ConnectionStateHolder.snapshot
+        return normalizeIdentity("${s.accessoryManufacturer}/${s.accessoryModel}")
+            ?: normalizeIdentity(s.carName)
+    }
+
+    /** "Carbit/CarbitDriverOversea" stays as-is; blank/missing halves collapse to what's left. */
+    internal fun normalizeIdentity(raw: String?): String? {
+        val trimmed = raw?.trim().orEmpty()
+        if (trimmed.isEmpty()) return null
+        val parts = trimmed.split('/', limit = 2)
+        val joined = parts.filter { it.isNotBlank() }.joinToString("/")
+        return joined.ifBlank { null }
     }
 
     /** Returns false if [name] isn't a saved profile. */
@@ -69,7 +118,11 @@ object CarProfiles {
     }
 
     fun deleteProfile(context: Context, name: String) {
-        store(context).edit().remove(name).apply()
+        val e = store(context).edit().remove(name)
+        store(context).all.keys
+            .filter { it.startsWith(IDENTITY_PREFIX) && store(context).getString(it, null) == name }
+            .forEach { e.remove(it) }
+        e.apply()
         logger(context).log("deleted profile '$name'")
     }
 }

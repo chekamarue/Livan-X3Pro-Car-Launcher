@@ -57,6 +57,16 @@
     <string name="set_cancel">Cancel</string>
     <string name="set_close">Close</string>
 
+    <!-- Updates -->
+    <string name="set_update_title">Check for updates</string>
+    <string name="set_update_summary">Compare with the latest release on GitHub</string>
+    <string name="set_update_checking">Checking…</string>
+    <string name="set_update_up_to_date">Up to date</string>
+    <string name="set_update_available_title">Update available</string>
+    <string name="set_update_available_summary">Version %1$s is available</string>
+    <string name="set_update_available_message">X3Pro %1$s is available on GitHub. Download it from there and install it over the current version.</string>
+    <string name="set_update_download">Download</string>
+
     <!-- Appearance -->
     <string name="set_background_title">Car home background</string>
     <string name="set_background_summary">Pick a photo for the car home screen</string>

@@ -195,12 +195,15 @@ fun buildHomeContent(
         ellipsize = TextUtils.TruncateAt.END
     }
     val batteryView = label(15f, HOME_TEXT_LO)
+    // Live encoder stats (PerfStats.summary()), shown only while a stream runs.
+    val perfView = label(12f, HOME_TEXT_LO).apply { maxLines = 1 }
     val brandRow = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
         addView(label(17f, HOME_TEXT, bold = true).apply { text = "X3Pro" })
         addView(statusView, LinearLayout.LayoutParams(0, wrap, 1f).apply { marginStart = dp(12); marginEnd = dp(12) })
         addView(batteryView)
+        addView(perfView, LinearLayout.LayoutParams(wrap, wrap).apply { marginStart = dp(12) })
     }
     clockCol.addView(brandRow, LinearLayout.LayoutParams(match, wrap))
 
@@ -358,6 +361,8 @@ fun buildHomeContent(
             val battery = context.getSystemService(BatteryManager::class.java)
                 ?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)?.takeIf { it in 0..100 }
             batteryView.text = if (battery != null) context.getString(R.string.car_home_battery, battery) else ""
+            val perf = app.x3pro.diagnostics.PerfStats.summary()
+            perfView.text = if (perf.contains("fps")) perf else ""
             refreshMiddle()
             handler.postDelayed(this, 3000)
         }

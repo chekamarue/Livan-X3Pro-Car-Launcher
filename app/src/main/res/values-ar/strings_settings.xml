@@ -57,6 +57,16 @@
     <string name="set_cancel">إلغاء</string>
     <string name="set_close">إغلاق</string>
 
+    <!-- Updates -->
+    <string name="set_update_title">التحقق من وجود تحديثات</string>
+    <string name="set_update_summary">قارن مع أحدث إصدار منشور على GitHub</string>
+    <string name="set_update_checking">جارٍ التحقق…</string>
+    <string name="set_update_up_to_date">الإصدار محدَّث</string>
+    <string name="set_update_available_title">تحديث متاح</string>
+    <string name="set_update_available_summary">الإصدار %1$s متاح</string>
+    <string name="set_update_available_message">يتوفر X3Pro %1$s على GitHub. نزّله من هناك وثبّته فوق الإصدار الحالي.</string>
+    <string name="set_update_download">تنزيل</string>
+
     <!-- Appearance -->
     <string name="set_background_title">خلفية الشاشة الرئيسية للسيارة</string>
     <string name="set_background_summary">اختر صورة للشاشة الرئيسية في السيارة</string>

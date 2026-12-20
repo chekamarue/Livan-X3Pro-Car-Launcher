@@ -15,6 +15,10 @@
         <Preference
             android:key="tool_setup"
             android:title="@string/ui_home_tool_setup" />
+        <Preference
+            android:key="tool_check_updates"
+            android:title="@string/set_update_title"
+            android:summary="@string/set_update_summary" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/pref_category_language">

@@ -93,6 +93,7 @@
     <string name="ui_svc_status_error">Error: %1$s</string>
     <string name="ui_svc_status_error_unknown">unknown</string>
     <string name="ui_svc_stop">Stop</string>
+    <string name="ui_svc_battery">Battery %1$d%%</string>
     <string name="ui_dashboard_battery">Battery</string>
     <string name="ui_dashboard_phone">Phone status</string>
     <string name="ui_dashboard_link">Car link</string>

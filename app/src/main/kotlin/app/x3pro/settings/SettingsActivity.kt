@@ -138,6 +138,10 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 startActivity(Intent(requireContext(), app.x3pro.onboarding.OnboardingActivity::class.java))
                 true
             }
+            findPreference<Preference>("tool_check_updates")?.setOnPreferenceClickListener {
+                checkForUpdates()
+                true
+            }
             findPreference<Preference>("tool_diagnostics")?.setOnPreferenceClickListener {
                 startActivity(Intent(requireContext(), app.x3pro.diagnostics.ConnectionDiagnosticsActivity::class.java))
                 true
@@ -186,6 +190,31 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
             updateBackgroundSummary()
         }
 
+        private fun checkForUpdates() {
+            val context = requireContext()
+            val pref = findPreference<Preference>("tool_check_updates") ?: return
+            pref.summary = getString(R.string.set_update_checking)
+            Thread {
+                val info = app.x3pro.update.UpdateChecker.check()
+                if (!isAdded) return@Thread
+                activity?.runOnUiThread {
+                    if (info == null) {
+                        pref.summary = getString(R.string.set_update_up_to_date)
+                    } else {
+                        pref.summary = getString(R.string.set_update_available_summary, info.version)
+                        android.app.AlertDialog.Builder(context)
+                            .setTitle(R.string.set_update_available_title)
+                            .setMessage(context.getString(R.string.set_update_available_message, info.version))
+                            .setPositiveButton(R.string.set_update_download) { _, _ ->
+                                startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(info.url)))
+                            }
+                            .setNegativeButton(R.string.set_cancel, null)
+                            .show()
+                    }
+                }
+            }.start()
+        }
+
         private fun showCarProfilesDialog() {
             val context = requireContext()
             val profiles = CarProfiles.listProfiles(context)
@@ -212,7 +241,7 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 .setPositiveButton(R.string.set_save) { _, _ ->
                     val name = input.text.toString().trim()
                     if (name.isNotEmpty()) {
-                        CarProfiles.saveProfile(context, name)
+                        CarProfiles.saveProfile(context, name, CarProfiles.currentIdentity())
                         Toast.makeText(context, context.getString(R.string.set_profile_saved, name), Toast.LENGTH_SHORT).show()
                     }
                 }

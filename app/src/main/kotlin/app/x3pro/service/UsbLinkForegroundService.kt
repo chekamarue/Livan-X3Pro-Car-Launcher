@@ -202,6 +202,12 @@ class UsbLinkForegroundService : Service() {
         s.start(accessory)
     }
 
+    /** Loads the saved car profile that matches this car's identity, if any (see CarProfiles). */
+    private fun autoLoadProfileFor(identity: String?) {
+        runCatching { app.x3pro.settings.CarProfiles.autoLoadFor(this, identity) }
+            .onSuccess { if (it != null) Log.i(TAG, "profile '$it' auto-loaded for '$identity'") }
+    }
+
     private fun beginAdbProbe(accessory: UsbAccessory) {
         Log.i(TAG, "beginAdbProbe: ${accessory.manufacturer}/${accessory.model}")
         sniffer?.stop()
@@ -217,6 +223,10 @@ class UsbLinkForegroundService : Service() {
         sniffer?.stop()
         adbProbe?.stop()
         session?.stop()
+        // CarbitLink head units don't identify themselves beyond the
+        // manufacturer/model pair -- matching a saved profile's identity
+        // (see CarProfiles.saveProfile) is all we can key on.
+        autoLoadProfileFor("${accessory.manufacturer}/${accessory.model}")
         val s = CarSession(this, accessory, phoneActions) { reason ->
             handler.post {
                 Log.i(TAG, "session ended: $reason")
@@ -461,10 +471,16 @@ class UsbLinkForegroundService : Service() {
             ConnectionPhase.ERROR -> getString(R.string.ui_svc_status_error, snapshot.lastError ?: getString(R.string.ui_svc_status_error_unknown))
         }
 
+        // Live battery % so a drive isn't interrupted by a dead phone.
+        val battery = getSystemService(android.os.BatteryManager::class.java)
+            ?.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY)
+            ?.takeIf { it in 0..100 }
+        val text = if (battery != null) "$statusText · ${getString(R.string.ui_svc_battery, battery)}" else statusText
+
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
             .setContentTitle("X3Pro")
-            .setContentText(statusText)
+            .setContentText(text)
             .setOngoing(true)
             .setContentIntent(openAppIntent)
             .addAction(0, getString(R.string.ui_svc_stop), stopIntent)
@@ -482,6 +498,7 @@ class UsbLinkForegroundService : Service() {
         }
         wirelessLog.log("start wireless: looking for '${target.name}' ${target.address}")
         stopping = false
+        autoLoadProfileFor(target.name)
         acquireWakeLock()
         closeWireless(disconnect = false)
         wirelessTarget = target

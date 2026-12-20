@@ -94,7 +94,13 @@ class SocketTransport(
                 val n = input.read(buf)
                 if (n < 0) break
                 if (reads++ < 2) logger.logBytes("RX tcp:$port", buf, n)
-                synchronized(dispatch) { handler.onData(stream, buf.copyOf(n)) }
+                // Same as AdbTransport's read loop: a channel that throws on one
+                // message (e.g. a truncated CONFIG_CAPTURE) must not kill the
+                // read thread and wedge the car's control channel for the session.
+                val result = runCatching { synchronized(dispatch) { handler.onData(stream, buf.copyOf(n)) } }
+                if (result.isFailure) {
+                    logger.log("handler for tcp:$port threw: ${result.exceptionOrNull()}")
+                }
             }
         } catch (e: IOException) {
             reason = "read failed on tcp:$port: ${e.message}"

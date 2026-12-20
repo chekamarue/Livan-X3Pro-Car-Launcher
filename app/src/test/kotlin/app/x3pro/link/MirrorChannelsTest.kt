@@ -1,8 +1,10 @@
 package app.x3pro.link
 
+import java.nio.BufferUnderflowException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Test
 
 /**
@@ -71,6 +73,14 @@ class MirrorChannelsTest {
         assertEquals(0, config.orientation)
         assertEquals(0, config.displayId)
         assertEquals(0, config.supportExtendProtocol)
+    }
+
+    @Test
+    fun `a truncated CONFIG_CAPTURE body throws instead of parsing garbage`() {
+        // parse() reads fixed offsets with no length check -- a short body must
+        // throw (BufferUnderflowException), which the transports' read loops
+        // catch per-message (see SocketTransportTest / AdbTransport CMD_WRTE).
+        assertThrows(BufferUnderflowException::class.java) { CaptureConfig.parse(ByteArray(10)) }
     }
 
     @Test

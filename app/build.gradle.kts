@@ -40,6 +40,14 @@ android {
         kotlinCompilerExtensionVersion = "1.5.14"
     }
 
+    testOptions {
+        // Headless unit tests (see app/src/test) exercise JVM-runnable logic
+        // (wire framing, channel handlers) against Android classes like
+        // Process/Log whose stubs throw by default; return defaults instead so
+        // those calls are harmless no-ops.
+        unitTests.isReturnDefaultValues = true
+    }
+
     signingConfigs {
         // Committed on purpose (see .gitignore) so every debug build --
         // local, CI, anyone's machine -- signs with the same key. Without
@@ -80,7 +88,9 @@ android {
 }
 
 dependencies {
-    implementation(project(":protocol"))
+    // The empty `protocol` module (wire-protocol boundary placeholder) is not
+    // depended on: nothing in app imports app.aadrive.protocol yet. Add
+    // implementation(project(":protocol")) when protocol code lands there.
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.preference:preference-ktx:1.2.1")

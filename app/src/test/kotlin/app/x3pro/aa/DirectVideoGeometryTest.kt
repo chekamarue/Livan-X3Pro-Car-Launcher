@@ -6,7 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class DirectVideoGeometryTest {
-    private val landscape = AaResolution.values().filter { it.width > it.height }
+    private val landscape = AaResolution.entries.filter { it.width > it.height }
 
     @Test
     fun ultrawidePanelUses1080pWithHeightMargin() {

@@ -32,6 +32,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import app.x3pro.MainActivity
@@ -79,6 +80,11 @@ class UsbLinkForegroundService : Service() {
     // before). Capped and backed off so a permanently-dead link still gives
     // up instead of retrying forever.
     private var transportReconnectAttempts = 0
+    // Notification throttle state; see updateNotification()'s coalescing.
+    // Written from the read thread (under ConnectionStateHolder's lock) and the
+    // main thread (deferred notify) -- volatile so both see each other's writes.
+    @Volatile private var lastNotifiedPhase: ConnectionPhase? = null
+    @Volatile private var lastNotifiedAt = 0L
     private var transportReconnectRunnable: Runnable? = null
     private var stopping = false
 
@@ -310,6 +316,7 @@ class UsbLinkForegroundService : Service() {
         session?.stop()
         session = null
         ConnectionStateHolder.removeListener(stateListener)
+        handler.removeCallbacks(notifyRunnable)
         detachStopRunnable?.let { handler.removeCallbacks(it) }
         detachStopRunnable = null
         runCatching { unregisterReceiver(detachReceiver) }
@@ -410,6 +417,25 @@ class UsbLinkForegroundService : Service() {
 
     private fun updateNotification(snapshot: ConnectionSnapshot) {
         maybeScheduleReconnect(snapshot)
+        // Coalesce: the hot read loop calls this per USB read (every ~16 KB of
+        // video), and rebuilding + notifying every time is pure waste. Rebuild
+        // at most every NOTIFICATION_THROTTLE_MS; a final one always runs after
+        // the quiet window so the last state is never left stale.
+        val now = SystemClock.elapsedRealtime()
+        if (snapshot.phase == lastNotifiedPhase && now - lastNotifiedAt < NOTIFICATION_THROTTLE_MS) {
+            handler.removeCallbacks(notifyRunnable)
+            handler.postDelayed(notifyRunnable, NOTIFICATION_THROTTLE_MS)
+            lastNotifiedAt = now
+            return
+        }
+        notifyNow(snapshot)
+    }
+
+    private val notifyRunnable = Runnable { notifyNow(ConnectionStateHolder.snapshot) }
+
+    private fun notifyNow(snapshot: ConnectionSnapshot) {
+        lastNotifiedPhase = snapshot.phase
+        lastNotifiedAt = SystemClock.elapsedRealtime()
         val manager = getSystemService(NotificationManager::class.java)
         manager.notify(NOTIFICATION_ID, buildNotification(snapshot))
     }
@@ -613,6 +639,8 @@ class UsbLinkForegroundService : Service() {
         private const val NOTIFICATION_ID_CAPTURE = 2
         private const val MAX_TRANSPORT_RECONNECT_ATTEMPTS = 4
         private const val TRANSPORT_RECONNECT_BASE_DELAY_MS = 2_000L
+        // Max notification rebuild rate on the hot read path (see updateNotification()).
+        private const val NOTIFICATION_THROTTLE_MS = 250L
 
         const val ACTION_START_SNIFFER = "app.x3pro.service.action.START_SNIFFER"
         const val ACTION_START_ADB_PROBE = "app.x3pro.service.action.START_ADB_PROBE"

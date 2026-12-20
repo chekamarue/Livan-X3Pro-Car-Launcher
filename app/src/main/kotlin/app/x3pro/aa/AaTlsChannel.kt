@@ -110,6 +110,18 @@ class AaTlsChannel(
                 frame.payload
             }
             acc.write(plain)
+            // The 512-frame guard below bounds frame count, not bytes: a
+            // malformed/large size field could still stack ~32 MB of payload
+            // before it fires. Real AA messages are far under this; anything
+            // over it is a broken/hostile peer, so drop the session instead of
+            // growing memory until the app dies.
+            if (acc.size() > MAX_MESSAGE_BYTES) {
+                // The error propagates to the probe's receive loop, which closes
+                // the socket and treats it as a session failure + reconnect;
+                // frame boundaries downstream of the oversized message are lost,
+                // so continuing would corrupt every following message.
+                error("message exceeded ${MAX_MESSAGE_BYTES / 1024} KiB after $frames frames")
+            }
 
             // DiagnosticLogger.log() does a synchronous file open+append per
             // call. Video (and once active, mic) frames arrive dozens of
@@ -212,5 +224,15 @@ class AaTlsChannel(
         val payload = ByteArray(frameSize)
         if (frameSize > 0) input.readFully(payload)
         return AaFraming.Frame(channelId, frameType, messageType, encryption, frameSize, totalSize, payload)
+    }
+
+    companion object {
+        /**
+         * Hard cap on one assembled message's plaintext. Video/audio messages
+         * are one frame each (well under this); control-channel messages are
+         * small protobufs. 8 MiB leaves room for a burst of split frames while
+         * still bounding a malformed peer's allocation to a sane spike.
+         */
+        internal const val MAX_MESSAGE_BYTES = 8 * 1024 * 1024
     }
 }

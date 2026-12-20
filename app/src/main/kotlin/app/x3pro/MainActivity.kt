@@ -202,7 +202,7 @@ class MainActivity : androidx.activity.ComponentActivity() {
         }
         if (target == null) {
             Log.w(TAG, "handleConnectIntent: no matching car found")
-            Toast.makeText(this, R.string.ui_connect_not_found).show()
+            Toast.makeText(this, getString(R.string.ui_connect_not_found), Toast.LENGTH_SHORT).show()
             return
         }
         val serviceIntent = Intent(this, UsbLinkForegroundService::class.java)

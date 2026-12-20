@@ -31,7 +31,7 @@ import app.x3pro.R
  * second lightweight read purely for the display.
  */
 @SuppressLint("ViewConstructor")
-class SpeedGauge(context: Context, onKmh: (Float) -> Unit = {}) : View(context) {
+class SpeedGauge(context: Context, private val onKmh: (Float) -> Unit = {}) : View(context) {
 
     private val maxKmh = 180f
     private var kmh = 0f
@@ -132,7 +132,7 @@ class SpeedLimitWarning(context: Context) : LinearLayout(context) {
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
         typeface = android.graphics.Typeface.DEFAULT_BOLD
         includeFontPadding = false
-        setPadding(dp(14f), dp(5f), dp(14f), dp(5f))
+        setPadding(dp(14), dp(5), dp(14), dp(5))
     }
     private var kmh = 0f
 
@@ -160,7 +160,7 @@ class SpeedLimitWarning(context: Context) : LinearLayout(context) {
         pill.text = if (over) context.getString(R.string.car_speed_over, limit, kmh.toInt())
         else context.getString(R.string.car_speed_limit, limit)
         pill.background = GradientDrawable().apply {
-            cornerRadius = dp(999f)
+            cornerRadius = dp(999).toFloat()
             setColor(if (over) Color.parseColor("#D9534F") else Color.parseColor("#16191B"))
         }
     }
@@ -169,5 +169,5 @@ class SpeedLimitWarning(context: Context) : LinearLayout(context) {
     private fun limitPref(): Int =
         androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).getInt("speed_limit_kmh", 0)
 
-    private fun dp(v: Float) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, resources.displayMetrics)
+    private fun dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
 }

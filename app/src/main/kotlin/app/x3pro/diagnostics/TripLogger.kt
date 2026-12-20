@@ -47,7 +47,7 @@ object TripLogger {
     @Synchronized
     fun start(context: Context) {
         distanceM = 0
-        maxKmh = 0
+        maxKmh = 0f
         startedAt = System.currentTimeMillis()
         endedAt = 0
         lastFix = null

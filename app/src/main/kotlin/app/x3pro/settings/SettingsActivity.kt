@@ -13,6 +13,7 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import app.x3pro.R
 import app.x3pro.video.CarHomePresentation
+import app.x3pro.video.CarHomeTiles
 
 class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPreferenceStartScreenCallback {
     companion object {
@@ -182,6 +183,10 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 updateBackgroundSummary()
                 true
             }
+            findPreference<Preference>("car_tiles_edit")?.setOnPreferenceClickListener {
+                showTileEditorDialog()
+                true
+            }
             findPreference<Preference>("developer_tools")?.setOnPreferenceClickListener {
                 startActivity(Intent(requireContext(), app.x3pro.diagnostics.DeveloperToolsActivity::class.java))
                 true
@@ -288,6 +293,119 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                     Toast.makeText(context, R.string.set_car_compat_applied, Toast.LENGTH_SHORT).show()
                 }
                 .setNeutralButton(R.string.set_car_compat_report) { _, _ -> reportMyCar() }
+                .setNegativeButton(R.string.set_close, null)
+                .show()
+        }
+
+        /**
+         * Phase 2.1 tile editor: reorder and show/hide the car home tiles.
+         * Edits the CSV of ids in pref car_home_tiles and rebuilds the car
+         * home live (CarHomePresentation.notifyTilesChanged).
+         */
+        private fun showTileEditorDialog() {
+            val context = requireContext()
+            val uiCtx = app.x3pro.i18n.AppLanguage.uiContext(context)
+            val catalog = CarHomeTiles.catalog(uiCtx)
+            val stored = CarHomeTiles.storedOrder(context)
+            // Hidden ids: everything in the catalog that the stored order omits.
+            val hiddenIds = catalog.map { it.id }.filterNot { stored.contains(it.id) }.toMutableList()
+
+            // Current order of VISIBLE tiles (stored order first, catalog order after).
+            val visible = mutableListOf<String>()
+            visible += stored.filter { id -> catalog.any { it.id == id } && !hiddenIds.contains(id) }
+            visible += catalog.map { it.id }.filterNot { id -> visible.contains(id) || hiddenIds.contains(id) }
+
+            val pad = (resources.displayMetrics.density * 12).toInt()
+            inner class Editor {
+                val listLayout = android.widget.LinearLayout(context).apply {
+                    orientation = android.widget.LinearLayout.VERTICAL
+                    setPadding(pad, pad / 2, pad, pad)
+                }
+                val hiddenLayout = android.widget.LinearLayout(context).apply {
+                    orientation = android.widget.LinearLayout.VERTICAL
+                    setPadding(pad, pad / 2, pad, pad)
+                }
+
+                /** Rebuilds both lists from `visible`/`hiddenIds` after each edit. */
+                fun rebuildRows() {
+                    listLayout.removeAllViews()
+                    hiddenLayout.removeAllViews()
+                    visible.forEach { moveRow(listLayout, it, true) }
+                    hiddenIds.forEach { moveRow(hiddenLayout, it, false) }
+                }
+
+                private fun moveRow(list: android.widget.LinearLayout, id: String, visibleMode: Boolean) {
+                    val row = android.widget.LinearLayout(context).apply {
+                        orientation = android.widget.LinearLayout.HORIZONTAL
+                        gravity = android.view.Gravity.CENTER_VERTICAL
+                        setPadding(0, pad / 2, 0, pad / 2)
+                    }
+                    val icon = android.widget.ImageView(context).apply {
+                        setImageResource(catalog.first { it.id == id }.iconRes)
+                    }
+                    val name = android.widget.TextView(context).apply {
+                        text = catalog.first { it.id == id }.label
+                        setPadding(pad / 2, 0, pad / 2, 0)
+                    }
+                    val up = android.widget.Button(context).apply {
+                        text = context.getString(R.string.set_tiles_up)
+                        isEnabled = !visibleMode && visible.firstOrNull() != id
+                    }
+                    val down = android.widget.Button(context).apply {
+                        text = context.getString(R.string.set_tiles_down)
+                        isEnabled = !visibleMode && visible.lastOrNull() != id
+                    }
+                    val toggle = android.widget.Button(context).apply {
+                        text = context.getString(if (visibleMode) R.string.set_tiles_hide else R.string.set_tiles_show)
+                    }
+                    row.addView(icon); row.addView(name); row.addView(up); row.addView(down); row.addView(toggle)
+                    list.addView(row)
+                    if (visibleMode) {
+                        up.setOnClickListener {
+                            val i = visible.indexOf(id); if (i > 0) { visible.removeAt(i); visible.add(i - 1, id); rebuildRows() }
+                        }
+                        down.setOnClickListener {
+                            val i = visible.indexOf(id); if (i >= 0 && i < visible.lastIndex) { visible.removeAt(i); visible.add(i + 1, id); rebuildRows() }
+                        }
+                    }
+                    toggle.setOnClickListener {
+                        if (visibleMode) {
+                            visible.remove(id); hiddenIds.add(id)
+                        } else {
+                            hiddenIds.remove(id); visible.add(id)
+                        }
+                        rebuildRows()
+                    }
+                }
+            }
+            val editor = Editor()
+            editor.rebuildRows()
+
+            val scroll = android.widget.ScrollView(context).apply {
+                addView(editor.listLayout)
+                if (hiddenIds.isNotEmpty()) {
+                    addView(android.widget.TextView(context).apply {
+                        text = context.getString(R.string.set_tiles_hide)
+                        setPadding(pad, pad / 2, pad, 0)
+                        setTypeface(typeface, android.graphics.Typeface.BOLD)
+                    })
+                    addView(editor.hiddenLayout)
+                }
+            }
+
+            android.app.AlertDialog.Builder(context)
+                .setTitle(R.string.set_tiles_title)
+                .setView(scroll)
+                .setNeutralButton(R.string.set_tiles_reset) { _, _ ->
+                    CarHomeTiles.saveOrder(context, CarHomeTiles.defaultIds)
+                    CarHomePresentation.notifyTilesChanged()
+                    Toast.makeText(context, R.string.set_tiles_done, Toast.LENGTH_SHORT).show()
+                }
+                .setPositiveButton(R.string.set_tiles_done) { _, _ ->
+                    CarHomeTiles.saveOrder(context, visible + hiddenIds)
+                    CarHomePresentation.notifyTilesChanged()
+                    Toast.makeText(context, R.string.set_tiles_done, Toast.LENGTH_SHORT).show()
+                }
                 .setNegativeButton(R.string.set_close, null)
                 .show()
         }

@@ -81,6 +81,17 @@
     <string name="set_cancel">Cancel</string>
     <string name="set_close">Close</string>
 
+    <!-- Home tile editor (Phase 2.1) -->
+    <string name="set_tiles_title">Home screen tiles</string>
+    <string name="set_tiles_summary">Reorder or hide the tiles on the car home screen</string>
+    <string name="set_tiles_hint">Tap a tile to move it up or down. Hidden tiles stay hidden until you show them again.</string>
+    <string name="set_tiles_up">Move up</string>
+    <string name="set_tiles_down">Move down</string>
+    <string name="set_tiles_hide">Hide</string>
+    <string name="set_tiles_show">Show</string>
+    <string name="set_tiles_reset">Restore defaults</string>
+    <string name="set_tiles_done">Done</string>
+
     <!-- Updates -->
     <string name="set_update_title">Check for updates</string>
     <string name="set_update_summary">Compare with the latest release on GitHub</string>

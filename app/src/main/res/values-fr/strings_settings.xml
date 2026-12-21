@@ -81,6 +81,17 @@
     <string name="set_cancel">Annuler</string>
     <string name="set_close">Fermer</string>
 
+    <!-- Home tile editor (Phase 2.1) -->
+    <string name="set_tiles_title">Tuiles de l\'écran d\'accueil</string>
+    <string name="set_tiles_summary">Réordonner ou masquer les tuiles de l\'accueil de la voiture</string>
+    <string name="set_tiles_hint">Touchez une tuile pour la déplacer vers le haut ou le bas. Les tuiles masquées restent masquées jusqu\'à ce que vous les montriez à nouveau.</string>
+    <string name="set_tiles_up">Monter</string>
+    <string name="set_tiles_down">Descendre</string>
+    <string name="set_tiles_hide">Masquer</string>
+    <string name="set_tiles_show">Afficher</string>
+    <string name="set_tiles_reset">Rétablir les valeurs par défaut</string>
+    <string name="set_tiles_done">Terminé</string>
+
     <!-- Updates -->
     <string name="set_update_title">Rechercher des mises à jour</string>
     <string name="set_update_summary">Comparer avec la dernière version publiée sur GitHub</string>

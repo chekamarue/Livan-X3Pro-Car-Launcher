@@ -47,6 +47,10 @@
         <Preference
             android:key="car_background_reset"
             android:title="@string/set_background_reset_title" />
+        <Preference
+            android:key="car_tiles_edit"
+            android:title="@string/set_tiles_title"
+            android:summary="@string/set_tiles_summary" />
     </PreferenceCategory>
 
 

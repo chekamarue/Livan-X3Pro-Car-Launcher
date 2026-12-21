@@ -26,7 +26,8 @@ import app.x3pro.accessibility.HeadUnitServerAccessibilityService
  */
 class CarDisplay(
     private val context: Context,
-    private val tiles: List<CarHomePresentation.Tile>,
+    /** Re-read at every home rebuild, so a tile-order edit in Settings applies live. */
+    private val tileProvider: () -> List<CarHomePresentation.Tile>,
     private val onBack: () -> Unit,
     private val onExit: () -> Unit,
 ) {
@@ -75,9 +76,17 @@ class CarDisplay(
         main.post { if (mode == Mode.HOME && presentation is CarHomePresentation) showCurrent() }
     }
 
+    // Tile editor (Phase 2.1): rebuild the home when the order changes. The
+    // action closures still point at this session's open*() methods, so the
+    // only thing re-resolved here is which tiles show and in what order.
+    private val tileListener: () -> Unit = {
+        main.post { if (mode == Mode.HOME && presentation is CarHomePresentation) showCurrent() }
+    }
+
     init {
         context.getSystemService(DisplayManager::class.java).registerDisplayListener(displayListener, main)
         CarHomePresentation.addBackgroundListener(backgroundListener)
+        CarHomePresentation.addTileListener(tileListener)
     }
 
     /** Point the car display at a (new) encoder surface of [w]x[h]. */
@@ -225,7 +234,7 @@ class CarDisplay(
                     // one mechanism actually proven to affect the car
                     // screen -- dismisses and rebuilds this presentation,
                     // which also recovers it if it's ever stuck.
-                    CarHomePresentation(context, display, tiles, onHome = ::showHome).also {
+                    CarHomePresentation(context, display, tileProvider(), onHome = ::showHome).also {
                         it.show()
                         it.setStatus(status)
                     }
@@ -312,6 +321,7 @@ class CarDisplay(
     fun release() = main.post {
         context.getSystemService(DisplayManager::class.java).unregisterDisplayListener(displayListener)
         CarHomePresentation.removeBackgroundListener(backgroundListener)
+        CarHomePresentation.removeTileListener(tileListener)
         presentation?.dismiss()
         presentation = null
         carDisplay?.release()

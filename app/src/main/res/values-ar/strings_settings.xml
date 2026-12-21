@@ -81,6 +81,17 @@
     <string name="set_cancel">إلغاء</string>
     <string name="set_close">إغلاق</string>
 
+    <!-- Home tile editor (Phase 2.1) -->
+    <string name="set_tiles_title">بلاطات الشاشة الرئيسية</string>
+    <string name="set_tiles_summary">إعادة ترتيب أو إخفاء بلاطات الشاشة الرئيسية للسيارة</string>
+    <string name="set_tiles_hint">اضغط على بلاطة لنقلها لأعلى أو لأسفل. تبقى البلاطات المخفية مخفية حتى تُظهرها مرة أخرى.</string>
+    <string name="set_tiles_up">تحريك لأعلى</string>
+    <string name="set_tiles_down">تحريك لأسفل</string>
+    <string name="set_tiles_hide">إخفاء</string>
+    <string name="set_tiles_show">إظهار</string>
+    <string name="set_tiles_reset">استعادة الإعدادات الافتراضية</string>
+    <string name="set_tiles_done">تم</string>
+
     <!-- Updates -->
     <string name="set_update_title">التحقق من وجود تحديثات</string>
     <string name="set_update_summary">قارن مع أحدث إصدار منشور على GitHub</string>

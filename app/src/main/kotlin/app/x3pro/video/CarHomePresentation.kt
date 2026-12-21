@@ -86,6 +86,14 @@ class CarHomePresentation(
         fun removeBackgroundListener(l: () -> Unit) { backgroundListeners.remove(l) }
         /** Call after backgroundFile() was written or deleted. Any thread. */
         fun notifyBackgroundChanged() = backgroundListeners.forEach { it() }
+
+        // Same mechanism for the tile order edited in Settings (Phase 2.1):
+        // CarDisplay rebuilds the home when it changes.
+        private val tileListeners = java.util.concurrent.CopyOnWriteArraySet<() -> Unit>()
+        fun addTileListener(l: () -> Unit) { tileListeners.add(l) }
+        fun removeTileListener(l: () -> Unit) { tileListeners.remove(l) }
+        /** Call after CarHomeTiles.saveOrder(). Any thread. */
+        fun notifyTilesChanged() = tileListeners.forEach { it() }
     }
 }
 

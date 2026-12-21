@@ -45,13 +45,26 @@ class CarSession(
     private var encoder: VideoEncoder? = null
     private var pxc: PxcChannel? = null
     private val features = CarFeatures(context)
-    private val display = CarDisplay(context, listOf(
-        CarHomePresentation.Tile("Android Auto", R.drawable.ic_tile_android_auto) { openAndroidAuto() },
-        CarHomePresentation.Tile(ui.getString(R.string.car_tile_phone_screen), R.drawable.ic_tile_phone_screen) { openMirror() },
-        CarHomePresentation.Tile("YouTube", R.drawable.ic_tile_youtube) { openYouTube() },
-        CarHomePresentation.Tile(ui.getString(R.string.car_tile_radio), R.drawable.ic_tile_radio) { openRadio() },
-        CarHomePresentation.Tile(ui.getString(R.string.car_tile_quran), R.drawable.ic_tile_quran) { openQuran() },
-    ), onBack = { phone.back() }, onExit = ::exitToHome)
+    private val display = CarDisplay(context, { homeTiles() }, onBack = { phone.back() }, onExit = ::exitToHome)
+
+    /**
+     * Home tiles in the stored (or factory) order, with this session's
+     * actions -- see CarHomeTiles (Phase 2.1 editor).
+     */
+    private fun homeTiles(): List<CarHomePresentation.Tile> {
+        val uiCtx = ui
+        val catalog = app.x3pro.video.CarHomeTiles.catalog(uiCtx)
+        val order = app.x3pro.video.CarHomeTiles.storedOrder(context)
+        val actions = mapOf(
+            "android_auto" to { openAndroidAuto() },
+            "phone_screen" to { openMirror() },
+            "youtube" to { openYouTube() },
+            "radio" to { openRadio() },
+            "quran" to { openQuran() },
+        )
+        return app.x3pro.video.CarHomeTiles.applyOrder(catalog, order)
+            .map { CarHomePresentation.Tile(it.label, it.iconRes) { actions[it.id]?.invoke() } }
+    }
 
     private fun exitToHome(): Unit { display.showHome(); setVideoMode(false) }
 

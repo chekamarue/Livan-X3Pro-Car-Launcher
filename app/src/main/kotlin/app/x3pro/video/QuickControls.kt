@@ -10,7 +10,6 @@ import android.graphics.Path
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.StateListDrawable
 import android.media.AudioManager
-import android.speech.AssistManager
 import android.util.Log
 import android.util.TypedValue
 import android.view.Gravity
@@ -62,12 +61,12 @@ object QuickControls {
         val strip = QuickStrip(ui, colors)
         val handle = EdgeHandle(ui, colors)
         return FrameLayout(ui).apply {
-            addView(content, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-            addView(handle, LayoutParams(dp(ui, 14), dp(ui, 64)).apply {
+            addView(content, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            addView(handle, FrameLayout.LayoutParams(dp(ui, 14), dp(ui, 64)).apply {
                 gravity = Gravity.END or Gravity.CENTER_VERTICAL
                 marginEnd = dp(ui, 6)
             })
-            addView(strip, LayoutParams(dp(ui, 64), dp(ui, 250)).apply {
+            addView(strip, FrameLayout.LayoutParams(dp(ui, 64), dp(ui, 250)).apply {
                 gravity = Gravity.END or Gravity.CENTER_VERTICAL
                 marginEnd = dp(ui, 10)
             })
@@ -82,7 +81,8 @@ object QuickControls {
         }
     }
 
-    private fun dp(context: Context, v: Int) =
+    /** Shared with [QuickStrip] below, so internal rather than private. */
+    internal fun dp(context: Context, v: Int) =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), context.resources.displayMetrics).toInt()
 }
 
@@ -110,22 +110,22 @@ class QuickStrip(context: Context, colors: ThemeColors) : LinearLayout(context) 
             setStroke(QuickControls.dp(context, 1), colors.cardEdge)
             alpha = 235
         }
-        val key = dp(context, 44)
-        val gap = dp(context, 4)
+        val key = QuickControls.dp(context, 44)
+        val gap = QuickControls.dp(context, 4)
         addView(HandleKey(context, colors), LayoutParams(key, key).apply {
             topMargin = gap
             setOnClickListener { onCollapse?.invoke() }
         })
-        addView(Key(context, Key.Kind.BACK, colors, R.string.car_qs_back) { performGlobalBack() },
+        addView(Key(context, KeyKind.BACK, colors, R.string.car_qs_back) { performGlobalBack() },
             LayoutParams(key, key).apply { topMargin = gap })
-        addView(Key(context, Key.Kind.HOME, colors, R.string.car_qs_home) {
-            performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
+        addView(Key(context, KeyKind.HOME, colors, R.string.car_qs_home) {
+            goHome()
         })
-        addView(Key(context, Key.Kind.MIC, colors, R.string.car_qs_mic) { startAssistant(context) },
+        addView(Key(context, KeyKind.MIC, colors, R.string.car_qs_mic) { startAssistant(context) },
             LayoutParams(key, key).apply { topMargin = gap })
-        addView(Key(context, Key.Kind.VOL_DOWN, colors, R.string.car_qs_vol_down) { adjustVolume(context, false) },
+        addView(Key(context, KeyKind.VOL_DOWN, colors, R.string.car_qs_vol_down) { adjustVolume(context, false) },
             LayoutParams(key, key).apply { topMargin = gap })
-        addView(Key(context, Key.Kind.VOL_UP, colors, R.string.car_qs_vol_up) { adjustVolume(context, true) },
+        addView(Key(context, KeyKind.VOL_UP, colors, R.string.car_qs_vol_up) { adjustVolume(context, true) },
             LayoutParams(key, key).apply { topMargin = gap; bottomMargin = gap })
         // A collapsed-by-default session gets the handle instead (see QuickControls.mount).
     }
@@ -140,9 +140,23 @@ class QuickStrip(context: Context, colors: ThemeColors) : LinearLayout(context) 
         Log.w(TAG, "back key: accessibility service off; ignored")
     }
 
-    /** Assistant: launch the system voice-assistant button intent. */
+    /** Home: global Home via the accessibility service. */
+    private fun goHome() {
+        val a11y = app.x3pro.accessibility.HeadUnitServerAccessibilityService.instance
+        if (a11y != null) {
+            a11y.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
+            return
+        }
+        Log.w(TAG, "home key: accessibility service off; ignored")
+    }
+
+    /**
+     * Assistant: launch the system voice-assistant button intent. The
+     * AssistManager class constant is not on the compile SDK, so the action
+     * string is spelled out (same value, framework-documented).
+     */
     private fun startAssistant(context: Context) {
-        val intent = Intent(AssistManager.ACTION_ASSISTANT).apply {
+        val intent = Intent("android.intent.action.ASSISTANT").apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         runCatching { context.startActivity(intent) }.onFailure {
@@ -210,13 +224,11 @@ private class EdgeHandle(context: Context, colors: ThemeColors) : View(context) 
 @SuppressLint("ViewConstructor")
 private class Key(
     context: Context,
-    private val kind: Kind,
+    private val kind: KeyKind,
     colors: ThemeColors,
     labelRes: Int,
     private val onTap: () -> Unit,
 ) : View(context) {
-
-    internal enum class Kind { BACK, HOME, MIC, VOL_DOWN, VOL_UP }
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -246,7 +258,7 @@ private class Key(
         val cy = height / 2f
         val s = minOf(width, height) * 0.28f
         when (kind) {
-            BACK -> {
+            KeyKind.BACK -> {
                 path.reset()
                 path.moveTo(cx + s * 0.45f, cy)
                 path.lineTo(cx - s * 0.40f, cy - s * 0.50f)
@@ -254,8 +266,8 @@ private class Key(
                 path.close()
                 canvas.drawPath(path, paint)
             }
-            HOME -> canvas.drawCircle(cx, cy, s * 0.55f, paint)
-            MIC -> {
+            KeyKind.HOME -> canvas.drawCircle(cx, cy, s * 0.55f, paint)
+            KeyKind.MIC -> {
                 // Capsule + stand, the classic mic glyph.
                 val w = s * 0.34f
                 val h = s * 0.55f
@@ -271,7 +283,7 @@ private class Key(
                 path.lineTo(cx, cy + s * 1.05f)
                 canvas.drawPath(path, paint)
             }
-            VOL_DOWN, VOL_UP -> {
+            KeyKind.VOL_DOWN, KeyKind.VOL_UP -> {
                 // Speaker triangle + one (or two) sound arcs.
                 val w = s * 0.40f
                 path.reset()
@@ -283,7 +295,7 @@ private class Key(
                 path.lineTo(cx - w, cy + w * 0.5f)
                 path.close()
                 canvas.drawPath(path, paint)
-                val arcs = if (kind == VOL_UP) 2 else 1
+                val arcs = if (kind == KeyKind.VOL_UP) 2 else 1
                 for (i in 1..arcs) {
                     path.reset()
                     val r = w * (0.55f + i * 0.42f)
@@ -297,6 +309,9 @@ private class Key(
     private fun dp(context: Context, v: Int) =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), context.resources.displayMetrics).toInt()
 }
+
+/** Which glyph/key a [Key] draws. */
+private enum class KeyKind { BACK, HOME, MIC, VOL_DOWN, VOL_UP }
 
 /** The small collapse handle at the top of the strip: a "›" chevron. */
 @SuppressLint("ViewConstructor")

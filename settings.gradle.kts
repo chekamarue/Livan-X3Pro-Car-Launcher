@@ -1,14 +1,17 @@
 pluginManagement {
     repositories {
         google()
-        mavenCentral()
+        // Maven Central only, deliberately: CI runners are Azure-hosted and
+        // repo.maven.apache.org rate-limits them (HTTP 429), which failed the
+        // build twice. Google's mirror serves the same artifacts without it.
+        maven { url = uri("https://maven.google.com") }
         gradlePluginPortal()
     }
 }
 dependencyResolutionManagement {
     repositories {
         google()
-        mavenCentral()
+        maven { url = uri("https://maven.google.com") }
     }
 }
 

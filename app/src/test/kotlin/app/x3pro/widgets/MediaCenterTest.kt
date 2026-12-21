@@ -79,12 +79,16 @@ class MediaCenterTest {
 
     @Test
     fun `estimate position advances only while playing`() {
-        val playing = PlaybackState.Builder()
-            .setState(PlaybackState.STATE_PLAYING, 10_000L, 1f, 1_000L)
-            .build()
-        val paused = PlaybackState.Builder()
-            .setState(PlaybackState.STATE_PAUSED, 10_000L, 1f, 1_000L)
-            .build()
+        val playing = Mockito.mock(PlaybackState::class.java)
+        val paused = Mockito.mock(PlaybackState::class.java)
+        Mockito.`when`(playing.state).thenReturn(PlaybackState.STATE_PLAYING)
+        Mockito.`when`(playing.position).thenReturn(10_000L)
+        Mockito.`when`(playing.lastPositionUpdateTime).thenReturn(1_000L)
+        Mockito.`when`(playing.playbackSpeed).thenReturn(1f)
+        Mockito.`when`(paused.state).thenReturn(PlaybackState.STATE_PAUSED)
+        Mockito.`when`(paused.position).thenReturn(10_000L)
+        Mockito.`when`(paused.lastPositionUpdateTime).thenReturn(1_000L)
+        Mockito.`when`(paused.playbackSpeed).thenReturn(1f)
         assertEquals(14_000L, MediaCenter.estimatePosition(playing, nowMs = 5_000L))
         assertEquals(10_000L, MediaCenter.estimatePosition(paused, nowMs = 5_000L))
     }
@@ -93,13 +97,13 @@ class MediaCenterTest {
     fun `choose controller prefers sticky package when still useful`() {
         val preferred = Mockito.mock(MediaController::class.java)
         val playing = Mockito.mock(MediaController::class.java)
+        val playingState = Mockito.mock(PlaybackState::class.java)
         Mockito.`when`(preferred.packageName).thenReturn("preferred.pkg")
         Mockito.`when`(preferred.metadata).thenReturn(Mockito.mock(android.media.MediaMetadata::class.java))
         Mockito.`when`(preferred.playbackState).thenReturn(null)
         Mockito.`when`(playing.packageName).thenReturn("other.pkg")
-        Mockito.`when`(playing.playbackState).thenReturn(
-            PlaybackState.Builder().setState(PlaybackState.STATE_PLAYING, 0L, 1f, 0L).build(),
-        )
+        Mockito.`when`(playingState.state).thenReturn(PlaybackState.STATE_PLAYING)
+        Mockito.`when`(playing.playbackState).thenReturn(playingState)
         val chosen = MediaCenter.chooseController(listOf(playing, preferred), preferredPackage = "preferred.pkg")
         assertEquals(preferred, chosen)
     }
@@ -108,14 +112,14 @@ class MediaCenterTest {
     fun `choose controller falls back to active playing session`() {
         val paused = Mockito.mock(MediaController::class.java)
         val playing = Mockito.mock(MediaController::class.java)
+        val playingState = Mockito.mock(PlaybackState::class.java)
         Mockito.`when`(paused.packageName).thenReturn("paused.pkg")
         Mockito.`when`(paused.metadata).thenReturn(null)
         Mockito.`when`(paused.playbackState).thenReturn(null)
         Mockito.`when`(playing.packageName).thenReturn("playing.pkg")
         Mockito.`when`(playing.metadata).thenReturn(null)
-        Mockito.`when`(playing.playbackState).thenReturn(
-            PlaybackState.Builder().setState(PlaybackState.STATE_PLAYING, 0L, 1f, 0L).build(),
-        )
+        Mockito.`when`(playingState.state).thenReturn(PlaybackState.STATE_PLAYING)
+        Mockito.`when`(playing.playbackState).thenReturn(playingState)
         val chosen = MediaCenter.chooseController(listOf(paused, playing), preferredPackage = null)
         assertEquals(playing, chosen)
     }

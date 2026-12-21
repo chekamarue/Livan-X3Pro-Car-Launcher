@@ -13,7 +13,7 @@ X3Pro runs on the Android phone. It creates a local Android Auto receiver sessio
 - **Build target:** Android 14 (API 34).
 - **License:** GPL-3.0.
 - **CI:** GitHub Actions runs unit tests, debug build, and tagged release build.
-- **Current version:** 1.3.1 (versionCode 14).
+- **Current version:** 1.3.2 (versionCode 15).
 
 ## What it does
 
@@ -25,6 +25,10 @@ X3Pro runs on the Android phone. It creates a local Android Auto receiver sessio
 - **Optional phone integration** — opt-in notification feed, parked-only WhatsApp TTS read-aloud, favorite contacts dial tile, and media-session transport controls.
 - **Diagnostics** — local connection diagnostics, protocol logging, performance counters, diagnostic bundle export, and hardware test documentation.
 - **Internationalization** — English, French, and Arabic strings, including Arabic RTL.
+
+### 1.3.2 update
+- Fixed car-home wallpaper updates by replacing the saved background atomically and ignoring unreadable partial files.
+- Tightened the car-home top/bottom padding so the launcher fills more of the factory display.
 
 ### 1.3.1 update
 - Fixed Wi-Fi Direct startup on Android 14 by using the connected-device foreground-service type instead of microphone for wireless sessions.

@@ -18,6 +18,16 @@
     <string name="set_cat_connection">Connection</string>
     <string name="set_cat_debug">Debug</string>
 
+    <!-- Theme -->
+    <string name="set_theme_title">Theme</string>
+    <string name="set_theme_summary">Day/dusk/night colors for the phone and the car screen</string>
+    <string name="set_theme_auto">Auto (day and night)</string>
+    <string name="set_theme_day">Day (light)</string>
+    <string name="set_theme_dusk">Dusk (warm)</string>
+    <string name="set_theme_night">Night (dark)</string>
+    <string name="set_theme_contrast">High contrast</string>
+    <string name="set_theme_applied">Theme applied</string>
+
     <!-- Video -->
     <string name="set_car_orientation_title">Car screen shape</string>
     <string name="set_car_orientation_summary">Detected from your head unit automatically; override only if it\'s wrong</string>

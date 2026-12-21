@@ -36,6 +36,7 @@ class ConnectionDiagnosticsActivity : Activity() {
     private lateinit var statusView: TextView
     private lateinit var checksView: TextView
     private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private lateinit var colors: app.x3pro.ui.theme.ThemeColors
 
     private val listener: (ConnectionSnapshot) -> Unit = { snapshot ->
         mainHandler.post { render(snapshot) }
@@ -44,13 +45,14 @@ class ConnectionDiagnosticsActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        colors = app.x3pro.ui.theme.ThemeColors.forTheme(this, app.x3pro.ui.theme.AppTheme.current(this))
         statusView = textView(15f)
         checksView = textView(14f)
 
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(22), dp(20), dp(24))
-            setBackgroundColor(Color.rgb(14, 17, 22))
+            setBackgroundColor(colors.bg)
         }
 
         content.addView(textView(25f).apply {
@@ -59,7 +61,7 @@ class ConnectionDiagnosticsActivity : Activity() {
         })
         content.addView(textView(12f).apply {
             text = "Local checks only • No data is uploaded"
-            setTextColor(Color.LTGRAY)
+            setTextColor(colors.textLo)
             setPadding(0, 0, 0, dp(18))
         })
 
@@ -92,14 +94,14 @@ class ConnectionDiagnosticsActivity : Activity() {
     }
 
     private fun textView(size: Float) = TextView(this).apply {
-        setTextColor(Color.rgb(242, 245, 247))
+        setTextColor(colors.text)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
         setLineSpacing(dp(5).toFloat(), 1f)
     }
 
     private fun sectionTitle(value: String) = TextView(this).apply {
         text = value
-        setTextColor(Color.rgb(126, 190, 255))
+        setTextColor(colors.accent)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
         setPadding(0, dp(18), 0, dp(8))
     }

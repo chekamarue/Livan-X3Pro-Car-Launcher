@@ -4,7 +4,6 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Build
@@ -38,9 +37,11 @@ class OnboardingActivity : Activity() {
 
     private lateinit var root: LinearLayout
     private var showingIntro = false
+    private lateinit var colors: app.x3pro.ui.theme.ThemeColors
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        colors = app.x3pro.ui.theme.ThemeColors.forTheme(this, app.x3pro.ui.theme.AppTheme.current(this))
         val prefs = getPreferences(MODE_PRIVATE)
         showingIntro = !prefs.getBoolean(PREF_INTRO_SHOWN, false)
         val pad = dp(24)
@@ -50,7 +51,7 @@ class OnboardingActivity : Activity() {
         }
         setContentView(
             ScrollView(this).apply {
-                setBackgroundColor(Color.parseColor("#0E0E10"))
+                setBackgroundColor(colors.bg)
                 addView(root, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             },
         )
@@ -67,14 +68,14 @@ class OnboardingActivity : Activity() {
         root.addView(TextView(this).apply {
             text = "X3Pro"
             typeface = AppFonts.regular(this@OnboardingActivity)
-            setTextColor(Color.parseColor("#EDEDEF"))
+            setTextColor(colors.text)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 30f)
             setPadding(0, dp(8), 0, dp(16))
         })
         root.addView(TextView(this).apply {
             text = getString(R.string.ui_onb_intro_body)
             typeface = AppFonts.regular(this@OnboardingActivity)
-            setTextColor(Color.parseColor("#C8C8CD"))
+            setTextColor(colors.textLo)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
             setPadding(0, 0, 0, dp(24))
         })
@@ -86,14 +87,14 @@ class OnboardingActivity : Activity() {
             root.addView(TextView(this).apply {
                 text = "•  $title"
                 typeface = AppFonts.regular(this@OnboardingActivity)
-                setTextColor(Color.parseColor("#EDEDEF"))
+                setTextColor(colors.text)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
                 setPadding(0, dp(8), 0, 0)
             })
             root.addView(TextView(this).apply {
                 text = detail
                 typeface = AppFonts.regular(this@OnboardingActivity)
-                setTextColor(Color.parseColor("#9A9AA1"))
+                setTextColor(colors.textLo)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
                 setPaddingRelative(dp(16), dp(2), 0, 0)
             })
@@ -110,8 +111,8 @@ class OnboardingActivity : Activity() {
             }
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(56)).apply { topMargin = dp(24) }
             cornerRadius = dp(18)
-            setBackgroundColor(Color.parseColor("#EDEDEF"))
-            setTextColor(Color.parseColor("#121214"))
+            setBackgroundColor(colors.accent)
+            setTextColor(colors.onAccent)
         })
     }
 
@@ -125,7 +126,7 @@ class OnboardingActivity : Activity() {
         root.addView(TextView(this).apply {
             text = getString(R.string.ui_onb_checklist_title)
             typeface = AppFonts.regular(this@OnboardingActivity)
-            setTextColor(Color.parseColor("#EDEDEF"))
+            setTextColor(colors.text)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 26f)
             setPadding(0, 0, 0, dp(20))
         })
@@ -166,7 +167,7 @@ class OnboardingActivity : Activity() {
             setPadding(pad, pad, pad, pad)
             background = GradientDrawable().apply {
                 cornerRadius = dp(16).toFloat()
-                setColor(Color.parseColor("#18181B"))
+                setColor(colors.card)
             }
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                 bottomMargin = dp(14)
@@ -175,13 +176,13 @@ class OnboardingActivity : Activity() {
         card.addView(TextView(this).apply {
             text = (if (done) "✓  " else "○  ") + title
             typeface = AppFonts.regular(this@OnboardingActivity)
-            setTextColor(if (done) Color.parseColor("#5FB98A") else Color.parseColor("#EDEDEF"))
+            setTextColor(if (done) colors.positive else colors.text)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
         })
         card.addView(TextView(this).apply {
             text = detail
             typeface = AppFonts.regular(this@OnboardingActivity)
-            setTextColor(Color.parseColor("#9A9AA1"))
+            setTextColor(colors.textLo)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             setPadding(0, dp(4), 0, 0)
         })
@@ -200,8 +201,8 @@ class OnboardingActivity : Activity() {
                     topMargin = dp(12)
                 }
                 cornerRadius = dp(14)
-                setTextColor(Color.parseColor("#EDEDEF"))
-                strokeColor = android.content.res.ColorStateList.valueOf(Color.parseColor("#3A3A40"))
+                setTextColor(colors.text)
+                strokeColor = android.content.res.ColorStateList.valueOf(colors.outline)
             })
         }
         root.addView(card)

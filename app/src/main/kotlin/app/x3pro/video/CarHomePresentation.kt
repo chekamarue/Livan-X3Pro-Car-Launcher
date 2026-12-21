@@ -57,11 +57,14 @@ class CarHomePresentation(
         super.onCreate(savedInstanceState)
         // Car windows get the system language otherwise -- see AppLanguage.uiContext.
         val context = app.x3pro.i18n.AppLanguage.uiContext(this.context)
-        val frame = FrameLayout(context).apply { setBackgroundColor(HOME_BG) }
+        val colors = app.x3pro.ui.theme.ThemeColors.forTheme(
+            context, app.x3pro.ui.theme.AppTheme.current(context),
+        )
+        val frame = FrameLayout(context).apply { setBackgroundColor(colors.bg) }
         val built = buildHomeContent(context, tiles)
         statusView = built.statusView
         frame.addView(built.root, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        addFrameTicker(frame, HOME_BG)
+        addFrameTicker(frame, colors.bg)
         setContentView(app.x3pro.i18n.AppLanguage.directed(frame, context))
     }
 
@@ -110,20 +113,23 @@ data class CarHomeContent(
     val statusView: TextView,
 )
 
-// Car home palette: near-black background, dark cards with a hairline edge,
+// Car home palette: resolved from the theme settings (see AppTheme) so the
+// car screen follows day/dusk/night/high-contrast like the phone UI. The
+// default palette is near-black background, dark cards with a hairline edge,
 // one mint accent, and a green->blue gradient reserved for highlights.
-private val HOME_BG = Color.parseColor("#0B0D0E")
-internal val HOME_CARD = Color.parseColor("#16191B")
-private val HOME_CARD_PRESSED = Color.parseColor("#23282B")
-internal val HOME_CARD_EDGE = Color.parseColor("#22272A")
-private val HOME_MINT = Color.parseColor("#5ED3A8")
-internal val HOME_TEXT = Color.parseColor("#F1F3F4")
-internal val HOME_TEXT_LO = Color.parseColor("#9AA0A4")
-private val HOME_GRADIENT = intArrayOf(
-    Color.parseColor("#62B46B"),
-    Color.parseColor("#47B59B"),
-    Color.parseColor("#3C9BE8"),
-)
+private fun homeColors(context: Context) =
+    app.x3pro.ui.theme.ThemeColors.forTheme(context, app.x3pro.ui.theme.AppTheme.current(context))
+
+/** Linear blend between two ARGB colors, t=0 -> a, t=1 -> b. */
+private fun mix(a: Int, b: Int, t: Float): Int {
+    val ar = Color.red(a); val ag = Color.green(a); val ab = Color.blue(a)
+    val br = Color.red(b); val bg = Color.green(b); val bb = Color.blue(b)
+    return Color.rgb(
+        (ar + (br - ar) * t).toInt(),
+        (ag + (bg - ag) * t).toInt(),
+        (ab + (bb - ab) * t).toInt(),
+    )
+}
 
 
 /**
@@ -140,6 +146,7 @@ fun buildHomeContent(
     context: Context,
     tiles: List<CarHomePresentation.Tile>,
 ): CarHomeContent {
+    val colors = homeColors(context)
     fun dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), context.resources.displayMetrics).toInt()
     val wrap = ViewGroup.LayoutParams.WRAP_CONTENT
     val match = ViewGroup.LayoutParams.MATCH_PARENT
@@ -153,16 +160,20 @@ fun buildHomeContent(
     fun cardBg(color: Int, radius: Int = 22) = GradientDrawable().apply {
         cornerRadius = dp(radius).toFloat()
         setColor(color)
-        setStroke(dp(1), HOME_CARD_EDGE)
+        setStroke(dp(1), colors.cardEdge)
     }
     fun pressableCard(radius: Int = 22) = StateListDrawable().apply {
-        addState(intArrayOf(android.R.attr.state_pressed), cardBg(HOME_CARD_PRESSED, radius))
-        addState(intArrayOf(), cardBg(HOME_CARD, radius))
+        addState(intArrayOf(android.R.attr.state_pressed), cardBg(colors.cardPressed, radius))
+        addState(intArrayOf(), cardBg(colors.card, radius))
     }
     fun gradientBg(orientation: GradientDrawable.Orientation, radius: Float) =
-        GradientDrawable(orientation, HOME_GRADIENT).apply { cornerRadius = radius }
+        GradientDrawable(orientation, intArrayOf(
+            mix(colors.accent, colors.positive, 0.5f),
+            mix(colors.positive, colors.accent, 0.5f),
+            mix(colors.accent, colors.caution, 0.5f),
+        )).apply { cornerRadius = radius }
 
-    val frame = FrameLayout(context).apply { setBackgroundColor(HOME_BG) }
+    val frame = FrameLayout(context).apply { setBackgroundColor(colors.bg) }
     CarHomePresentation.backgroundFile(context).takeIf { it.exists() }?.let { file ->
         BitmapFactory.decodeFile(file.path)?.let { bmp ->
             frame.addView(ImageView(context).apply {
@@ -190,19 +201,19 @@ fun buildHomeContent(
     }
 
     // Brand row: app name, live status, battery.
-    val statusView = label(15f, HOME_TEXT_LO).apply {
+    val statusView = label(15f, colors.textLo).apply {
         maxLines = 1
         ellipsize = TextUtils.TruncateAt.END
     }
-    val batteryView = label(15f, HOME_TEXT_LO)
+    val batteryView = label(15f, colors.textLo)
     // Live encoder stats (PerfStats.summary()), shown only while a stream runs.
-    val perfView = label(12f, HOME_TEXT_LO).apply { maxLines = 1 }
+    val perfView = label(12f, colors.textLo).apply { maxLines = 1 }
     // Last finished trip (TripLogger), kept on the brand row after disconnect.
-    val tripView = label(12f, HOME_TEXT_LO).apply { maxLines = 1 }
+    val tripView = label(12f, colors.textLo).apply { maxLines = 1 }
     val brandRow = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
-        addView(label(17f, HOME_TEXT, bold = true).apply { text = "X3Pro" })
+        addView(label(17f, colors.text, bold = true).apply { text = "X3Pro" })
         addView(statusView, LinearLayout.LayoutParams(0, wrap, 1f).apply { marginStart = dp(12); marginEnd = dp(12) })
         addView(batteryView)
         addView(tripView, LinearLayout.LayoutParams(wrap, wrap).apply { marginStart = dp(12) })
@@ -214,7 +225,7 @@ fun buildHomeContent(
     fun clockPart(f12: String, f24: String) = TextClock(context).apply {
         format12Hour = f12
         format24Hour = f24
-        setTextColor(HOME_TEXT)
+        setTextColor(colors.text)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 104f)
         typeface = AppFonts.black(context)
         fontFeatureSettings = "tnum"
@@ -228,7 +239,7 @@ fun buildHomeContent(
         // exactly digit-height and the diamonds line up with it.
         val hours = clockPart("h", "HH")
         addView(hours, inkOnly(hours, "0123456789", LinearLayout.LayoutParams(wrap, wrap)))
-        addView(DiamondColon(context, HOME_MINT), LinearLayout.LayoutParams(dp(34), match).apply {
+        addView(DiamondColon(context, colors.accent), LinearLayout.LayoutParams(dp(34), match).apply {
             marginStart = dp(4); marginEnd = dp(4)
         })
         val minutes = clockPart("mm", "mm")
@@ -239,7 +250,7 @@ fun buildHomeContent(
     clockCol.addView(TextClock(context).apply {
         format12Hour = context.getString(R.string.car_date_pattern)
         format24Hour = context.getString(R.string.car_date_pattern)
-        setTextColor(HOME_TEXT)
+        setTextColor(colors.text)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
         typeface = AppFonts.bold(context)
         includeFontPadding = false
@@ -266,12 +277,12 @@ fun buildHomeContent(
 
 
     // ===== middle card: Sunnah du'a (a new one every minute), or what's playing =====
-    val pill = label(13f, Color.WHITE, bold = true).apply {
+    val pill = label(13f, colors.onAccent, bold = true).apply {
         setPadding(dp(14), dp(5), dp(14), dp(5))
         background = gradientBg(GradientDrawable.Orientation.LEFT_RIGHT, dp(999).toFloat())
     }
     val mainLine = TextView(context).apply {
-        setTextColor(HOME_TEXT)
+        setTextColor(colors.text)
         typeface = AppFonts.regular(context)
         gravity = Gravity.CENTER
         // Two lines so the longer du'as stay large instead of shrinking to fit one.
@@ -279,7 +290,7 @@ fun buildHomeContent(
         includeFontPadding = false
         setAutoSizeTextTypeUniformWithConfiguration(18, 38, 1, TypedValue.COMPLEX_UNIT_SP)
     }
-    val subLine = label(14f, HOME_TEXT_LO).apply {
+    val subLine = label(14f, colors.textLo).apply {
         gravity = Gravity.CENTER
         maxLines = 1
         ellipsize = TextUtils.TruncateAt.END
@@ -348,9 +359,9 @@ fun buildHomeContent(
             setOnClickListener { tile.onTap() }
             addView(ImageView(context).apply {
                 setImageResource(tile.iconRes)
-                setColorFilter(HOME_MINT)
+                setColorFilter(colors.accent)
             }, LinearLayout.LayoutParams(dp(30), dp(30)))
-            addView(label(14f, HOME_TEXT, bold = true).apply {
+            addView(label(14f, colors.text, bold = true).apply {
                 text = tile.label
                 gravity = Gravity.CENTER
                 maxLines = 2

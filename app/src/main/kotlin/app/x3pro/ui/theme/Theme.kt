@@ -1,10 +1,10 @@
 package app.x3pro.ui.theme
 
 import android.app.Activity
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
@@ -18,41 +18,64 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import app.x3pro.i18n.AppFonts
 
-// Neutral graphite palette: no hue in the surfaces, off-white as the one
-// emphasis colour, and colour reserved for connection state only.
-internal val Accent = Color(0xFFEDEDEF)
+// The phone palette surface (see [AppTheme]). These are the *default* (night)
+// values so any code that captured a color directly keeps working; the
+// current palette is resolved from the settings pref and read via
+// [ThemeColors] / MaterialTheme.colorScheme.
+internal val Accent = Color(0xFF5ED3A8)
 internal val OnAccent = Color(0xFF121214)
-internal val BgBase = Color(0xFF0E0E10)
-internal val SurfaceCard = Color(0xFF18181B)
-internal val SurfaceCardHi = Color(0xFF232327)
+internal val BgBase = Color(0xFF0B0D0E)
+internal val SurfaceCard = Color(0xFF16191B)
+internal val SurfaceCardHi = Color(0xFF23282B)
 internal val OutlineSubtle = Color(0xFF2C2C31)
-internal val TextHi = Color(0xFFEDEDEF)
-internal val TextLo = Color(0xFF9A9AA1)
+internal val TextHi = Color(0xFFF1F3F4)
+internal val TextLo = Color(0xFF9AA0A4)
 
 internal val Positive = Color(0xFF5FB98A)
 internal val Caution = Color(0xFFD9A54A)
 internal val Danger = Color(0xFFE0645E)
 
-private val DarkColors = darkColorScheme(
-    primary = Accent,
-    onPrimary = OnAccent,
-    primaryContainer = SurfaceCardHi,
-    onPrimaryContainer = TextHi,
-    secondary = TextLo,
-    onSecondary = OnAccent,
-    secondaryContainer = SurfaceCardHi,
-    onSecondaryContainer = TextHi,
-    tertiary = TextLo,
-    background = BgBase,
-    onBackground = TextHi,
-    surface = BgBase,
-    onSurface = TextHi,
-    surfaceVariant = SurfaceCard,
-    onSurfaceVariant = TextLo,
+/** Builds the Material scheme from a [ThemeColors] palette. */
+private fun schemeFor(c: ThemeColors) = if (c.isLight) lightColorScheme(
+    primary = Color(c.accent),
+    onPrimary = Color(c.onAccent),
+    primaryContainer = Color(c.cardHi),
+    onPrimaryContainer = Color(c.text),
+    error = Color(c.danger),
+    secondary = Color(c.caution),
+    onSecondary = Color(c.onAccent),
+    secondaryContainer = Color(c.cardHi),
+    onSecondaryContainer = Color(c.text),
+    tertiary = Color(c.textLo),
+    background = Color(c.bg),
+    onBackground = Color(c.text),
+    surface = Color(c.bg),
+    onSurface = Color(c.text),
+    surfaceVariant = Color(c.card),
+    onSurfaceVariant = Color(c.textLo),
     surfaceTint = Color.Transparent,
-    outline = OutlineSubtle,
-    outlineVariant = OutlineSubtle,
-    error = Danger,
+    outline = Color(c.outline),
+    outlineVariant = Color(c.outline),
+) else darkColorScheme(
+    primary = Color(c.accent),
+    onPrimary = Color(c.onAccent),
+    primaryContainer = Color(c.cardHi),
+    onPrimaryContainer = Color(c.text),
+    secondary = Color(c.caution),
+    onSecondary = Color(c.onAccent),
+    secondaryContainer = Color(c.cardHi),
+    onSecondaryContainer = Color(c.text),
+    tertiary = Color(c.textLo),
+    background = Color(c.bg),
+    onBackground = Color(c.text),
+    surface = Color(c.bg),
+    onSurface = Color(c.text),
+    surfaceVariant = Color(c.card),
+    onSurfaceVariant = Color(c.textLo),
+    surfaceTint = Color.Transparent,
+    outline = Color(c.outline),
+    outlineVariant = Color(c.outline),
+    error = Color(c.danger),
 )
 
 /** App typography in [family] (Cairo in Arabic, the system font otherwise). */
@@ -83,10 +106,16 @@ fun X3ProTheme(content: @Composable () -> Unit) {
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as Activity).window
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = false
+            val light = ThemeColors.forTheme(view.context, AppTheme.current(view.context)).isLight
+            // Light status bar on light palettes, dark otherwise.
+            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = light
         }
     }
     val context = LocalContext.current
     val typography = remember(context) { appTypography(AppFonts.composeFamily(context)) }
-    MaterialTheme(colorScheme = DarkColors, typography = typography, content = content)
+    // Resolve the palette once per composition (auto re-reads the sun position).
+    val scheme = remember(context) {
+        schemeFor(ThemeColors.forTheme(context, AppTheme.current(context)))
+    }
+    MaterialTheme(colorScheme = scheme, typography = typography, content = content)
 }

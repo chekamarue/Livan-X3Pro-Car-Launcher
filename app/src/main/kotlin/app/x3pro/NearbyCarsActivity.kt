@@ -48,13 +48,7 @@ import app.x3pro.settings.AppSettings
 import app.x3pro.ui.IconArrowBack
 import app.x3pro.ui.IconCar
 import app.x3pro.ui.IconWifi
-import app.x3pro.ui.theme.OutlineSubtle
 import app.x3pro.ui.theme.X3ProTheme
-import app.x3pro.ui.theme.Positive
-import app.x3pro.ui.theme.SurfaceCard
-import app.x3pro.ui.theme.SurfaceCardHi
-import app.x3pro.ui.theme.TextHi
-import app.x3pro.ui.theme.TextLo
 import app.x3pro.wireless.NearbyDevice
 import app.x3pro.wireless.RememberedCar
 import app.x3pro.wireless.WirelessLink
@@ -171,22 +165,22 @@ private fun NearbyCarsScreen(
     ) { inner ->
         Column(Modifier.fillMaxSize().padding(inner).padding(horizontal = 20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 8.dp)) {
-                if (peers.isEmpty() || connecting) CircularProgressIndicator(color = TextHi, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
-                else Icon(IconWifi, null, tint = TextLo, modifier = Modifier.size(18.dp))
+                if (peers.isEmpty() || connecting) CircularProgressIndicator(color = MaterialTheme.colorScheme.onSurface, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
+                else Icon(IconWifi, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.size(10.dp))
-                Text(hint, style = MaterialTheme.typography.bodyMedium, color = TextLo)
+                Text(hint, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             // Suggestion chip for a car listed in the bundled compat DB (Phase 0.5).
             if (!compatQuirk.isNullOrBlank()) {
                 Card(
                     shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(containerColor = SurfaceCardHi),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                     modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
                 ) {
                     Text(
                         stringResource(R.string.ui_nearby_compat, compatQuirk),
                         style = MaterialTheme.typography.bodySmall,
-                        color = TextLo,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(12.dp),
                     )
                 }
@@ -206,17 +200,17 @@ private fun CarRow(device: NearbyDevice, remembered: Boolean, enabled: Boolean, 
     Card(
         onClick = { if (enabled) onClick() },
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = SurfaceCard),
-        border = if (remembered) BorderStroke(1.dp, OutlineSubtle) else null,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = if (remembered) BorderStroke(1.dp, MaterialTheme.colorScheme.outline) else null,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.size(44.dp).clip(RoundedCornerShape(12.dp))
-                    .background(SurfaceCardHi),
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(IconCar, null, tint = if (device.isCar) TextHi else TextLo, modifier = Modifier.size(24.dp))
+                Icon(IconCar, null, tint = if (device.isCar) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
             }
             Spacer(Modifier.size(16.dp))
             Column(Modifier.weight(1f)) {
@@ -224,11 +218,11 @@ private fun CarRow(device: NearbyDevice, remembered: Boolean, enabled: Boolean, 
                 Text(
                     if (remembered) stringResource(R.string.ui_nearby_remembered, device.address) else device.address,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (remembered) Positive else TextLo,
+                    color = if (remembered) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 2.dp),
                 )
             }
-            if (remembered) Text(stringResource(R.string.ui_nearby_saved), color = TextLo, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+            if (remembered) Text(stringResource(R.string.ui_nearby_saved), color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
         }
     }
 }

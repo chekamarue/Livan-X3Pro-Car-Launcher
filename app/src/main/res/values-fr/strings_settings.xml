@@ -18,6 +18,16 @@
     <string name="set_cat_connection">Connexion</string>
     <string name="set_cat_debug">Débogage</string>
 
+    <!-- Theme -->
+    <string name="set_theme_title">Thème</string>
+    <string name="set_theme_summary">Couleurs jour/crépuscule/nuit pour le téléphone et l\'écran de la voiture</string>
+    <string name="set_theme_auto">Auto (jour et nuit)</string>
+    <string name="set_theme_day">Jour (clair)</string>
+    <string name="set_theme_dusk">Crépuscule (chaud)</string>
+    <string name="set_theme_night">Nuit (sombre)</string>
+    <string name="set_theme_contrast">Contraste élevé</string>
+    <string name="set_theme_applied">Thème appliqué</string>
+
     <!-- Video -->
     <string name="set_car_orientation_title">Forme de l\'écran de la voiture</string>
     <string name="set_car_orientation_summary">Détectée automatiquement depuis l\'autoradio ; à modifier seulement si elle est incorrecte</string>

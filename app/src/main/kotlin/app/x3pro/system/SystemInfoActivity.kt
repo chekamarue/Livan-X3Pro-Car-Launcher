@@ -35,10 +35,6 @@ import app.x3pro.connection.CarLink
 import app.x3pro.connection.ConnectionPhase
 import app.x3pro.connection.ConnectionSnapshot
 import app.x3pro.connection.ConnectionStateHolder
-import app.x3pro.ui.theme.OutlineSubtle
-import app.x3pro.ui.theme.SurfaceCard
-import app.x3pro.ui.theme.TextHi
-import app.x3pro.ui.theme.TextLo
 import app.x3pro.ui.theme.X3ProTheme
 
 class SystemInfoActivity : ComponentActivity() {
@@ -87,8 +83,8 @@ private fun SystemInfoScreen(onBack: () -> Unit) {
         ) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.ui_system_info_title), color = TextHi, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                    Text(stringResource(R.string.ui_system_info_subtitle), color = TextLo, style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.ui_system_info_title), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.ui_system_info_subtitle), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 }
                 TextButton(onClick = onBack) { Text(stringResource(R.string.ui_system_info_back)) }
             }
@@ -106,7 +102,7 @@ private fun SystemInfoScreen(onBack: () -> Unit) {
                 InfoRow(stringResource(R.string.ui_system_info_bytes_in), "${s.bytesRead} B")
                 InfoRow(stringResource(R.string.ui_system_info_bytes_out), "${s.bytesWritten} B")
             }
-            Text(stringResource(R.string.ui_system_info_source_note), color = TextLo, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 20.dp))
+            Text(stringResource(R.string.ui_system_info_source_note), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 20.dp))
         }
     }
 }
@@ -116,11 +112,11 @@ private fun InfoSection(title: String, content: @Composable () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = SurfaceCard),
-        border = BorderStroke(1.dp, OutlineSubtle),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp)) {
-            Text(title, color = TextHi, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(title, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(10.dp))
             content()
         }
@@ -130,7 +126,7 @@ private fun InfoSection(title: String, content: @Composable () -> Unit) {
 @Composable
 private fun InfoRow(label: String, value: String) {
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, color = TextLo, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-        Text(value, color = TextHi, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        Text(value, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
     }
 }

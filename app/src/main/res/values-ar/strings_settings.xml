@@ -18,6 +18,16 @@
     <string name="set_cat_connection">الاتصال</string>
     <string name="set_cat_debug">تصحيح الأخطاء</string>
 
+    <!-- Theme -->
+    <string name="set_theme_title">السمة</string>
+    <string name="set_theme_summary">ألوان النهار/الغسق/الليل للهاتف وشاشة السيارة</string>
+    <string name="set_theme_auto">تلقائي (نهار وليل)</string>
+    <string name="set_theme_day">نهار (فاتح)</string>
+    <string name="set_theme_dusk">غسق (دافئ)</string>
+    <string name="set_theme_night">ليل (داكن)</string>
+    <string name="set_theme_contrast">تباين عالٍ</string>
+    <string name="set_theme_applied">تم تطبيق السمة</string>
+
     <!-- Video -->
     <string name="set_car_orientation_title">شكل شاشة السيارة</string>
     <string name="set_car_orientation_summary">يُكتشف تلقائيًا من شاشة السيارة؛ غيّره فقط إذا كان غير صحيح</string>

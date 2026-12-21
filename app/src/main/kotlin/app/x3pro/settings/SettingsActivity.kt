@@ -129,6 +129,25 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 }
             }
 
+            // Theme picker (Phase 1.3): manual pick or auto day/night. Writing
+            // the value here is enough -- both the car home (rebuilt per
+            // session) and the Compose screens read AppTheme.current() at
+            // (re)composition, so no extra plumbing is needed.
+            findPreference<androidx.preference.ListPreference>(app.x3pro.ui.theme.AppTheme.PREF_KEY)?.apply {
+                value = app.x3pro.ui.theme.AppTheme.current(requireContext()).value
+                setOnPreferenceChangeListener { _, newValue ->
+                    val theme = app.x3pro.ui.theme.AppTheme.entries.firstOrNull { it.value == newValue }
+                        ?: app.x3pro.ui.theme.AppTheme.AUTO
+                    app.x3pro.ui.theme.AppTheme.set(requireContext(), theme)
+                    Toast.makeText(
+                        requireContext(),
+                        R.string.set_theme_applied,
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                    true
+                }
+            }
+
             // Tools that used to live on the home screen.
             findPreference<Preference>("tool_start_server")?.setOnPreferenceClickListener {
                 app.x3pro.accessibility.HeadUnitServerLauncher.start(requireContext())

@@ -29,6 +29,8 @@ class DeveloperToolsActivity : Activity() {
         super.attachBaseContext(app.x3pro.i18n.AppLanguage.wrap(newBase))
     }
 
+    private lateinit var colors: app.x3pro.ui.theme.ThemeColors
+
 
     companion object {
         private const val TAG = "DeveloperToolsActivity"
@@ -37,16 +39,17 @@ class DeveloperToolsActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        colors = app.x3pro.ui.theme.ThemeColors.forTheme(this, app.x3pro.ui.theme.AppTheme.current(this))
         val pad = dp(24)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(pad, pad, pad, pad)
-            setBackgroundColor(Color.parseColor("#0E1116"))
+            setBackgroundColor(colors.bg)
         }
 
         root.addView(TextView(this).apply {
             text = getString(R.string.ui_dev_title)
-            setTextColor(Color.parseColor("#F2F5F7"))
+            setTextColor(colors.text)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 26f)
             setPadding(0, 0, 0, dp(20))
         })
@@ -71,7 +74,7 @@ class DeveloperToolsActivity : Activity() {
 
     private fun section(text: String) = TextView(this).apply {
         this.text = text
-        setTextColor(Color.parseColor("#9AA7B2"))
+        setTextColor(colors.textLo)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
         setPadding(0, dp(16), 0, dp(8))
     }
@@ -89,10 +92,10 @@ class DeveloperToolsActivity : Activity() {
             topMargin = dp(6)
         }
         cornerRadius = dp(16)
-        setTextColor(Color.parseColor("#F2F5F7"))
-        strokeColor = ColorStateList.valueOf(Color.parseColor("#2C2C31"))
+        setTextColor(colors.text)
+        strokeColor = ColorStateList.valueOf(colors.outline)
         strokeWidth = dp(1)
-        rippleColor = ColorStateList.valueOf(Color.parseColor("#33FFFFFF"))
+        rippleColor = ColorStateList.valueOf(Color.argb(0x33, 255, 255, 255))
     }
 
     private fun dp(value: Int): Int =

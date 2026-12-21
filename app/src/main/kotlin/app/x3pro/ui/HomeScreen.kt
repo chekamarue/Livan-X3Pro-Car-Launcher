@@ -56,16 +56,6 @@ import app.x3pro.connection.ConnectionPhase
 import app.x3pro.connection.ConnectionSnapshot
 import app.x3pro.connection.ConnectionStateHolder
 import app.x3pro.connection.WirelessPhase
-import app.x3pro.ui.theme.Accent
-import app.x3pro.ui.theme.Caution
-import app.x3pro.ui.theme.Danger
-import app.x3pro.ui.theme.OnAccent
-import app.x3pro.ui.theme.OutlineSubtle
-import app.x3pro.ui.theme.Positive
-import app.x3pro.ui.theme.SurfaceCard
-import app.x3pro.ui.theme.SurfaceCardHi
-import app.x3pro.ui.theme.TextHi
-import app.x3pro.ui.theme.TextLo
 
 /** Live [ConnectionSnapshot] bridged from the plain observable holder into Compose state. */
 @Composable
@@ -103,18 +93,18 @@ fun HomeScreen(actions: HomeActions) {
             Spacer(Modifier.height(22.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(SurfaceCardHi),
+                    Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
                     contentAlignment = Alignment.Center,
-                ) { Icon(IconCar, null, tint = Accent, modifier = Modifier.size(25.dp)) }
+                ) { Icon(IconCar, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(25.dp)) }
                 Spacer(Modifier.size(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("X3Pro", style = MaterialTheme.typography.headlineMedium, color = TextHi)
-                    Text(stringResource(R.string.ui_home_tagline), style = MaterialTheme.typography.bodySmall, color = TextLo)
+                    Text("X3Pro", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
+                    Text(stringResource(R.string.ui_home_tagline), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Box(
-                    Modifier.clip(RoundedCornerShape(50)).background(SurfaceCard).padding(horizontal = 11.dp, vertical = 7.dp),
+                    Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surface).padding(horizontal = 11.dp, vertical = 7.dp),
                 ) {
-                    Text("v${app.x3pro.BuildConfig.VERSION_NAME}", color = TextLo, style = MaterialTheme.typography.labelSmall)
+                    Text("v${app.x3pro.BuildConfig.VERSION_NAME}", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                 }
             }
             Spacer(Modifier.height(24.dp))
@@ -170,7 +160,7 @@ fun HomeScreen(actions: HomeActions) {
             Text(
                 stringResource(R.string.ui_dashboard_footer),
                 style = MaterialTheme.typography.bodySmall,
-                color = TextLo,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 20.dp),
             )
@@ -184,8 +174,8 @@ private fun DashboardStatusCard(snapshot: ConnectionSnapshot, onConnect: () -> U
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(26.dp),
-        colors = CardDefaults.cardColors(containerColor = SurfaceCard),
-        border = BorderStroke(1.dp, OutlineSubtle),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
     ) {
         Column(Modifier.fillMaxWidth().padding(20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -195,19 +185,19 @@ private fun DashboardStatusCard(snapshot: ConnectionSnapshot, onConnect: () -> U
                 ) { Icon(ui.icon, null, tint = ui.color, modifier = Modifier.size(25.dp)) }
                 Spacer(Modifier.size(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(ui.title, color = TextHi, style = MaterialTheme.typography.titleLarge)
-                    Text(ui.subtitle, color = TextLo, style = MaterialTheme.typography.bodySmall, maxLines = 2)
+                    Text(ui.title, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleLarge)
+                    Text(ui.subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, maxLines = 2)
                 }
                 Box(Modifier.size(9.dp).clip(CircleShape).background(ui.color))
             }
             Spacer(Modifier.height(18.dp))
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(SurfaceCardHi).padding(12.dp),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant).padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(IconCar, null, tint = TextLo, modifier = Modifier.size(18.dp))
+                Icon(IconCar, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.size(8.dp))
-                Text(snapshot.carName ?: stringResource(R.string.ui_status_your_car), color = TextHi, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+                Text(snapshot.carName ?: stringResource(R.string.ui_status_your_car), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
                 Text(if (snapshot.phase == ConnectionPhase.STREAMING) stringResource(R.string.ui_dashboard_connected) else stringResource(R.string.ui_dashboard_ready), color = ui.color, style = MaterialTheme.typography.labelMedium)
             }
             if (snapshot.phase != ConnectionPhase.STREAMING) {
@@ -216,7 +206,7 @@ private fun DashboardStatusCard(snapshot: ConnectionSnapshot, onConnect: () -> U
                     onClick = onConnect,
                     modifier = Modifier.fillMaxWidth().height(52.dp),
                     shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = OnAccent),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
                 ) {
                     Icon(IconWifi, null, modifier = Modifier.size(19.dp))
                     Spacer(Modifier.size(9.dp))
@@ -238,18 +228,18 @@ private fun MetricCard(
     Card(
         modifier = modifier,
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = SurfaceCard),
-        border = BorderStroke(1.dp, OutlineSubtle),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
     ) {
         Column(Modifier.fillMaxWidth().padding(15.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(icon, null, tint = TextLo, modifier = Modifier.size(18.dp))
+                Icon(icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.size(7.dp))
-                Text(title, color = TextLo, style = MaterialTheme.typography.labelMedium)
+                Text(title, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
             }
             Spacer(Modifier.height(10.dp))
-            Text(value, color = TextHi, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text(detail, color = TextLo, style = MaterialTheme.typography.bodySmall)
+            Text(value, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         }
     }
 }
@@ -266,22 +256,22 @@ private fun ActionCard(
     androidx.compose.material3.Surface(
         onClick = onClick,
         interactionSource = interaction,
-        color = if (accent) SurfaceCardHi else SurfaceCard,
+        color = if (accent) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(19.dp),
-        border = BorderStroke(1.dp, if (accent) Accent.copy(alpha = .22f) else OutlineSubtle),
+        border = BorderStroke(1.dp, if (accent) MaterialTheme.colorScheme.primary.copy(alpha = .22f) else MaterialTheme.colorScheme.outline),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(Modifier.padding(horizontal = 16.dp, vertical = 15.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(if (accent) Accent.copy(alpha = .12f) else SurfaceCardHi),
+                Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(if (accent) MaterialTheme.colorScheme.primary.copy(alpha = .12f) else MaterialTheme.colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center,
-            ) { Icon(icon, null, tint = if (accent) Accent else TextLo, modifier = Modifier.size(21.dp)) }
+            ) { Icon(icon, null, tint = if (accent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(21.dp)) }
             Spacer(Modifier.size(13.dp))
             Column(Modifier.weight(1f)) {
-                Text(title, color = TextHi, style = MaterialTheme.typography.titleMedium)
-                Text(subtitle, color = TextLo, style = MaterialTheme.typography.bodySmall)
+                Text(title, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium)
+                Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
-            Icon(IconArrowRight, null, tint = TextLo)
+            Icon(IconArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -324,7 +314,7 @@ private fun StatusHero(s: ConnectionSnapshot, circle: Dp, onConnectWireless: () 
                 Modifier
                     .size(circle)
                     .clip(CircleShape)
-                    .background(SurfaceCard)
+                    .background(MaterialTheme.colorScheme.surface)
                     .border(3.dp, ui.color.copy(alpha = if (ui.busy) 0.18f else 0.7f), CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
@@ -344,7 +334,7 @@ private fun StatusHero(s: ConnectionSnapshot, circle: Dp, onConnectWireless: () 
         Text(
             ui.subtitle,
             style = MaterialTheme.typography.bodyLarge,
-            color = TextLo,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 6.dp, start = 12.dp, end = 12.dp),
         )
@@ -355,8 +345,8 @@ private fun StatusHero(s: ConnectionSnapshot, circle: Dp, onConnectWireless: () 
                 onClick = onConnectWireless,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(50),
-                border = BorderStroke(1.dp, OutlineSubtle),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = TextHi),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
             ) {
                 Icon(IconWifi, null, modifier = Modifier.size(20.dp))
@@ -376,24 +366,24 @@ private fun statusUi(s: ConnectionSnapshot): StatusUi {
     val car = s.carName ?: stringResource(R.string.ui_status_your_car)
     if (s.link == CarLink.WIRELESS) {
         return when (s.wireless) {
-            WirelessPhase.SEARCHING -> StatusUi(stringResource(R.string.ui_status_searching, car), stringResource(R.string.ui_status_searching_sub), TextHi, IconWifi, true)
-            WirelessPhase.CONNECTING -> StatusUi(stringResource(R.string.ui_status_connecting, car), stringResource(R.string.ui_status_over_wifi_direct), TextHi, IconWifi, true)
-            WirelessPhase.RECONNECTING -> StatusUi(stringResource(R.string.ui_status_reconnecting_to, car), stringResource(R.string.ui_status_link_dropped), Caution, IconWifi, true)
-            WirelessPhase.NOT_FOUND -> StatusUi(stringResource(R.string.ui_status_not_found, car), stringResource(R.string.ui_status_not_found_sub), Caution, IconError, false)
-            WirelessPhase.FAILED -> StatusUi(stringResource(R.string.ui_status_failed), stringResource(R.string.ui_status_failed_sub), Danger, IconError, false)
-            WirelessPhase.WIFI_OFF -> StatusUi(stringResource(R.string.ui_status_wifi_off), stringResource(R.string.ui_status_wifi_off_sub), Caution, IconError, false)
+            WirelessPhase.SEARCHING -> StatusUi(stringResource(R.string.ui_status_searching, car), stringResource(R.string.ui_status_searching_sub), MaterialTheme.colorScheme.onSurface, IconWifi, true)
+            WirelessPhase.CONNECTING -> StatusUi(stringResource(R.string.ui_status_connecting, car), stringResource(R.string.ui_status_over_wifi_direct), MaterialTheme.colorScheme.onSurface, IconWifi, true)
+            WirelessPhase.RECONNECTING -> StatusUi(stringResource(R.string.ui_status_reconnecting_to, car), stringResource(R.string.ui_status_link_dropped), MaterialTheme.colorScheme.secondary, IconWifi, true)
+            WirelessPhase.NOT_FOUND -> StatusUi(stringResource(R.string.ui_status_not_found, car), stringResource(R.string.ui_status_not_found_sub), MaterialTheme.colorScheme.secondary, IconError, false)
+            WirelessPhase.FAILED -> StatusUi(stringResource(R.string.ui_status_failed), stringResource(R.string.ui_status_failed_sub), MaterialTheme.colorScheme.error, IconError, false)
+            WirelessPhase.WIFI_OFF -> StatusUi(stringResource(R.string.ui_status_wifi_off), stringResource(R.string.ui_status_wifi_off_sub), MaterialTheme.colorScheme.secondary, IconError, false)
             WirelessPhase.IDLE -> if (s.phase == ConnectionPhase.STREAMING)
-                StatusUi(stringResource(R.string.ui_status_connected), stringResource(R.string.ui_status_connected_wireless, car), Positive, IconCheckCircle, false)
-            else StatusUi(stringResource(R.string.ui_status_connecting, car), stringResource(R.string.ui_status_over_wifi_direct), TextHi, IconWifi, true)
+                StatusUi(stringResource(R.string.ui_status_connected), stringResource(R.string.ui_status_connected_wireless, car), MaterialTheme.colorScheme.primary, IconCheckCircle, false)
+            else StatusUi(stringResource(R.string.ui_status_connecting, car), stringResource(R.string.ui_status_over_wifi_direct), MaterialTheme.colorScheme.onSurface, IconWifi, true)
         }
     }
     return when (s.phase) {
-        ConnectionPhase.STREAMING -> StatusUi(stringResource(R.string.ui_status_connected), stringResource(R.string.ui_status_connected_usb), Positive, IconCheckCircle, false)
-        ConnectionPhase.ATTACHED -> StatusUi(stringResource(R.string.ui_status_cable_attached), stringResource(R.string.ui_status_starting_session), TextHi, IconCar, true)
-        ConnectionPhase.RECONNECTING -> StatusUi(stringResource(R.string.ui_status_reconnecting), stringResource(R.string.ui_status_attempt, s.reconnectAttempts), Caution, IconCar, true)
-        ConnectionPhase.SNIFFING -> StatusUi(stringResource(R.string.ui_status_diagnostic), stringResource(R.string.ui_status_bytes, s.bytesRead), TextHi, IconDiagnostics, true)
-        ConnectionPhase.ERROR -> StatusUi(stringResource(R.string.ui_status_not_connected), s.lastError ?: stringResource(R.string.ui_status_error_generic), Danger, IconError, false)
-        ConnectionPhase.DISCONNECTED -> StatusUi(stringResource(R.string.ui_status_not_connected), stringResource(R.string.ui_status_disconnected_sub), TextLo, IconPowerOff, false)
+        ConnectionPhase.STREAMING -> StatusUi(stringResource(R.string.ui_status_connected), stringResource(R.string.ui_status_connected_usb), MaterialTheme.colorScheme.primary, IconCheckCircle, false)
+        ConnectionPhase.ATTACHED -> StatusUi(stringResource(R.string.ui_status_cable_attached), stringResource(R.string.ui_status_starting_session), MaterialTheme.colorScheme.onSurface, IconCar, true)
+        ConnectionPhase.RECONNECTING -> StatusUi(stringResource(R.string.ui_status_reconnecting), stringResource(R.string.ui_status_attempt, s.reconnectAttempts), MaterialTheme.colorScheme.secondary, IconCar, true)
+        ConnectionPhase.SNIFFING -> StatusUi(stringResource(R.string.ui_status_diagnostic), stringResource(R.string.ui_status_bytes, s.bytesRead), MaterialTheme.colorScheme.onSurface, IconDiagnostics, true)
+        ConnectionPhase.ERROR -> StatusUi(stringResource(R.string.ui_status_not_connected), s.lastError ?: stringResource(R.string.ui_status_error_generic), MaterialTheme.colorScheme.error, IconError, false)
+        ConnectionPhase.DISCONNECTED -> StatusUi(stringResource(R.string.ui_status_not_connected), stringResource(R.string.ui_status_disconnected_sub), MaterialTheme.colorScheme.onSurfaceVariant, IconPowerOff, false)
     }
 }
 
@@ -402,7 +392,7 @@ private fun SectionLabel(text: String) {
     Text(
         text.uppercase(),
         style = MaterialTheme.typography.bodyMedium,
-        color = TextLo,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         fontWeight = FontWeight.SemiBold,
         fontSize = 12.sp,
         modifier = Modifier.padding(start = 4.dp, bottom = 10.dp),
@@ -413,15 +403,15 @@ private fun SectionLabel(text: String) {
 private fun ToolRow(icon: ImageVector, title: String, onClick: () -> Unit, subtitle: String? = null) {
     androidx.compose.material3.Surface(onClick = onClick, color = Color.Transparent, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(horizontal = 18.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, tint = TextLo, modifier = Modifier.size(22.dp))
+            Icon(icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
             Spacer(Modifier.size(16.dp))
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleMedium)
                 if (subtitle != null) {
-                    Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = TextLo, modifier = Modifier.padding(top = 2.dp))
+                    Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
                 }
             }
-            Icon(IconArrowRight, null, tint = TextLo)
+            Icon(IconArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

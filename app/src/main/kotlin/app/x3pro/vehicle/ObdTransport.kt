@@ -2,6 +2,7 @@ package app.x3pro.vehicle
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothSocket
 import android.content.Context
@@ -29,7 +30,7 @@ import java.util.UUID
  */
 class ObdTransport(private val context: Context) {
 
-    fun interface Listener {
+    interface Listener {
         fun onLine(line: String)
         fun onClosed()
         fun onError(message: String)

@@ -21,6 +21,9 @@ import androidx.preference.PreferenceManager
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        // v1.3.3: resume dynamic-wallpaper rotation after a reboot, even when
+        // auto-start of the session is off. Cheap when the feature is disabled.
+        runCatching { app.x3pro.video.DynamicWallpaper.startLifecycle(context) }
         if (!PreferenceManager.getDefaultSharedPreferences(context).getBoolean(KEY, false)) return
         val car = AppSettings.wirelessCar(context)
         if (car == null) {

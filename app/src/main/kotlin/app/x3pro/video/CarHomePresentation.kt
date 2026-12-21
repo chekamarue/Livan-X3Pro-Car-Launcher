@@ -206,15 +206,19 @@ fun buildHomeContent(
         )).apply { cornerRadius = radius }
 
     val frame = FrameLayout(context).apply { setBackgroundColor(colors.bg) }
-    CarHomePresentation.backgroundFile(context).takeIf { it.exists() }?.let { file ->
+    // Custom photo wins; dynamic Pixabay collection is the fallback (v1.3.3).
+    val bgFile = app.x3pro.video.DynamicWallpaper.activeBackgroundFile(context)
+    bgFile?.takeIf { it.exists() }?.let { file ->
         val bmp = BitmapFactory.decodeFile(file.path)
         if (bmp == null) {
             Log.w("CarHomePresentation", "Ignoring unreadable car background: ${file.path}")
         } else {
+            val alpha = if (file == app.x3pro.video.CarHomePresentation.backgroundFile(context)) 160
+                else app.x3pro.video.DynamicWallpaper.overlayPercent(context).coerceIn(0, 85) * 255 / 100
             frame.addView(ImageView(context).apply {
                 scaleType = ImageView.ScaleType.CENTER_CROP
                 setImageDrawable(BitmapDrawable(context.resources, bmp))
-                setColorFilter(Color.argb(160, 0, 0, 0)) // keep text readable on bright photos
+                if (alpha > 0) setColorFilter(Color.argb(alpha, 0, 0, 0)) // keep text readable on bright photos
             }, FrameLayout.LayoutParams(match, match))
         }
     }

@@ -14,6 +14,7 @@ import androidx.preference.PreferenceFragmentCompat
 import app.x3pro.R
 import app.x3pro.video.CarHomePresentation
 import app.x3pro.video.CarHomeTiles
+import app.x3pro.video.WeatherCard
 
 class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPreferenceStartScreenCallback {
     companion object {

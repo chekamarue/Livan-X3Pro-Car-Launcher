@@ -111,8 +111,8 @@ object WeatherCard {
             try {
                 val result = runCatching { fetch(city, units) }
                 latest = result.fold(
-                    onSuccess = {
-                        val entry = CacheEntry(it.label, it.temperature, System.currentTimeMillis())
+                    onSuccess = { (place, temp) ->
+                        val entry = CacheEntry(place, temp, System.currentTimeMillis())
                         writeCache(context, entry)
                         Snapshot(entry.label, entry.temperature, entry.updatedAt, stale = false, loading = false)
                     },

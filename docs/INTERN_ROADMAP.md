@@ -25,10 +25,9 @@ Status legend: ⏳ planned ▶ in-progress ✅ done 🚫 skipped ❗ blocked
 | Item | Feature | Status | Commits |
 |---|---|---|---|
 | 2.1 | Tile editor (enable/reorder/remove) | ✅ done | `6a0b101` + CI fix `c0826fc` |
-| 2.2 | Floating quick-control strip | ✅ done (HARDWARE TEST REQUIRED) | `5bf6a58` |
-| 2.3 | Configurable home widgets (date/gauge/middle card) | ✅ done | `6c3aa14` (HARDWARE TEST REQUIRED: strip keys on real panel) |
-| 2.3 | Configurable home widgets | ⏳ planned |
-| 2.4 | Split-screen nav+media (pref-gated) | ⏳ planned |
+| 2.2 | Floating quick-control strip | ✅ done (HARDWARE TEST REQUIRED) | `5bf6a58` + CI fix `1e44bd7` |
+| 2.3 | Configurable home widgets (date/gauge/middle card) | ✅ done | `6c3aa14` |
+| 2.4 | Split-screen nav+media home layout (pref-gated prototype) | ⏳ planned |
 
 ## Phase 3 — Phone integration
 
@@ -56,4 +55,4 @@ Status legend: ⏳ planned ▶ in-progress ✅ done 🚫 skipped ❗ blocked
 | R3 | Mirror multi-touch `slot` semantics (sniffer) |
 | R4 | AA NAV data availability (inspect protocol) |
 
-Last updated: Phase 2.2 + 2.3 committed (`5bf6a58`, `6c3aa14`); Phase 2.1 CI fix `c0826fc` green; Phase 0.1-0.5 + Phase 1 complete
+Last updated: CI green at `1e44bd7` — Phase 0, 1, 2.1–2.3 complete; 2.4 split-screen next

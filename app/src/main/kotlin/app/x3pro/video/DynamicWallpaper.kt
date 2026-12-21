@@ -204,9 +204,9 @@ object DynamicWallpaper {
         require(staging.renameTo(backup)) { "Could not stage Pixabay collection" }
         require(active.deleteRecursively() || !active.exists()) { "Could not remove old Pixabay collection" }
         require(backup.renameTo(active)) { "Could not activate Pixabay collection" }
-        val names = active.listFiles().orEmpty().filter { it.name.startsWith("wallpaper_") && it.name.endsWith(".jpg") }
-            .sortedBy { it.name }.map { File(active, it) }
-        writeManifest(active, Manifest(category, names, System.currentTimeMillis()))
+        val activeFiles = active.listFiles().orEmpty().filter { it.name.startsWith("wallpaper_") && it.name.endsWith(".jpg") }
+            .sortedBy { it.name }
+        writeManifest(active, Manifest(category, activeFiles, System.currentTimeMillis()))
         staging.deleteRecursively()
         return true
     }

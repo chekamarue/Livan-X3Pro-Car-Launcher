@@ -57,6 +57,7 @@
     <string name="ui_nearby_back">Back</string>
     <string name="ui_nearby_remembered">Remembered car · %1$s</string>
     <string name="ui_nearby_saved">Saved</string>
+    <string name="ui_nearby_compat">Known quirks: %1$s</string>
 
     <!-- Main activity -->
     <string name="ui_main_restarted_after_crash">Restarted after a crash: %1$s</string>

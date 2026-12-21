@@ -1,0 +1,13 @@
+{
+  "carbit": {
+    "match": "Carbit",
+    "quirks": [
+      "Panel is 1920x720 (2.67:1), not a standard 16:9 or 1920x1080 screen",
+      "No 2.67:1 VideoCodecResolutionType exists on Android Auto, so the 1080p stream gets pillarboxed unless the app's own Fit/Fill scaling is on"
+    ],
+    "suggestions": {
+      "video_resolution_mode": "auto",
+      "aa_fill_mode": "fit"
+    }
+  }
+}

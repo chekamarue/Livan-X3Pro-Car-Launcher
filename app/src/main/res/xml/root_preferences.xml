@@ -140,6 +140,10 @@
                 android:key="car_profiles"
                 android:title="@string/set_car_profiles_title"
                 android:summary="@string/set_car_profiles_summary" />
+            <Preference
+                android:key="car_compat"
+                android:title="@string/set_car_compat_title"
+                android:summary="@string/set_car_compat_summary" />
             <SwitchPreferenceCompat
                 android:key="aa_auto_launch"
                 android:title="@string/set_aa_auto_launch_title"

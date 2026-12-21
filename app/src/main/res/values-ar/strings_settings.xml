@@ -4,6 +4,15 @@
     <string name="set_cat_video">الفيديو</string>
     <string name="set_cat_audio">الصوت</string>
     <string name="set_cat_android_auto">Android Auto</string>
+    <string name="set_car_compat_title">ملاحظات التوافق</string>
+    <string name="set_car_compat_summary">العلل المعروفة والإعدادات المقترحة للسيارة المتصلة</string>
+    <string name="set_car_compat_none">لا توجد ملاحظات توافق لهذه السيارة - لم تُضف بعد إلى قاعدة البيانات المرفقة.</string>
+    <string name="set_car_compat_quirks">العلل المعروفة</string>
+    <string name="set_car_compat_suggestions">الإعدادات المقترحة</string>
+    <string name="set_car_compat_apply">تطبيق الاقتراح</string>
+    <string name="set_car_compat_applied">تم تطبيق الإعدادات المقترحة</string>
+    <string name="set_car_compat_report">أبلغ عن سيارتي</string>
+    <string name="set_car_compat_report_summary">شارك حزمة تشخيص مع معلومات سيارتك لإضافتها إلى قاعدة البيانات</string>
     <string name="set_cat_appearance">المظهر</string>
     <string name="set_cat_youtube">YouTube</string>
     <string name="set_cat_connection">الاتصال</string>

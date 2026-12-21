@@ -175,6 +175,10 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 showCarProfilesDialog()
                 true
             }
+            findPreference<Preference>("car_compat")?.setOnPreferenceClickListener {
+                showCarCompatDialog()
+                true
+            }
             findPreference<Preference>("youtube_sign_in")?.setOnPreferenceClickListener {
                 startActivity(Intent(requireContext(), YouTubeAccountActivity::class.java))
                 true
@@ -230,6 +234,72 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 }
                 .setNegativeButton(R.string.set_close, null)
                 .show()
+        }
+
+        /**
+         * Suggest-only compatibility notes (Phase 0.5): shows known quirks and
+         * suggested settings for the connected car's identity. Suggestions are
+         * listed with an explicit Apply button -- nothing is auto-applied.
+         */
+        private fun showCarCompatDialog() {
+            val context = requireContext()
+            val identity = CarProfiles.currentIdentity()
+            val entries = CarCompat.suggestFor(context, identity)
+            if (entries.isEmpty()) {
+                android.app.AlertDialog.Builder(context)
+                    .setTitle(R.string.set_car_compat_title)
+                    .setMessage(R.string.set_car_compat_none)
+                    .setPositiveButton(R.string.set_car_compat_report) { _, _ -> reportMyCar() }
+                    .setNegativeButton(R.string.set_close, null)
+                    .show()
+                return
+            }
+            val entry = entries.first()
+            val body = buildString {
+                entry.quirks.forEach { appendLine(getString(R.string.set_car_compat_quirks) + ": $it") }
+                entry.suggestions.forEach { (key, value) ->
+                    appendLine(getString(R.string.set_car_compat_suggestions) + ": $key=$value")
+                }
+            }.trimEnd()
+            android.app.AlertDialog.Builder(context)
+                .setTitle(R.string.set_car_compat_title)
+                .setMessage(body)
+                .setPositiveButton(R.string.set_car_compat_apply) { _, _ ->
+                    applyCompatSuggestions(context, entry)
+                    Toast.makeText(context, R.string.set_car_compat_applied, Toast.LENGTH_SHORT).show()
+                }
+                .setNeutralButton(R.string.set_car_compat_report) { _, _ -> reportMyCar() }
+                .setNegativeButton(R.string.set_close, null)
+                .show()
+        }
+
+        /** Applies the asset's suggested settings values to the live prefs (user-confirmed in the dialog). */
+        private fun applyCompatSuggestions(context: android.content.Context, entry: CarCompat.Entry) {
+            androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).edit()
+                .apply {
+                    entry.suggestions.forEach { (key, value) -> putString(key, value) }
+                }.apply()
+        }
+
+        /** Builds + shares a diagnostics bundle pre-filled with this car's identity for the compat DB. */
+        private fun reportMyCar() {
+            val context = requireContext()
+            val dir = java.io.File(context.getExternalFilesDir(null), "bundles")
+            val (snap, trip) = app.x3pro.diagnostics.DiagnosticBundle.liveText()
+            val identity = CarProfiles.currentIdentity() ?: "unknown"
+            val text = app.x3pro.diagnostics.DiagnosticBundle.reportText(
+                snap,
+                app.x3pro.diagnostics.PerfStats.summary(),
+                app.x3pro.diagnostics.CrashMarker.peekLastCrashTrace(context),
+                trip,
+            ) + "\n== Report my car ==\nCar identity: $identity\n"
+            val file = app.x3pro.diagnostics.DiagnosticBundle.write(context, dir, text)
+            val name = app.x3pro.diagnostics.DiagnosticLogger(context, "app").saveToDownloads(file)
+            Toast.makeText(
+                context,
+                if (name != null) context.getString(R.string.ui_dev_saved, name) else context.getString(R.string.ui_dev_bundle_failed),
+                Toast.LENGTH_LONG,
+            ).show()
         }
 
         private fun promptSaveProfile() {

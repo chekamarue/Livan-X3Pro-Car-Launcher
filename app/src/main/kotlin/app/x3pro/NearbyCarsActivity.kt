@@ -77,16 +77,30 @@ class NearbyCarsActivity : ComponentActivity() {
     private var hint by mutableStateOf("")
     private var connecting by mutableStateOf(false)
     private var remembered: RememberedCar? = null
+    private var compatQuirk by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         remembered = AppSettings.wirelessCar(this)
         hint = getString(R.string.ui_nearby_hint_default)
+        // Phase 0.5: a known-car quirk note as a suggestion chip -- the picker
+        // shows it when the remembered car (or a scanned peer) matches the
+        // bundled compat DB. Suggest-only: never auto-applies settings.
+        compatQuirk = compatQuirkFor(remembered?.name)
         setContent {
-            X3ProTheme { NearbyCarsScreen(peers, hint, connecting, remembered, onBack = { finish() }, onPick = ::connectTo) }
+            X3ProTheme {
+                NearbyCarsScreen(
+                    peers, hint, connecting, remembered, compatQuirk,
+                    onBack = { finish() }, onPick = ::connectTo,
+                )
+            }
         }
         requestWirelessPermissions()
     }
+
+    /** Known quirks for [name] from the bundled compat DB, or null when not listed. */
+    private fun compatQuirkFor(name: String?): String? =
+        app.x3pro.settings.CarCompat.suggestFor(this, name).firstOrNull()?.quirks?.firstOrNull()
 
     private fun requestWirelessPermissions() {
         val needed = mutableListOf<String>()
@@ -107,7 +121,7 @@ class NearbyCarsActivity : ComponentActivity() {
     private fun startScan() {
         if (link != null) return
         val l = WirelessLink(this, DiagnosticLogger(this, "wireless"), object : WirelessLink.Listener {
-            override fun onPeers(found: List<NearbyDevice>) { if (!connecting) runOnUiThread { peers = listOrder(found, remembered) } }
+            override fun onPeers(found: List<NearbyDevice>) { if (!connecting) runOnUiThread { peers = listOrder(found, remembered); if (compatQuirk == null) compatQuirk = compatQuirkFor(found.firstOrNull { it.isCar }?.name) } }
             override fun onCarReachable(host: String, local: InetAddress?) {}
             override fun onGroupLost() {}
             override fun onWifiOff() { runOnUiThread { hint = getString(R.string.ui_nearby_hint_wifi_off) } }
@@ -141,6 +155,7 @@ private fun NearbyCarsScreen(
     hint: String,
     connecting: Boolean,
     remembered: RememberedCar?,
+    compatQuirk: String?,
     onBack: () -> Unit,
     onPick: (NearbyDevice) -> Unit,
 ) {
@@ -160,6 +175,21 @@ private fun NearbyCarsScreen(
                 else Icon(IconWifi, null, tint = TextLo, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.size(10.dp))
                 Text(hint, style = MaterialTheme.typography.bodyMedium, color = TextLo)
+            }
+            // Suggestion chip for a car listed in the bundled compat DB (Phase 0.5).
+            if (!compatQuirk.isNullOrBlank()) {
+                Card(
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = SurfaceCardHi),
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                ) {
+                    Text(
+                        stringResource(R.string.ui_nearby_compat, compatQuirk),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextLo,
+                        modifier = Modifier.padding(12.dp),
+                    )
+                }
             }
             LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 8.dp)) {
                 items(peers) { device ->

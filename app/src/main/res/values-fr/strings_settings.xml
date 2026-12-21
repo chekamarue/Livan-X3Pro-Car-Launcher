@@ -4,6 +4,15 @@
     <string name="set_cat_video">Vidéo</string>
     <string name="set_cat_audio">Audio</string>
     <string name="set_cat_android_auto">Android Auto</string>
+    <string name="set_car_compat_title">Notes de compatibilité</string>
+    <string name="set_car_compat_summary">Particularités connues et réglages suggérés pour la voiture connectée</string>
+    <string name="set_car_compat_none">Aucune note de compatibilité pour cette voiture - elle n\'est pas dans la base intégrée.</string>
+    <string name="set_car_compat_quirks">Particularités connues</string>
+    <string name="set_car_compat_suggestions">Réglages suggérés</string>
+    <string name="set_car_compat_apply">Appliquer la suggestion</string>
+    <string name="set_car_compat_applied">Réglages suggérés appliqués</string>
+    <string name="set_car_compat_report">Signaler ma voiture</string>
+    <string name="set_car_compat_report_summary">Partagez un pack de diagnostic avec les infos de votre voiture pour l\'ajouter à la base</string>
     <string name="set_cat_appearance">Apparence</string>
     <string name="set_cat_youtube">YouTube</string>
     <string name="set_cat_connection">Connexion</string>

@@ -4,6 +4,15 @@
     <string name="set_cat_video">Video</string>
     <string name="set_cat_audio">Audio</string>
     <string name="set_cat_android_auto">Android Auto</string>
+    <string name="set_car_compat_title">Compatibility notes</string>
+    <string name="set_car_compat_summary">Known quirks and suggested settings for the connected car</string>
+    <string name="set_car_compat_none">No compatibility notes for this car yet - the car is not in the bundled database.</string>
+    <string name="set_car_compat_quirks">Known quirks</string>
+    <string name="set_car_compat_suggestions">Suggested settings</string>
+    <string name="set_car_compat_apply">Apply suggestion</string>
+    <string name="set_car_compat_applied">Applied suggested settings</string>
+    <string name="set_car_compat_report">Report my car</string>
+    <string name="set_car_compat_report_summary">Share a diagnostics bundle with your car info so it can be added to the database</string>
     <string name="set_cat_appearance">Appearance</string>
     <string name="set_cat_youtube">YouTube</string>
     <string name="set_cat_connection">Connection</string>

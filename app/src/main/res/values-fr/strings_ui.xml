@@ -137,6 +137,26 @@
     <string name="ui_dev_preview">Aperçu voiture</string>
     <string name="ui_dev_title">Outils développeur</string>
 
+    <!-- Read-only OBD-II companion (opt-in, experimental) -->
+    <string name="ui_dev_obd_section">Compagnon OBD-II : lecture seule. Affiche la vitesse du véhicule et des explications de codes défaut d\'un adaptateur ELM327 via Bluetooth. Ne jamais effacer de défauts ni écrire dans la voiture.</string>
+    <string name="ui_dev_obd_open">Ouvrir le compagnon OBD-II</string>
+    <string name="ui_dev_obd_enable">Activer le compagnon OBD-II</string>
+    <string name="ui_dev_obd_enable_on">Le compagnon OBD-II est ACTIVÉ. Appuyez sur connect ci-dessous pour vous associer à un adaptateur. Désactivez pour désactiver.</string>
+    <string name="ui_dev_obd_enable_off">Le compagnon OBD-II est DÉSACTIVÉ. Activez-le pour autoriser une connexion Bluetooth en lecture seule (BLUETOOTH_CONNECT sera demandé lors de la connexion).</string>
+    <string name="ui_dev_obd_connect">Se connecter à l\'adaptateur</string>
+    <string name="ui_dev_obd_no_devices">Aucun appareil Bluetooth associé trouvé</string>
+    <string name="ui_dev_obd_opt_in_required">Activez d\'abord le compagnon OBD-II</string>
+    <string name="ui_dev_obd_connecting">Connexion à %1$s…</string>
+    <string name="ui_dev_obd_connected">Connecté. Lecture…</string>
+    <string name="ui_dev_obd_read_failed">Échec de la lecture : %1$s</string>
+    <string name="ui_dev_obd_closed">Connexion fermée</string>
+    <string name="ui_dev_obd_result_speed">Vitesse du véhicule : %1$d km/h</string>
+    <string name="ui_dev_obd_dtc_hint">Codes défaut lus (lecture seule) :</string>
+    <string name="ui_dev_obd_dtc_empty">Aucun code défaut lu pour l\'instant</string>
+    <string name="ui_dev_obd_dtc_invalid">%1$s -- code non valide</string>
+    <string name="ui_dev_obd_dtc_line">%1$s : %2$s</string>
+    <string name="ui_dev_obd_dtc_specific">%1$s -- code spécifique au fabricant</string>
+
     <!-- Intent URI connect -->
     <string name="ui_connect_not_found">Impossible de trouver cette voiture. Vérifiez le nom de la voiture ou utilisez le sélecteur sans fil.</string>
 </resources>

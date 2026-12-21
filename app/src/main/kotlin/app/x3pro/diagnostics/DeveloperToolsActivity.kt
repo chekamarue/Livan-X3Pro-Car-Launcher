@@ -65,6 +65,12 @@ class DeveloperToolsActivity : Activity() {
             startActivity(Intent(this@DeveloperToolsActivity, app.x3pro.aa.AaPreviewActivity::class.java))
         })
 
+        root.addView(section(getString(R.string.ui_dev_obd_section)))
+
+        root.addView(button(getString(R.string.ui_dev_obd_open)) {
+            startActivity(Intent(this@DeveloperToolsActivity, app.x3pro.vehicle.ObdCompanionActivity::class.java))
+        })
+
         setContentView(
             ScrollView(this).apply {
                 addView(root, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))

@@ -13,7 +13,7 @@ X3Pro runs on the Android phone. It creates a local Android Auto receiver sessio
 - **Build target:** Android 14 (API 34).
 - **License:** GPL-3.0.
 - **CI:** GitHub Actions runs unit tests, debug build, and tagged release build.
-- **Current version:** 1.2.0 (versionCode 12).
+- **Current version:** 1.3.0 (versionCode 13).
 
 ## What it does
 
@@ -25,6 +25,10 @@ X3Pro runs on the Android phone. It creates a local Android Auto receiver sessio
 - **Optional phone integration** — opt-in notification feed, parked-only WhatsApp TTS read-aloud, favorite contacts dial tile, and media-session transport controls.
 - **Diagnostics** — local connection diagnostics, protocol logging, performance counters, diagnostic bundle export, and hardware test documentation.
 - **Internationalization** — English, French, and Arabic strings, including Arabic RTL.
+
+### 1.3.0 update
+- Added the read-only OBD-II companion (opt-in, experimental): SAE J2012 DTC parser and explainer with pure JVM tests, read-only ELM327 mode-01 PID decoding (speed, RPM, coolant, engine load), and an opt-in Bluetooth screen behind a persistent preference. Read-only by design — never clears faults, never writes to the car, no background Bluetooth scanning.
+- Added the shared `HttpGet` helper (fixed timeouts, no redirects, size caps) used by weather, Quran, radio, and update checks.
 
 ### 1.2.0 update
 - Added the offline voice command parser (v1.2.0 track: pure Kotlin, no microphone capture yet).

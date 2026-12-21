@@ -137,6 +137,26 @@
     <string name="ui_dev_preview">معاينة السيارة</string>
     <string name="ui_dev_title">أدوات المطور</string>
 
+    <!-- Read-only OBD-II companion (opt-in, experimental) -->
+    <string name="ui_dev_obd_section">رفيق OBD-II: للقراءة فقط. يعرض سرعة السيارة وشرح رموز الأعطال من محول ELM327 عبر البلوتوث. لا يمسح الأعطال أبداً ولا يكتب في السيارة.</string>
+    <string name="ui_dev_obd_open">فتح رفيق OBD-II</string>
+    <string name="ui_dev_obd_enable">تفعيل رفيق OBD-II</string>
+    <string name="ui_dev_obd_enable_on">رفيق OBD-II مُفعَّل. اضغط على الاتصال أدناه للاقتران بمحول. أوقفه للتعطيل.</string>
+    <string name="ui_dev_obd_enable_off">رفيق OBD-II مُعطَّل. فعّله للسماح باتصال بلوتوث للقراءة فقط (سيُطلب BLUETOOTH_CONNECT عند الاتصال).</string>
+    <string name="ui_dev_obd_connect">الاتصال بالمحول</string>
+    <string name="ui_dev_obd_no_devices">لا توجد أجهزة بلوتوث مقترنة</string>
+    <string name="ui_dev_obd_opt_in_required">فعّل رفيق OBD-II أولاً</string>
+    <string name="ui_dev_obd_connecting">جارٍ الاتصال بـ %1$s…</string>
+    <string name="ui_dev_obd_connected">تم الاتصال. جارٍ القراءة…</string>
+    <string name="ui_dev_obd_read_failed">فشلت القراءة: %1$s</string>
+    <string name="ui_dev_obd_closed">أُغلق الاتصال</string>
+    <string name="ui_dev_obd_result_speed">سرعة السيارة: %1$d كم/س</string>
+    <string name="ui_dev_obd_dtc_hint">رموز الأعطال المقروءة (للقراءة فقط):</string>
+    <string name="ui_dev_obd_dtc_empty">لم تُقرأ أي رموز أعطال بعد</string>
+    <string name="ui_dev_obd_dtc_invalid">%1$s — رمز غير صالح</string>
+    <string name="ui_dev_obd_dtc_line">%1$s: %2$s</string>
+    <string name="ui_dev_obd_dtc_specific">%1$s — رمز خاص بصانع السيارة</string>
+
     <!-- Intent URI connect -->
     <string name="ui_connect_not_found">تعذر العثور على تلك السيارة. تحقق من اسم السيارة أو استخدم قائمة الاتصال اللاسلكي.</string>
 </resources>

@@ -103,6 +103,13 @@
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
             android:exported="false" />
 
+        <!-- Phase 4 (v1.3.0): opt-in read-only OBD-II companion. Not
+             exported; only reachable from Developer tools. -->
+        <activity
+            android:name=".vehicle.ObdCompanionActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:exported="false" />
+
         <activity
             android:name=".NearbyCarsActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"

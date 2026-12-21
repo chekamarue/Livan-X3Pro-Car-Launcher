@@ -1,0 +1,93 @@
+package app.x3pro.vehicle
+
+/**
+ * Pure read-only OBD-II logic: SAE J1979 mode-01 PID decoding and ELM327
+ * response framing, with no Android or Bluetooth imports. An actual adapter
+ * connection (explicit opt-in, no background scanning, no writes) is wired
+ * around this in a later step; everything in here is deterministic and unit
+ * tested on the JVM.
+ *
+ * Read-only rules, by design:
+ * - Only SAE mode 01 (show current data) requests are modelled.
+ * - No fault clearing (mode 04), no ECU writes (modes 02/03/08 etc.), no
+ *   control commands -- this file must never gain a request builder that
+ *   asks the vehicle to do anything.
+ */
+object Obd {
+
+    /** A supported PID as a 2-byte request frame (mode 01 + PID). */
+    data class Pid(
+        val id: Int,
+        val name: String,
+        val unit: String,
+    ) {
+        fun requestHex(): String = String.format("01%02X", id)
+
+        /**
+         * Decodes the PID's data bytes from a mode-01 response payload.
+         * Returns null when the bytes do not cover the PID or the value is
+         * outside the decodable range.
+         */
+        fun decode(data: ByteArray): Int? = when (id) {
+            // Speed: single byte, km/h directly.
+            0x0D -> data.takeIf { it.size >= 1 }?.let { unsigned(it[0]) }
+            // RPM: two bytes, (A*256+B)/4.
+            0x0C -> data.takeIf { it.size >= 2 }?.let { ((unsigned(it[0]) * 256) + unsigned(it[1])) / 4 }
+            // Coolant: A-40 degrees C.
+            0x05 -> data.takeIf { it.size >= 1 }?.let { unsigned(it[0]) - 40 }
+            // Engine load: A*100/255 percent.
+            0x04 -> data.takeIf { it.size >= 1 }?.let { unsigned(it[0]) * 100 / 255 }
+            else -> null
+        }
+    }
+
+    /** The small, safe, well-defined PID set shipped in v1.3.0. */
+    val SUPPORTED_PIDS: List<Pid> = listOf(
+        Pid(0x04, "Engine load", "%"),
+        Pid(0x05, "Coolant temperature", "°C"),
+        Pid(0x0C, "Engine RPM", "rpm"),
+        Pid(0x0D, "Vehicle speed", "km/h"),
+    )
+
+    private fun unsigned(byte: Byte): Int = byte.toInt() and 0xFF
+
+    /**
+     * Splits raw ELM327 stream text into complete responses. Handles the
+     * adapter's CRLF (or bare LF) separators, ignores empty lines, drops
+     * ">" prompts, and caps at [MAX_LINES] to reject a runaway/garbage feed.
+     * Returns the full set plus whether the stream ended cleanly (last line
+     * terminated) or was cut off mid-response.
+     */
+    fun splitResponses(text: String): Pair<List<String>, Boolean> {
+        val lines = text.split('\n')
+            .map { it.trimEnd('\r') }
+            .filter { it.isNotBlank() }
+            .filterNot { it.startsWith(">") }
+        val complete = lines.isNotEmpty() && !text.trimEnd().endsWith("...") &&
+            (text.endsWith("\n") || text.endsWith("\r"))
+        return lines.take(MAX_LINES) to complete
+    }
+
+    /**
+     * Parses one complete mode-01 response payload (e.g. "41 0D 64" or
+     * "410D64") into a supported PID's decoded value. Returns null when the
+     * response is not a mode-01 reply for a supported PID, or does not carry
+     * the data bytes that PID needs (SAE J1979: "41" + PID + N data bytes).
+     */
+    fun decodeMode01(payload: String): Decoded? {
+        val bytes = payload.replace(" ", "").uppercase()
+        if (bytes.length < 6 || bytes.length % 2 != 0) return null
+        if (bytes.substring(0, 2) != "41") return null
+        val pid = bytes.substring(2, 4).toIntOrNull(16) ?: return null
+        val supported = SUPPORTED_PIDS.firstOrNull { it.id == pid } ?: return null
+        val data = ByteArray((bytes.length - 4) / 2) { i ->
+            bytes.substring(4 + i * 2, 6 + i * 2).toInt(16).toByte()
+        }
+        val value = supported.decode(data) ?: return null
+        return Decoded(supported, value)
+    }
+
+    data class Decoded(val pid: Pid, val value: Int)
+
+    private const val MAX_LINES = 200
+}

@@ -107,6 +107,16 @@ object AppSettings {
     fun verboseLogging(context: Context): Boolean =
         prefs(context).getBoolean("debug_verbose_logging", false)
 
+    /**
+     * Phase 4 (v1.3.0) read-only OBD-II companion. Off by default; the
+     * companion must be explicitly enabled in developer tools before any
+     * Bluetooth permission is requested. Read-only means: no fault clearing
+     * (mode 04), no ECU writes, no background scanning -- only the
+     * connections the user starts from the debug screen are ever touched.
+     */
+    fun obdCompanionEnabled(context: Context): Boolean =
+        prefs(context).getBoolean("obd_companion_enabled", false)
+
     fun debugOverlay(context: Context): Boolean =
         prefs(context).getBoolean("debug_overlay", false)
 

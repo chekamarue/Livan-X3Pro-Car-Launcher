@@ -142,6 +142,26 @@
     <string name="ui_dev_preview">Car Preview</string>
     <string name="ui_dev_title">Developer tools</string>
 
+    <!-- Read-only OBD-II companion (opt-in, experimental) -->
+    <string name="ui_dev_obd_section">OBD-II companion: read-only. Shows vehicle speed and DTC explanations from an ELM327 adapter over Bluetooth. Never clears faults, never writes to the car.</string>
+    <string name="ui_dev_obd_open">Open OBD-II companion</string>
+    <string name="ui_dev_obd_enable">Enable OBD-II companion</string>
+    <string name="ui_dev_obd_enable_on">OBD-II companion is ON. Tap connect below to pair with an adapter. Turn off to disable.</string>
+    <string name="ui_dev_obd_enable_off">OBD-II companion is OFF. Turn on to allow a read-only Bluetooth connection (BLUETOOTH_CONNECT will be requested when you connect).</string>
+    <string name="ui_dev_obd_connect">Connect to adapter</string>
+    <string name="ui_dev_obd_no_devices">No paired Bluetooth devices found</string>
+    <string name="ui_dev_obd_opt_in_required">Turn on the OBD-II companion first</string>
+    <string name="ui_dev_obd_connecting">Connecting to %1$s…</string>
+    <string name="ui_dev_obd_connected">Connected. Reading…</string>
+    <string name="ui_dev_obd_read_failed">Read failed: %1$s</string>
+    <string name="ui_dev_obd_closed">Connection closed</string>
+    <string name="ui_dev_obd_result_speed">Vehicle speed: %1$d km/h</string>
+    <string name="ui_dev_obd_dtc_hint">Fault codes seen (read-only):</string>
+    <string name="ui_dev_obd_dtc_empty">No fault codes read yet</string>
+    <string name="ui_dev_obd_dtc_invalid">%1$s -- not a valid code</string>
+    <string name="ui_dev_obd_dtc_line">%1$s: %2$s</string>
+    <string name="ui_dev_obd_dtc_specific">%1$s -- manufacturer-specific code</string>
+
     <!-- Intent URI connect -->
     <string name="ui_connect_not_found">Couldn\'t find that car. Check the car name or use the wireless picker.</string>
 </resources>

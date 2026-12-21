@@ -55,3 +55,24 @@ Manual test:
 Pass criteria:
 - App dispatch max stays low and does not grow over a 10-minute drive simulation.
 - Any user-visible touch lag is correlated with video-frame staleness before changing transport code.
+
+## 4.4 Read-only OBD-II companion — HARDWARE TEST REQUIRED
+
+Architecture shipped/kept:
+- `DtcParser` + `Obd` are pure JVM logic (J2012 code explanation, mode-01 PID decode), unit tested, no Android imports.
+- `ObdTransport` is the only code that touches Bluetooth: an opt-in gate (`AppSettings.obdCompanionEnabled`, default off), one user-tapped connect, read-only ELM327 init (`ATZ`, `ATSP0`) plus a single mode-01 speed request (`010D`), a daemon pump thread, no reconnect loop, no background scanning, no service.
+- The companion screen (`ObdCompanionActivity`, unexported) can only start the transport and display results; it has no path to any command other than the fixed read-only set.
+
+Manual test (needs an ELM327-class adapter + a car with OBD-II):
+1. With the companion off, open Developer tools > OBD-II companion and tap connect: confirm it refuses and asks for opt-in, and that no permission prompt appears.
+2. Enable the companion, tap connect with no paired adapter: confirm the "no devices" toast, not a crash.
+3. Pair an ELM327 adapter, enable the companion, tap connect: confirm `BLUETOOTH_CONNECT` is requested at that moment only, then the screen reaches "Connected. Reading…" and shows a speed once the ignition is on.
+4. Ignition off/on, adapter out of range, adapter powered mid-session: confirm the screen reports "Connection closed" or "Read failed: …" and the connect button re-enables — no ANR, no stuck state.
+5. With the car's check-engine light on, confirm a mode-03 DTC reply is explained (generic description, or "manufacturer-specific" for P1.. codes); confirm nothing in the UI ever offers to clear a code.
+6. Revoke `BLUETOOTH_CONNECT` from system settings, reopen the screen, tap connect: confirm the permission flow runs instead of a crash.
+
+Pass criteria:
+- Every failure mode shows a readable message and an enabled connect button; no crash, no ANR.
+- No Bluetooth permission is requested when the companion is off.
+- No code path exists that writes to the adapter beyond `ATZ`/`ATSP0`/`010D` (verified by code review, not just UI).
+- The car's own AA/mirror/audio behavior is unaffected while the companion is off.

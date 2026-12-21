@@ -48,11 +48,11 @@ Status legend: ⏳ planned ▶ in-progress ✅ done 🚫 skipped ❗ blocked
 
 ## Research track
 
-| Item | Status |
-|---|---|
-| R1 | CarPlay feasibility note (desk research) |
-| R2 | Steering-wheel button codes (sniffer capture) |
-| R3 | Mirror multi-touch `slot` semantics (sniffer) |
-| R4 | AA NAV data availability (inspect protocol) |
+| Item | Status | Deliverable |
+|---|---|---|
+| R1 | ✅ done — not feasible without new CarbitLink/CarPlay evidence | `docs/CarPlay-Feasibility.md` |
+| R2 | ✅ capture plan done — codes still UNKNOWN (HARDWARE TEST REQUIRED) | `docs/RESEARCH_TRACK.md` |
+| R3 | ✅ capture plan done — slot semantics still UNKNOWN (HARDWARE TEST REQUIRED) | `docs/RESEARCH_TRACK.md` |
+| R4 | ✅ done — AA NAV widget data not available in current receiver | `docs/RESEARCH_TRACK.md` |
 
-Last updated: CI green at `25b10c4` — Phase 0–3 complete; Phase 4 hardware-gated plans/instrumentation next in CI.
+Last updated: CI green at `c0a6b17` — Phase 0–4 complete; research deliverables pending CI.

@@ -27,4 +27,32 @@
         <item>Forcer accessoire</item>
         <item>Forcer hôte</item>
     </string-array>
+
+    <!-- Fonds d'écran dynamique (v1.3.3) : mêmes valeurs que l'anglais -->
+    <string-array name="dyn_interval_entries" translatable="false">
+        <item>@string/set_dyn_interval_15</item>
+        <item>@string/set_dyn_interval_30</item>
+        <item>@string/set_dyn_interval_60</item>
+    </string-array>
+    <string-array name="dyn_interval_values" translatable="false">
+        <item>15</item>
+        <item>30</item>
+        <item>60</item>
+    </string-array>
+    <string-array name="dyn_category_entries" translatable="false">
+        <item>@string/set_dyn_category_automotive</item>
+        <item>@string/set_dyn_category_roads</item>
+        <item>@string/set_dyn_category_nature</item>
+        <item>@string/set_dyn_category_mountains</item>
+        <item>@string/set_dyn_category_cities</item>
+        <item>@string/set_dyn_category_abstract</item>
+    </string-array>
+    <string-array name="dyn_category_values" translatable="false">
+        <item>automotive</item>
+        <item>roads</item>
+        <item>nature</item>
+        <item>mountains</item>
+        <item>cities</item>
+        <item>abstract</item>
+    </string-array>
 </resources>

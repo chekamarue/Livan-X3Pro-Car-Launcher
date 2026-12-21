@@ -103,6 +103,66 @@
             android:defaultValue="false" />
     </PreferenceCategory>
 
+    <!-- Dynamic wallpapers (v1.3.3): separate from the custom photo above;
+         the custom photo still wins when set. -->
+    <PreferenceCategory android:key="dynamic_wallpaper_group" android:title="@string/set_cat_dynamic_wallpaper">
+        <SwitchPreferenceCompat
+            android:key="car_dynamic_wallpaper_enabled"
+            android:title="@string/set_dyn_enabled_title"
+            android:summary="@string/set_dyn_enabled_summary"
+            android:defaultValue="false" />
+        <SwitchPreferenceCompat
+            android:key="car_dynamic_wallpaper_rotate"
+            android:title="@string/set_dyn_rotate_title"
+            android:summary="@string/set_dyn_rotate_summary"
+            android:defaultValue="true" />
+        <ListPreference
+            android:key="car_dynamic_wallpaper_interval_min"
+            android:title="@string/set_dyn_interval_title"
+            android:entries="@array/dyn_interval_entries"
+            android:entryValues="@array/dyn_interval_values"
+            android:defaultValue="15"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:key="car_dynamic_wallpaper_category"
+            android:title="@string/set_dyn_category_title"
+            android:entries="@array/dyn_category_entries"
+            android:entryValues="@array/dyn_category_values"
+            android:defaultValue="automotive"
+            app:useSimpleSummaryProvider="true" />
+        <SeekBarPreference
+            android:key="car_dynamic_wallpaper_overlay"
+            android:title="@string/set_dyn_overlay_title"
+            android:summary="@string/set_dyn_overlay_summary"
+            android:max="85"
+            android:defaultValue="40"
+            app:min="0"
+            app:showSeekBarValue="true" />
+        <Preference
+            android:key="car_dynamic_wallpaper_prev"
+            android:title="@string/set_dyn_prev_title" />
+        <Preference
+            android:key="car_dynamic_wallpaper_next"
+            android:title="@string/set_dyn_next_title" />
+        <Preference
+            android:key="car_dynamic_wallpaper_refresh"
+            android:title="@string/set_dyn_refresh_title"
+            android:summary="@string/set_dyn_refresh_summary" />
+        <Preference
+            android:key="car_dynamic_wallpaper_status"
+            android:title="@string/set_dyn_status_title"
+            android:summary="@string/set_dyn_status_never" />
+        <!-- API key row: masked by default, show/hide + test/save/remove in the dialog. -->
+        <Preference
+            android:key="pixabay_api_key"
+            android:title="@string/set_dyn_api_key_title"
+            android:summary="@string/set_dyn_api_key_summary" />
+        <Preference
+            android:key="pixabay_licence"
+            android:title="@string/set_dyn_pixabay_licence_title"
+            android:summary="@string/set_dyn_pixabay_licence_summary" />
+    </PreferenceCategory>
+
 
     <PreferenceCategory android:title="@string/set_cat_youtube">
         <Preference

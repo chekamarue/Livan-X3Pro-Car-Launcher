@@ -139,6 +139,47 @@
     <string name="set_background_reset_title">إعادة تعيين خلفية السيارة</string>
     <string name="set_toast_background_set">تم تعيين خلفية السيارة</string>
     <string name="set_toast_background_failed">تعذّرت قراءة هذه الصورة</string>
+
+    <!-- الخلفيات الديناميكية (v1.3.3): مجموعة Pixabay محلية -->
+    <string name="set_cat_dynamic_wallpaper">الخلفيات الديناميكية</string>
+    <string name="set_dyn_enabled_title">الخلفيات الديناميكية</string>
+    <string name="set_dyn_enabled_summary">تبديل عشر صور مخزنة على الهاتف كخلفية لشاشة السيارة. التنزيل عبر الواي فاي فقط؛ يتطلب مفتاح Pixabay API.</string>
+    <string name="set_dyn_rotate_title">التبديل التلقائي</string>
+    <string name="set_dyn_rotate_summary">تغيير الخلفية حسب المؤقت؛ عند الإيقاف تبقى الصورة الحالية حتى التغيير اليدوي</string>
+    <string name="set_dyn_interval_title">مدة التبديل</string>
+    <string name="set_dyn_interval_15">15 دقيقة (الافتراضي)</string>
+    <string name="set_dyn_interval_30">30 دقيقة</string>
+    <string name="set_dyn_interval_60">ساعة واحدة</string>
+    <string name="set_dyn_category_title">فئة الخلفية</string>
+    <string name="set_dyn_category_automotive">سيارات</string>
+    <string name="set_dyn_category_roads">طرق</string>
+    <string name="set_dyn_category_nature">طبيعة</string>
+    <string name="set_dyn_category_mountains">جبال</string>
+    <string name="set_dyn_category_cities">مدن</string>
+    <string name="set_dyn_category_abstract">مجرد</string>
+    <string name="set_dyn_overlay_title">تعتيم</string>
+    <string name="set_dyn_overlay_summary">صورة أغمق لنص أوضح؛ 0 تعرض الصورة كما هي</string>
+    <string name="set_dyn_prev_title">الخلفية السابقة</string>
+    <string name="set_dyn_next_title">الخلفية التالية</string>
+    <string name="set_dyn_refresh_title">تحديث الآن</string>
+    <string name="set_dyn_refresh_summary">تنزيل مجموعة جديدة من عشر صور (مرة كل 24 ساعة كحد أقصى، عبر الواي فاي فقط)</string>
+    <string name="set_dyn_status_title">الحالة</string>
+    <string name="set_dyn_status_never">لم يتم التحديث بعد</string>
+    <string name="set_dyn_pixabay_licence_title">رخصة Pixabay</string>
+    <string name="set_dyn_pixabay_licence_summary">صور من Pixabay، مستخدمة وفق رخصة Pixabay Content License؛ يبقى مفتاح API على هذا الهاتف</string>
+    <string name="set_dyn_api_key_title">Pixabay API Key</string>
+    <string name="set_dyn_api_key_summary">أدخل مفتاح Pixabay API الخاص بك</string>
+    <string name="set_dyn_api_key_saved">تم حفظ مفتاح Pixabay API</string>
+    <string name="set_dyn_api_key_removed">تم إزالة مفتاح Pixabay API</string>
+    <string name="set_dyn_test_key_title">اختبار مفتاح API</string>
+    <string name="set_dyn_test_key_ok">مفتاح Pixabay API يعمل</string>
+    <string name="set_dyn_test_key_fail">رفضت Pixabay مفتاح API</string>
+    <string name="set_dyn_remove_key_title">إزالة مفتاح API</string>
+    <string name="set_dyn_show_key">إظهار</string>
+    <string name="set_dyn_hide_key">إخفاء</string>
+    <string name="set_dyn_toast_refreshing">جارٍ تنزيل الخلفيات…</string>
+    <string name="set_dyn_toast_refresh_done">تم تحديث الخلفيات</string>
+    <string name="set_dyn_toast_refresh_failed">فشل التحديث — الاحتفاظ بالخلفيات الحالية</string>
     <string name="set_now_playing_title">قيد التشغيل على شاشة السيارة</string>
     <string name="set_now_playing_summary">امنح إذن الوصول إلى الإشعارات لتعرض الشاشة الرئيسية للسيارة ما يُشغَّل الآن</string>
 

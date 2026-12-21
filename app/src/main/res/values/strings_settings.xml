@@ -139,6 +139,47 @@
     <string name="set_background_reset_title">Reset car background</string>
     <string name="set_toast_background_set">Car background set</string>
     <string name="set_toast_background_failed">Couldn\'t read that image</string>
+
+    <!-- Dynamic wallpapers (v1.3.3): local Pixabay collection -->
+    <string name="set_cat_dynamic_wallpaper">Dynamic wallpapers</string>
+    <string name="set_dyn_enabled_title">Dynamic wallpapers</string>
+    <string name="set_dyn_enabled_summary">Rotate ten photos stored on the phone across the car home background. Downloads only over Wi-Fi; needs a Pixabay API key.</string>
+    <string name="set_dyn_rotate_title">Automatic rotation</string>
+    <string name="set_dyn_rotate_summary">Change the background on a timer; off keeps the current photo until you change it manually</string>
+    <string name="set_dyn_interval_title">Rotation interval</string>
+    <string name="set_dyn_interval_15">15 minutes (default)</string>
+    <string name="set_dyn_interval_30">30 minutes</string>
+    <string name="set_dyn_interval_60">1 hour</string>
+    <string name="set_dyn_category_title">Wallpaper category</string>
+    <string name="set_dyn_category_automotive">Automotive</string>
+    <string name="set_dyn_category_roads">Roads</string>
+    <string name="set_dyn_category_nature">Nature</string>
+    <string name="set_dyn_category_mountains">Mountains</string>
+    <string name="set_dyn_category_cities">Cities</string>
+    <string name="set_dyn_category_abstract">Abstract</string>
+    <string name="set_dyn_overlay_title">Dark overlay</string>
+    <string name="set_dyn_overlay_summary">Darker photo for readable text; 0 shows the photo as-is</string>
+    <string name="set_dyn_prev_title">Previous wallpaper</string>
+    <string name="set_dyn_next_title">Next wallpaper</string>
+    <string name="set_dyn_refresh_title">Refresh now</string>
+    <string name="set_dyn_refresh_summary">Download a new set of ten (max once per 24 hours, Wi-Fi only)</string>
+    <string name="set_dyn_status_title">Status</string>
+    <string name="set_dyn_status_never">Not refreshed yet</string>
+    <string name="set_dyn_pixabay_licence_title">Pixabay licence</string>
+    <string name="set_dyn_pixabay_licence_summary">Photos from Pixabay, used under the Pixabay Content License; the API key stays on this phone</string>
+    <string name="set_dyn_api_key_title">Pixabay API Key</string>
+    <string name="set_dyn_api_key_summary">Enter your Pixabay API key</string>
+    <string name="set_dyn_api_key_saved">Pixabay API key saved</string>
+    <string name="set_dyn_api_key_removed">Pixabay API key removed</string>
+    <string name="set_dyn_test_key_title">Test API Key</string>
+    <string name="set_dyn_test_key_ok">Pixabay API key works</string>
+    <string name="set_dyn_test_key_fail">Pixabay rejected the API key</string>
+    <string name="set_dyn_remove_key_title">Remove API Key</string>
+    <string name="set_dyn_show_key">Show</string>
+    <string name="set_dyn_hide_key">Hide</string>
+    <string name="set_dyn_toast_refreshing">Downloading wallpapers…</string>
+    <string name="set_dyn_toast_refresh_done">Wallpapers updated</string>
+    <string name="set_dyn_toast_refresh_failed">Refresh failed — keeping the current wallpapers</string>
     <string name="set_now_playing_title">Now playing on car home</string>
     <string name="set_now_playing_summary">Grant notification access so the car home screen can show what\'s playing</string>
 

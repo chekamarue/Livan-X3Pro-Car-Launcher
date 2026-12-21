@@ -6,14 +6,18 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
+import android.text.InputType
+import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.preference.Preference
+import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceFragmentCompat
 import app.x3pro.R
 import app.x3pro.video.CarHomePresentation
 import app.x3pro.video.CarHomeTiles
+import app.x3pro.video.DynamicWallpaper
 import app.x3pro.video.WeatherCard
 import java.io.File
 
@@ -188,6 +192,33 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 CarHomePresentation.backgroundFile(requireContext()).delete()
                 CarHomePresentation.notifyBackgroundChanged()
                 updateBackgroundSummary()
+                true
+            }
+            // Dynamic wallpapers (v1.3.3).
+            findPreference<Preference>(DynamicWallpaper.ENABLE_KEY)?.setOnPreferenceChangeListener { _, _ ->
+                // Rebuild the car home when the feature is switched (no-op if off).
+                DynamicWallpaper.startLifecycle(requireContext())
+                CarHomePresentation.notifyBackgroundChanged()
+                true
+            }
+            findPreference<Preference>("car_dynamic_wallpaper_prev")?.setOnPreferenceClickListener {
+                DynamicWallpaper.showPrevious(requireContext())
+                true
+            }
+            findPreference<Preference>("car_dynamic_wallpaper_next")?.setOnPreferenceClickListener {
+                DynamicWallpaper.showNext(requireContext())
+                true
+            }
+            findPreference<Preference>("car_dynamic_wallpaper_refresh")?.setOnPreferenceClickListener {
+                refreshDynamicWallpapers()
+                true
+            }
+            findPreference<Preference>("pixabay_api_key")?.setOnPreferenceClickListener {
+                showPixabayApiKeyDialog()
+                true
+            }
+            findPreference<Preference>("pixabay_licence")?.setOnPreferenceClickListener {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://pixabay.com/service/terms/")))
                 true
             }
             findPreference<Preference>("car_tiles_edit")?.setOnPreferenceClickListener {
@@ -579,6 +610,96 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
             findPreference<Preference>("car_background")?.summary =
                 getString(if (set) R.string.set_background_summary_set else R.string.set_background_summary)
             findPreference<Preference>("car_background_reset")?.isVisible = set
+            // Dynamic wallpapers: status + key state, only visible when enabled.
+            val dynOn = DynamicWallpaper.enabled(requireContext())
+            findPreference<PreferenceCategory>("dynamic_wallpaper_group")?.isVisible = dynOn
+            findPreference<Preference>("car_dynamic_wallpaper_status")?.summary =
+                DynamicWallpaper.lastStatus(requireContext()) ?: getString(R.string.set_dyn_status_never)
+            findPreference<Preference>("pixabay_api_key")?.summary =
+                getString(if (DynamicWallpaper.apiKey(requireContext()).isNotBlank()) R.string.set_dyn_api_key_saved
+                    else R.string.set_dyn_api_key_summary)
+        }
+
+        /**
+         * Pixabay API key row: masked input with show/hide, Test, Save and
+         * Remove. The key is stored only in local prefs and never committed.
+         */
+        private fun showPixabayApiKeyDialog() {
+            val context = requireContext()
+            val input = android.widget.EditText(context).apply {
+                inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+                setText(DynamicWallpaper.apiKey(context))
+                hint = getString(R.string.set_dyn_api_key_summary)
+                selection = text.length
+            }
+            var revealed = false
+            val toggle = android.widget.Button(context).apply {
+                text = getString(R.string.set_dyn_show_key)
+                setOnClickListener {
+                    revealed = !revealed
+                    input.inputType = if (revealed) InputType.TYPE_CLASS_TEXT
+                    else InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+                    text = getString(if (revealed) R.string.set_dyn_hide_key else R.string.set_dyn_show_key)
+                }
+            }
+            val row = android.widget.LinearLayout(context).apply {
+                orientation = android.widget.LinearLayout.HORIZONTAL
+                addView(input, android.widget.LinearLayout.LayoutParams(0, android.widget.ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                addView(toggle)
+            }
+            android.app.AlertDialog.Builder(context)
+                .setTitle(R.string.set_dyn_api_key_title)
+                .setView(row)
+                .setPositiveButton(R.string.set_dyn_api_key_title) { _, _ ->
+                    DynamicWallpaper.setApiKey(context, input.text.toString())
+                    updateBackgroundSummary()
+                    Toast.makeText(context, R.string.set_dyn_api_key_saved, Toast.LENGTH_SHORT).show()
+                }
+                .setNeutralButton(R.string.set_dyn_test_key_title) { _, _ ->
+                    testPixabayKey(context, input.text.toString())
+                }
+                .setNegativeButton(R.string.set_dyn_remove_key_title) { _, _ ->
+                    DynamicWallpaper.clearApiKey(context)
+                    updateBackgroundSummary()
+                    Toast.makeText(context, R.string.set_dyn_api_key_removed, Toast.LENGTH_SHORT).show()
+                }
+                .show()
+        }
+
+        /** One capped API call to verify the key; result is a toast, never logged. */
+        private fun testPixabayKey(context: android.content.Context, key: String) {
+            if (key.isBlank()) {
+                Toast.makeText(context, R.string.set_dyn_test_key_fail, Toast.LENGTH_SHORT).show()
+                return
+            }
+            Thread {
+                val ok = runCatching {
+                    app.x3pro.net.HttpGet.text(
+                        "https://pixabay.com/api/?key=" + java.net.URLEncoder.encode(key.trim(), "UTF-8") +
+                            "&image_type=photo&per_page=3",
+                        8_000, 15_000, 64 * 1024,
+                    ).contains("\"total\"")
+                }.isSuccess
+                if (!isAdded) return@Thread
+                activity?.runOnUiThread {
+                    Toast.makeText(context, if (ok) R.string.set_dyn_test_key_ok else R.string.set_dyn_test_key_fail, Toast.LENGTH_SHORT).show()
+                }
+            }.start()
+        }
+
+        /** Manual refresh: Wi-Fi-gated inside DynamicWallpaper; keeps the old set on failure. */
+        private fun refreshDynamicWallpapers() {
+            val context = requireContext()
+            Toast.makeText(context, R.string.set_dyn_toast_refreshing, Toast.LENGTH_SHORT).show()
+            DynamicWallpaper.refresh(context, force = true) { ok ->
+                if (!isAdded) return@refresh
+                Toast.makeText(
+                    context,
+                    if (ok) R.string.set_dyn_toast_refresh_done else R.string.set_dyn_toast_refresh_failed,
+                    Toast.LENGTH_LONG,
+                ).show()
+                updateBackgroundSummary()
+            }
         }
 
         /**

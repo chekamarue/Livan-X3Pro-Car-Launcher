@@ -139,6 +139,47 @@
     <string name="set_background_reset_title">Réinitialiser le fond d\'écran</string>
     <string name="set_toast_background_set">Fond d\'écran de la voiture défini</string>
     <string name="set_toast_background_failed">Impossible de lire cette image</string>
+
+    <!-- Fond d'écran dynamique (v1.3.3) : collection Pixabay locale -->
+    <string name="set_cat_dynamic_wallpaper">Fond d\'écran dynamique</string>
+    <string name="set_dyn_enabled_title">Fond d\'écran dynamique</string>
+    <string name="set_dyn_enabled_summary">Fait défiler dix photos stockées sur le téléphone en fond d\'accueil voiture. Téléchargement en Wi-Fi seulement; nécessite une clé API Pixabay.</string>
+    <string name="set_dyn_rotate_title">Rotation automatique</string>
+    <string name="set_dyn_rotate_summary">Change le fond à intervalle régulier; désactivé, la photo actuelle reste jusqu\'à un changement manuel</string>
+    <string name="set_dyn_interval_title">Intervalle de rotation</string>
+    <string name="set_dyn_interval_15">15 minutes (par défaut)</string>
+    <string name="set_dyn_interval_30">30 minutes</string>
+    <string name="set_dyn_interval_60">1 heure</string>
+    <string name="set_dyn_category_title">Catégorie de fond</string>
+    <string name="set_dyn_category_automotive">Automobile</string>
+    <string name="set_dyn_category_roads">Routes</string>
+    <string name="set_dyn_category_nature">Nature</string>
+    <string name="set_dyn_category_mountains">Montagnes</string>
+    <string name="set_dyn_category_cities">Villes</string>
+    <string name="set_dyn_category_abstract">Abstrait</string>
+    <string name="set_dyn_overlay_title">Assombrissement</string>
+    <string name="set_dyn_overlay_summary">Photo plus sombre pour un texte lisible; 0 affiche la photo telle quelle</string>
+    <string name="set_dyn_prev_title">Fond précédent</string>
+    <string name="set_dyn_next_title">Fond suivant</string>
+    <string name="set_dyn_refresh_title">Rafraîchir maintenant</string>
+    <string name="set_dyn_refresh_summary">Télécharger un nouveau lot de dix (1 fois par 24 h maximum, Wi-Fi seulement)</string>
+    <string name="set_dyn_status_title">État</string>
+    <string name="set_dyn_status_never">Jamais rafraîchi</string>
+    <string name="set_dyn_pixabay_licence_title">Licence Pixabay</string>
+    <string name="set_dyn_pixabay_licence_summary">Photos de Pixabay, utilisées selon la Pixabay Content License; la clé API reste sur ce téléphone</string>
+    <string name="set_dyn_api_key_title">Pixabay API Key</string>
+    <string name="set_dyn_api_key_summary">Entrez votre clé API Pixabay</string>
+    <string name="set_dyn_api_key_saved">Clé API Pixabay enregistrée</string>
+    <string name="set_dyn_api_key_removed">Clé API Pixabay supprimée</string>
+    <string name="set_dyn_test_key_title">Tester la clé API</string>
+    <string name="set_dyn_test_key_ok">La clé API Pixabay fonctionne</string>
+    <string name="set_dyn_test_key_fail">Pixabay a rejeté la clé API</string>
+    <string name="set_dyn_remove_key_title">Supprimer la clé API</string>
+    <string name="set_dyn_show_key">Afficher</string>
+    <string name="set_dyn_hide_key">Masquer</string>
+    <string name="set_dyn_toast_refreshing">Téléchargement des fonds…</string>
+    <string name="set_dyn_toast_refresh_done">Fonds mis à jour</string>
+    <string name="set_dyn_toast_refresh_failed">Échec du rafraîchissement — les fonds actuels sont conservés</string>
     <string name="set_now_playing_title">Lecture en cours sur l\'accueil voiture</string>
     <string name="set_now_playing_summary">Autoriser l\'accès aux notifications pour que l\'accueil voiture affiche la lecture en cours</string>
 

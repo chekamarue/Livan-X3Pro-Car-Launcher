@@ -25,11 +25,12 @@
 
 ## Final commit
 
-- Final implementation commit before this report: `d768e84`.
+- Final release commit: version bump to `1.0.8` / versionCode `10`, README/repo polish, then tag `v1.0.8`.
 
 ## Actions build status + workflow URL
 
-- Success: https://github.com/chekamarue/Livan-X3Pro-Car-Launcher/actions/runs/50712494285
+- Release workflow builds on tag `v1.0.8`.
+- Latest verified CI before release: https://github.com/chekamarue/Livan-X3Pro-Car-Launcher/actions/runs/50712954011
 
 ## Known issues
 

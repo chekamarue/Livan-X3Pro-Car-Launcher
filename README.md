@@ -1,14 +1,36 @@
-# X3Pro
+# X3Pro — Livan / CarbitLink Android Auto Car Launcher
 
-**Android Auto for cars whose screen only speaks CarbitLink / EasyConnection
-or QDLink — wirelessly, or over a cable.**
+**Android Auto and phone-screen projection for cars whose factory display only speaks CarbitLink, EasyConnection, or QDLink — wirelessly, or over USB.**
 
-X3Pro runs on your phone. It starts a local Android Auto session and sends
-it to the car's factory head unit, which never speaks Android Auto itself —
-only its own phone-mirroring protocol. Touches on the car screen go back to
-Android Auto. No dongle, no extra hardware.
+X3Pro runs on the Android phone. It creates a local Android Auto receiver session, bridges the video and touch into the car's existing phone-link protocol, and adds a car-focused launcher layer with tiles, media, themes, quick controls, diagnostics, and optional phone-integration features. No extra dongle or aftermarket head unit is required.
+
+## Repository at a glance
+
+- **Target cars:** Livan X3 Pro and other CarbitLink/EasyConnection/QDLink units.
+- **App type:** Android launcher + Android Auto receiver + CarbitLink bridge.
+- **Languages:** Kotlin, Android Views, Jetpack Compose, XML resources.
+- **Minimum Android:** 10 (API 29).
+- **Build target:** Android 14 (API 34).
+- **License:** GPL-3.0.
+- **CI:** GitHub Actions runs unit tests, debug build, and tagged release build.
+- **Current version:** 1.0.8 (versionCode 10).
 
 ## What it does
+
+- **Android Auto on the car screen** — the phone becomes the head unit: TLS handshake, service discovery, channel negotiation, H.264 video, microphone/audio routing, and touch return through the existing car protocol.
+- **Phone-screen mirroring** — mirror the phone's own screen to the car, with car-screen touch replayed back to the phone.
+- **Car home launcher** — scalable 1920×720-class dashboard with configurable tiles, home widgets, quick controls, radio, Quran player, YouTube WebView, and now-playing/media controls.
+- **USB and Wi-Fi paths** — use a cable or Wi-Fi Direct; keep the transport paths separate instead of forcing one into the other.
+- **Day/night themes** — curated day, dusk, night, and high-contrast palettes for car and phone UI, with automatic day/night selection.
+- **Optional phone integration** — opt-in notification feed, parked-only WhatsApp TTS read-aloud, favorite contacts dial tile, and media-session transport controls.
+- **Diagnostics** — local connection diagnostics, protocol logging, performance counters, diagnostic bundle export, and hardware test documentation.
+- **Internationalization** — English, French, and Arabic strings, including Arabic RTL.
+
+### 1.0.8 update
+- Added the full Phase 0–3 feature track: automation intent, compatibility suggestions, per-profile reconnect policy, media controls, themes, tile editor, quick-control strip, configurable widgets, split home layout, notification feed, TTS read-aloud, contacts tile, and third-party media-session controls.
+- Added Phase 4 hardware-gated documentation and touch-dispatch instrumentation without changing protected transport framing.
+- Added research deliverables for CarPlay feasibility, steering-wheel button capture, mirror multi-touch capture, and Android Auto navigation-data availability.
+- Added final implementation report and hardware-test documentation.
 
 ### 1.0.6 update
 - Hardened the Wi-Fi transport: a handler exception no longer wedges the read loop; the stream still closes cleanly.
@@ -98,10 +120,7 @@ owner already owns.
 ./gradlew testDebugUnitTest
 ```
 
-The debug APK installs as its own app (`app.aadrive`), alongside any other
-build. A release build (`./gradlew assembleRelease`) is signed with the
-shared debug key so it installs over existing debug builds; CI publishes
-tagged releases (e.g. `v1.0.6`) as GitHub Releases.
+The debug APK installs as `app.x3pro`. A release build (`./gradlew assembleRelease`) is signed with the shared debug key so it installs over existing debug builds; CI publishes tagged releases (for example, `v1.0.8`) as GitHub Releases.
 
 ## Credits & license
 

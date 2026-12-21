@@ -7,56 +7,47 @@ package app.x3pro.widgets
  * Lifecycle-aware -- the car home screen just polls it on a timer.
  */
 object NowPlayingInfo {
-    @Volatile var title: String? = null
-        private set
-    @Volatile var artist: String? = null
-        private set
-    @Volatile var isPlaying: Boolean = false
-        private set
-    @Volatile var sourcePackage: String? = null
-        private set
-    @Volatile var sourceLabel: String? = null
-        private set
-    @Volatile var artwork: android.graphics.Bitmap? = null
-        private set
-    @Volatile var durationMs: Long? = null
-        private set
-    @Volatile var positionMs: Long? = null
-        private set
+    // One immutable snapshot per update, not eight separate volatile fields:
+    // the car home's 3 s tick used to be able to read a new title with an
+    // old artwork when the fields were written one by one.
+    @Volatile private var current: MediaCenter.Snapshot = EMPTY
+    @Volatile private var empty = true
+
+    private val EMPTY = MediaCenter.Snapshot(
+        title = null,
+        artist = null,
+        isPlaying = false,
+        sourcePackage = null,
+        sourceLabel = null,
+        art = null,
+        durationMs = null,
+        positionMs = null,
+        speed = 0f,
+    )
+
+    val title: String? get() = current.title
+    val artist: String? get() = current.artist
+    val isPlaying: Boolean get() = current.isPlaying
+    val sourcePackage: String? get() = current.sourcePackage
+    val sourceLabel: String? get() = current.sourceLabel
+    val artwork: android.graphics.Bitmap? get() = current.art
+    val durationMs: Long? get() = current.durationMs
+    val positionMs: Long? get() = current.positionMs
 
     fun update(snapshot: MediaCenter.Snapshot) {
-        title = snapshot.title
-        artist = snapshot.artist
-        isPlaying = snapshot.isPlaying
-        sourcePackage = snapshot.sourcePackage
-        sourceLabel = snapshot.sourceLabel
-        artwork = snapshot.art
-        durationMs = snapshot.durationMs
-        positionMs = snapshot.positionMs
+        current = snapshot
+        empty = false
     }
 
     fun clear() {
-        title = null
-        artist = null
-        isPlaying = false
-        sourcePackage = null
-        sourceLabel = null
-        artwork = null
-        durationMs = null
-        positionMs = null
+        current = EMPTY
+        empty = true
     }
 
-    fun snapshot(): MediaCenter.Snapshot = MediaCenter.Snapshot(
-        title = title,
-        artist = artist,
-        isPlaying = isPlaying,
-        sourcePackage = sourcePackage,
-        sourceLabel = sourceLabel,
-        art = artwork,
-        durationMs = durationMs,
-        positionMs = positionMs,
-        speed = if (isPlaying) 1f else 0f,
-    )
+    fun snapshot(): MediaCenter.Snapshot = current
+
+    /** True while nothing is playing/paused with known metadata. */
+    fun isEmpty(): Boolean = empty
 
     /** Null when nothing's playing/paused with known metadata. */
     fun summary(): String? = MediaCenter.fallbackTitle(snapshot())?.let { main ->

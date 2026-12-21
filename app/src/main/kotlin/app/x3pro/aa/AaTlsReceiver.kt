@@ -282,6 +282,10 @@ class AaTlsReceiver(
 
     /** Reads and dumps; sends nothing. Everything above TLS is still UNKNOWN. */
     private fun observe(ssl: SSLSocket) {
+        // Hex-dumping peer payloads lands protocol bytes in the shared log
+        // file (and any diagnostic bundle); only do it with verbose logging
+        // on, the same pref as the other protocol-debug paths.
+        val dumpPayload = app.x3pro.settings.AppSettings.verboseLogging(context)
         val buffer = ByteArray(16 * 1024)
         var total = 0L
         var loggedPayload = 0
@@ -300,7 +304,7 @@ class AaTlsReceiver(
                 break
             }
             total += n
-            if (loggedPayload < config.maxLoggedPayloadBytes) {
+            if (dumpPayload && loggedPayload < config.maxLoggedPayloadBytes) {
                 logger.logBytes("RX", buffer, n)
                 loggedPayload += n
                 if (loggedPayload >= config.maxLoggedPayloadBytes) {

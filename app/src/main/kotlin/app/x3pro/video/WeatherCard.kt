@@ -1,13 +1,15 @@
 package app.x3pro.video
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import androidx.preference.PreferenceManager
 import app.x3pro.R
+import app.x3pro.net.HttpGet
 import org.json.JSONObject
 import java.io.File
-import java.net.HttpURLConnection
-import java.net.URL
 import java.net.URLEncoder
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Optional weather card for the car home (off by default).
@@ -65,7 +67,11 @@ object WeatherCard {
     }
 
     @Volatile private var latest: Snapshot? = null
-    private var inFlight = false
+    // Atomic check-and-set, not a bare Boolean: two refresh() calls landing
+    // together used to both pass a plain `if (inFlight)` and start duplicate
+    // fetch threads.
+    private val inFlight = AtomicBoolean(false)
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     fun enabled(context: Context): Boolean =
         PreferenceManager.getDefaultSharedPreferences(context).getBoolean(ENABLE_KEY, false)
@@ -91,22 +97,25 @@ object WeatherCard {
     }
 
     fun refresh(context: Context, onDone: () -> Unit = {}) {
-        if (inFlight) return onDone()
+        if (!inFlight.compareAndSet(false, true)) return
         val city = city(context)
         val units = units(context)
         if (city.isBlank()) {
             latest = Snapshot(context.getString(R.string.car_weather_need_city), "", 0L, stale = false, loading = false)
-            return onDone()
+            inFlight.set(false)
+            mainHandler.post(onDone)
+            return
         }
         val cached = latest ?: readCache(context)?.let {
             Snapshot(it.label, it.temperature, it.updatedAt, stale = false, loading = false)
         }
         if (cached != null && System.currentTimeMillis() - cached.updatedAt < MIN_REFRESH_MS && !cached.stale) {
             latest = cached
-            return onDone()
+            inFlight.set(false)
+            mainHandler.post(onDone)
+            return
         }
         latest = cached?.copy(loading = true) ?: Snapshot("", "", 0L, stale = false, loading = true)
-        inFlight = true
         Thread {
             try {
                 val result = runCatching { fetch(city, units) }
@@ -124,8 +133,10 @@ object WeatherCard {
                     },
                 )
             } finally {
-                inFlight = false
-                onDone()
+                inFlight.set(false)
+                // The callback updates TextViews, so it must run on the main
+                // thread -- never on the fetch thread's finally block.
+                mainHandler.post(onDone)
             }
         }.start()
     }
@@ -151,21 +162,8 @@ object WeatherCard {
         return place to formatTemperature(temp, imperial)
     }
 
-    private fun download(url: String): String {
-        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 8_000
-            readTimeout = 12_000
-            requestMethod = "GET"
-            setRequestProperty("User-Agent", "X3Pro-CarLauncher/${app.x3pro.BuildConfig.VERSION_NAME}")
-            setRequestProperty("Accept", "application/json")
-        }
-        try {
-            if (conn.responseCode !in 200..299) error("HTTP ${conn.responseCode}")
-            return conn.inputStream.use { it.readBytes().toString(Charsets.UTF_8) }
-        } finally {
-            conn.disconnect()
-        }
-    }
+    private fun download(url: String): String =
+        HttpGet.text(url, connectMs = 8_000, readMs = 12_000, maxBytes = 256 * 1024)
 
     private fun cacheDir(context: Context): File = File(context.filesDir, "weather")
 

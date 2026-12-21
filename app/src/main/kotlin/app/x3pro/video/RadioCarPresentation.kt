@@ -165,6 +165,10 @@ fun buildRadioContent(context: Context): RadioContent {
     // as QuranCarPresentation's refreshPanel.
     var refreshPlayBtn: () -> Unit = {}
 
+    // Cleared by destroy(): a fetch thread that finishes after the screen is
+    // gone (or after the user picked another country) must not touch these views.
+    var alive = true
+
     fun stopPlayer() {
         player?.release(); player = null
         currentUrl = null
@@ -248,6 +252,9 @@ fun buildRadioContent(context: Context): RadioContent {
             Thread {
                 val r = runCatching { RadioApi.stations(country.code) }
                 main.post {
+                    // A later country tap (or destroy) wins: only the screen
+                    // still on this country may render this result.
+                    if (!alive || currentCountry?.code != country.code) return@post
                     r.onSuccess {
                         RadioCache.stationsByCountry[country.code] = it
                         stationList = it
@@ -275,6 +282,8 @@ fun buildRadioContent(context: Context): RadioContent {
             Thread {
                 val r = runCatching { RadioApi.countries() }
                 main.post {
+                    // Same guard as showStations: a stale screen never renders.
+                    if (!alive || currentCountry != null) return@post
                     r.onSuccess { RadioCache.countries = it; renderCountries(it) }
                         .onFailure { setStatus(context.getString(R.string.car_radio_load_countries_failed, it.message ?: "")) }
                 }
@@ -312,6 +321,7 @@ fun buildRadioContent(context: Context): RadioContent {
     showCountries()
 
     return RadioContent(root, back = { onBack?.let { it(); true } ?: false }) {
+        alive = false
         stopPlayer()
         audio.stop()
         icons.shutdown()

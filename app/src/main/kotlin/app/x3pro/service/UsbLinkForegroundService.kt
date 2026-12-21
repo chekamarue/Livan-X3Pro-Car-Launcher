@@ -25,6 +25,7 @@ import app.x3pro.wireless.RememberedCar
 import app.x3pro.wireless.WirelessLink
 import app.x3pro.wireless.findCar
 import java.net.InetAddress
+import java.util.concurrent.Executors
 import android.hardware.usb.UsbAccessory
 import android.hardware.usb.UsbManager
 import android.os.Build
@@ -57,6 +58,12 @@ class UsbLinkForegroundService : Service() {
 
 
     private val handler = Handler(Looper.getMainLooper())
+
+    // Caps the wireless hello threads (see sendHello); one per service.
+    private val helloExecutor by lazy {
+        Executors.newFixedThreadPool(2) { r -> Thread(r, "car-hello").apply { isDaemon = true } }
+    }
+
     private var wakeLock: PowerManager.WakeLock? = null
     private var sniffer: UsbSnifferDiagnostic? = null
     private var adbProbe: AdbHandshakeProbe? = null
@@ -588,7 +595,10 @@ class UsbLinkForegroundService : Service() {
 
     /** Our own package first; CarbitLink's only if the car hasn't connected back within 3s. */
     private fun sendHello(host: String, local: InetAddress?) {
-        Thread({
+        // A raw thread per attempt used to pile up when the link flapped
+        // (each cycle respawned one). One shared executor caps it; a busy
+        // executor is fine because each run ends when its wait window ends.
+        helloExecutor.execute {
             val before = SocketTransport.accepted
             for ((label, pkg) in listOf("own" to packageName, "carbitlink" to CarHello.CARBITLINK_PACKAGE)) {
                 val answered = CarHello.send(host, local, pkg)
@@ -597,12 +607,12 @@ class UsbLinkForegroundService : Service() {
                 if (SocketTransport.accepted > before) {
                     wirelessLog.log("hello answered: $label (reply=$answered)")
                     handler.post { onWirelessStreaming() }
-                    return@Thread
+                    return@execute
                 }
                 wirelessLog.log("hello as $label: no connect-back (reply=$answered)")
             }
             handler.post { if (carHost?.first == host) onAttemptFailed() }
-        }, "car-hello").start()
+        }
     }
 
     private fun onAttemptFailed() {

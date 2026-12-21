@@ -90,6 +90,13 @@ class MediaListenerService : NotificationListenerService() {
 
     override fun onListenerDisconnected() {
         super.onListenerDisconnected()
+        // Must be removed too: the framework keeps the listener (and this
+        // service instance) referenced until it is, so every reconnect cycle
+        // used to stack another registration.
+        runCatching {
+            getSystemService(MediaSessionManager::class.java)
+                .removeOnActiveSessionsChangedListener(sessionsListener, android.content.ComponentName(this, MediaListenerService::class.java))
+        }
         activeController?.unregisterCallback(controllerCallback)
         activeController = null
         controller = null

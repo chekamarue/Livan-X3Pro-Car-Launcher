@@ -153,6 +153,10 @@ private fun mix(a: Int, b: Int, t: Float): Int {
  * Layout uses start/end throughout so it mirrors correctly once Arabic (RTL)
  * is added.
  */
+
+/** The car home's live-tick handler; one per process, see [buildHomeContent]. */
+private var liveTickHandler: Handler? = null
+
 fun buildHomeContent(
     context: Context,
     tiles: List<CarHomePresentation.Tile>,
@@ -603,10 +607,15 @@ fun buildHomeContent(
     // show the same proportions instead of squeezing the hero away.
     frame.addView(FitHeightCanvas(context, dp(HOME_DESIGN_HEIGHT_DP)).apply { addView(root) }, FrameLayout.LayoutParams(match, match))
 
-    // Live bits: battery + now playing every 3 s.
-    val handler = Handler(Looper.getMainLooper())
+    // Live bits: battery + now playing every 3 s. One owner per process:
+    // the content below is rebuilt on every reconnect/settings change, and
+    // a rebuild that only replaces the old root (never detach-callbacks it)
+    // used to leave its tick handler ticking forever against detached views.
+    if (liveTickHandler != null) liveTickHandler!!.removeCallbacksAndMessages(null)
+    liveTickHandler = Handler(Looper.getMainLooper())
     val tick = object : Runnable {
         override fun run() {
+            if (!root.isAttachedToWindow) return // torn down without a detach callback
             val battery = context.getSystemService(BatteryManager::class.java)
                 ?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)?.takeIf { it in 0..100 }
             batteryView.text = if (battery != null) context.getString(R.string.car_home_battery, battery) else ""
@@ -615,12 +624,12 @@ fun buildHomeContent(
             val trip = app.x3pro.diagnostics.TripLogger.summary()
             tripView.text = if (trip.hasData) context.getString(R.string.car_home_trip, trip.distanceM / 1000.0, trip.avgKmh.toInt()) else ""
             refreshMiddle()
-            handler.postDelayed(this, 3000)
+            liveTickHandler?.postDelayed(this, 3000)
         }
     }
     root.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
-        override fun onViewAttachedToWindow(v: View) { tick.run() }
-        override fun onViewDetachedFromWindow(v: View) { handler.removeCallbacks(tick) }
+        override fun onViewAttachedToWindow(v: View) { liveTickHandler?.removeCallbacks(tick); liveTickHandler?.post(tick) }
+        override fun onViewDetachedFromWindow(v: View) { liveTickHandler?.removeCallbacks(tick) }
     })
 
     return CarHomeContent(frame, statusView)

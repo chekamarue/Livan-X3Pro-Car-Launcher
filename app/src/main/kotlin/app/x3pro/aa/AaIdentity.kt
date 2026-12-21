@@ -84,15 +84,33 @@ object AaIdentity {
             val kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm())
             kmf.init(ks, PASSWORD)
 
-            // Diagnostic stage: we are not yet verifying who the phone claims to
-            // be (the AA gearhead presents no useful client cert at this point),
-            // so accept its side and just record what it sent in the receiver.
-            // Tighten to the Google Automotive Link CA once the handshake shape
-            // is confirmed on real hardware.
+            // Trust is pinned to the Google Automotive Link CA that issued
+            // our own leaf (the chain's second certificate, when present): a
+            // peer whose presented chain doesn't end at that CA is rejected.
+            // The AA gearhead normally presents no client certificate at all,
+            // in which case this manager is never called and the handshake
+            // proceeds as before. With a leaf-only identity (no CA to pin to)
+            // we stay permissive -- pinning is only as strong as the chain
+            // file we were shipped.
+            val anchor: X509Certificate? = chain.getOrNull(1)
             val trust = object : X509TrustManager {
-                override fun checkClientTrusted(chain: Array<out X509Certificate>?, authType: String?) = Unit
-                override fun checkServerTrusted(chain: Array<out X509Certificate>?, authType: String?) = Unit
-                override fun getAcceptedIssuers(): Array<X509Certificate> = emptyArray()
+                private fun checkTrusted(presented: Array<out X509Certificate>?) {
+                    val p = presented ?: return // no cert presented: TLS proceeds
+                    val a = anchor ?: return // nothing to pin to yet
+                    val ok = p.any { it.encoded.contentEquals(a.encoded) } ||
+                        runCatching { p.last().verify(a.publicKey); true }.getOrDefault(false)
+                    if (!ok) throw java.security.cert.CertificateException(
+                        "peer chain not issued by ${a.subjectX500Principal.name}")
+                }
+
+                override fun checkClientTrusted(chain: Array<out X509Certificate>?, authType: String?) =
+                    checkTrusted(chain)
+
+                override fun checkServerTrusted(chain: Array<out X509Certificate>?, authType: String?) =
+                    checkTrusted(chain)
+
+                override fun getAcceptedIssuers(): Array<X509Certificate> =
+                    anchor?.let { arrayOf(it) } ?: emptyArray()
             }
 
             return SSLContext.getInstance("TLS").apply {

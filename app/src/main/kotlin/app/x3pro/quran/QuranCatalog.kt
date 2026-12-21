@@ -3,12 +3,12 @@ package app.x3pro.quran
 import android.content.Context
 import android.util.Log
 import androidx.preference.PreferenceManager
+import app.x3pro.net.HttpGet
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
-import java.net.HttpURLConnection
-import java.net.URL
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicBoolean
 
 /** One of the 114 surahs. Names come from assets/quran/surahs.json (see tools/quran). */
 data class Surah(
@@ -136,7 +136,9 @@ object QuranCatalog {
 
     @Volatile private var surahsCache: List<Surah>? = null
     @Volatile private var recitersCache: List<Reciter>? = null
-    @Volatile private var refreshing = false
+    // Atomic compare-and-set gate: a plain Boolean let two near-simultaneous
+    // callers both pass the check and both fetch.
+    private val refreshing = AtomicBoolean(false)
 
     /** "ar" / "en" / "fr" -- the keys names are stored under. */
     fun lang(context: Context) = app.x3pro.i18n.AppLanguage.current(context)
@@ -191,19 +193,15 @@ object QuranCatalog {
         val app = context.applicationContext
         val lang = lang(context)
         val file = liveFile(app, lang)
-        if (refreshing || (file.exists() && System.currentTimeMillis() - file.lastModified() < REFRESH_MS)) return
-        refreshing = true
+        if (!refreshing.compareAndSet(false, true)) return
+        if (file.exists() && System.currentTimeMillis() - file.lastModified() < REFRESH_MS) {
+            refreshing.set(false)
+            return
+        }
         Thread {
             try {
                 val apiLang = if (lang == "en") "eng" else lang
-                val conn = (URL(API + apiLang).openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 8000
-                    readTimeout = 15000
-                    instanceFollowRedirects = true
-                    setRequestProperty("User-Agent", "X3Pro/1.0")
-                    setRequestProperty("Accept", "application/json")
-                }
-                val body = conn.inputStream.use { it.readBytes().toString(Charsets.UTF_8) }
+                val body = HttpGet.text(API + apiLang, connectMs = 8_000, readMs = 15_000, maxBytes = 4 * 1024 * 1024)
                 val snapshot = parseSnapshot(asset(app, "quran/reciters.json"))
                 val merged = mergeLive(snapshot, lang, body)
                 if (merged.size >= snapshot.size / 2) { // sanity: never replace with a broken/partial list
@@ -215,7 +213,7 @@ object QuranCatalog {
             } catch (e: Exception) {
                 Log.w(TAG, "live catalogue refresh failed: ${e.message}")
             } finally {
-                refreshing = false
+                refreshing.set(false)
             }
         }.apply { isDaemon = true }.start()
     }

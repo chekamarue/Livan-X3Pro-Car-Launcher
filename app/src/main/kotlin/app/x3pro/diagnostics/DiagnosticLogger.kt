@@ -118,7 +118,10 @@ class DiagnosticLogger(private val context: Context, private val tag: String) {
                 val text = "${TIMESTAMP_FORMAT.format(Date(timeMs))}  $line\n"
                 out?.write(text)
                 bytesWritten += text.length
-                if (writer.queue.isEmpty()) out?.flush()
+                // Flush every line, not just when the queue drains: the
+                // self-logcat capture writes continuously, so a crash used to
+                // lose exactly its last seconds -- what diagnostics exist for.
+                out?.flush()
             }
         }
 

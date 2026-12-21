@@ -17,8 +17,8 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import app.x3pro.i18n.AppFonts
-import java.net.HttpURLConnection
-import java.net.URL
+import app.x3pro.net.HttpGet
+import java.util.concurrent.Executors
 
 /** One list entry: a section header, or a tappable row. */
 internal data class Row(
@@ -97,7 +97,11 @@ internal class RowAdapter(
     }
 }
 
-/** Tiny async logo loader: one background thread per image, in-memory LRU, no extra deps. */
+/**
+ * Tiny async logo loader: one bounded background executor (not a raw thread
+ * per image -- scrolling a long list used to spawn dozens at once), an
+ * in-memory LRU, no extra deps.
+ */
 internal class IconLoader {
     private val cache = LruCache<String, Bitmap>(200)
     private val main = Handler(Looper.getMainLooper())
@@ -108,19 +112,26 @@ internal class IconLoader {
         if (url.isBlank()) return
         cache.get(url)?.let { target.setImageBitmap(it); return }
         target.tag = url
-        Thread {
-            if (!alive) return@Thread
-            val bmp = runCatching {
-                val conn = (URL(url).openConnection() as HttpURLConnection).apply { connectTimeout = 8000; readTimeout = 8000 }
-                conn.inputStream.use { BitmapFactory.decodeStream(it) }
-            }.getOrNull() ?: return@Thread
+        IconLoader.executor.execute {
+            if (!alive) return@execute
+            val bytes = runCatching {
+                HttpGet.bytes(url, connectMs = 8_000, readMs = 8_000, maxBytes = 512 * 1024, accept = null)
+            }.getOrNull() ?: return@execute
+            val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return@execute
             cache.put(url, bmp)
             main.post { if (alive && target.tag == url) target.setImageBitmap(bmp) }
-        }.start()
+        }
     }
 
     fun shutdown() {
         alive = false
         cache.evictAll()
+    }
+
+    internal companion object {
+        /** Shared by every IconLoader: bounded, so one long list can't spawn unbounded threads. */
+        private val executor by lazy {
+            Executors.newFixedThreadPool(4) { r -> Thread(r, "car-icon-loader").apply { isDaemon = true } }
+        }
     }
 }

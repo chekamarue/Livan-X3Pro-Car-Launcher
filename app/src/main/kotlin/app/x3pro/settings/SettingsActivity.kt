@@ -326,7 +326,7 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 .setMessage(body)
                 .setPositiveButton(R.string.set_car_compat_apply) { _, _ ->
                     applyCompatSuggestions(context, entry)
-                    Toast.makeText(context, R.string.set_car_compat_applied, Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, R.string.set_car_compat_applied, Toast.LENGTH_LONG).show()
                 }
                 .setNeutralButton(R.string.set_car_compat_report) { _, _ -> reportMyCar() }
                 .setNegativeButton(R.string.set_close, null)
@@ -447,7 +447,12 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 .show()
         }
 
-        /** Applies the asset's suggested settings values to the live prefs (user-confirmed in the dialog). */
+        /**
+         * Applies the asset's suggested settings values to the live prefs (user-confirmed in the dialog).
+         * Note: keys here overlap `videoSettingKeys`, so on an open settings screen the prefs
+         * listener reconnects AA right away (the reconnect toast says so); the toast here covers
+         * the cases where the listener isn't registered.
+         */
         private fun applyCompatSuggestions(context: android.content.Context, entry: CarCompat.Entry) {
             androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).edit()
                 .apply {

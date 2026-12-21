@@ -221,7 +221,7 @@ fun buildHomeContent(
 
     val root = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
-        setPadding(dp(24), dp(16), dp(24), dp(16))
+        setPadding(dp(24), dp(8), dp(24), dp(12))
     }
 
     // ===== hero: clock column =====

@@ -534,7 +534,7 @@ class UsbLinkForegroundService : Service() {
     }
 
     private fun startWirelessForeground() {
-        val type = if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else 0
+        val type = if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE else 0
         runCatching {
             startForeground(NOTIFICATION_ID, buildNotification(ConnectionStateHolder.snapshot), type)
         }.onFailure { Log.w(TAG, "wireless startForeground failed", it) }

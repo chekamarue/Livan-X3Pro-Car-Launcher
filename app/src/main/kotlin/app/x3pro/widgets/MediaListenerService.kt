@@ -1,12 +1,14 @@
 package app.x3pro.widgets
 
 import android.app.Notification
+import android.graphics.Bitmap
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.speech.tts.TextToSpeech
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import androidx.preference.PreferenceManager
 import java.util.Locale
 
 /**
@@ -25,6 +27,35 @@ import java.util.Locale
  * [NotificationFeed]); nothing is logged or bundled.
  */
 class MediaListenerService : NotificationListenerService() {
+
+    companion object {
+        private const val FEED_MAX_ROWS = 8
+        private const val PREF_STICKY_MEDIA_PACKAGE = "car_media_preferred_package"
+        private const val MAX_ART_EDGE_PX = 384
+
+        @Volatile
+        private var feed: List<NotificationFeed.Row> = emptyList()
+
+        @Volatile
+        private var controller: MediaController? = null
+
+        /** In-memory feed rows; empty unless the feature is on. */
+        fun feedRows(): List<NotificationFeed.Row> = feed
+
+        fun clearFeed() {
+            feed = emptyList()
+        }
+
+        fun mediaPrevious() { runCatching { controller?.transportControls?.skipToPrevious() } }
+        fun mediaNext() { runCatching { controller?.transportControls?.skipToNext() } }
+        fun mediaToggle() {
+            val c = controller ?: return
+            runCatching {
+                if (c.playbackState?.state == PlaybackState.STATE_PLAYING) c.transportControls.pause()
+                else c.transportControls.play()
+            }
+        }
+    }
 
     private val logger by lazy { app.x3pro.diagnostics.DiagnosticLogger(this, "now-playing") }
     private var activeController: MediaController? = null
@@ -82,41 +113,26 @@ class MediaListenerService : NotificationListenerService() {
 
     // ===== Phase 3.1 car notification feed (in-memory, parked-only) =====
 
-    companion object {
-        private const val FEED_MAX_ROWS = 8
-
-        @Volatile
-        private var feed: List<NotificationFeed.Row> = emptyList()
-
-        @Volatile
-        private var controller: MediaController? = null
-
-        /** In-memory feed rows; empty unless the feature is on. */
-        fun feedRows(): List<NotificationFeed.Row> = feed
-
-        fun clearFeed() {
-            feed = emptyList()
-        }
-
-        fun mediaPrevious() { runCatching { controller?.transportControls?.skipToPrevious() } }
-        fun mediaNext() { runCatching { controller?.transportControls?.skipToNext() } }
-        fun mediaToggle() {
-            val c = controller ?: return
-            runCatching {
-                if (c.playbackState?.state == PlaybackState.STATE_PLAYING) c.transportControls.pause()
-                else c.transportControls.play()
-            }
-        }
-    }
-
     /** True when the user turned the car notification feed on (pref, default off). */
     private fun feedEnabled(): Boolean =
-        androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
+        PreferenceManager.getDefaultSharedPreferences(this)
             .getBoolean(NotificationFeed.PREF_KEY, false)
 
     private fun readAloudEnabled(): Boolean =
-        androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
+        PreferenceManager.getDefaultSharedPreferences(this)
             .getBoolean(NotificationFeed.READ_ALOUD_PREF_KEY, false)
+
+    private fun preferredMediaPackage(): String? =
+        PreferenceManager.getDefaultSharedPreferences(this)
+            .getString(PREF_STICKY_MEDIA_PACKAGE, null)
+            ?.takeIf { it.isNotBlank() }
+
+    private fun rememberPreferredMediaPackage(packageName: String?) {
+        PreferenceManager.getDefaultSharedPreferences(this)
+            .edit()
+            .putString(PREF_STICKY_MEDIA_PACKAGE, packageName)
+            .apply()
+    }
 
     private fun rebuildFeed() {
         val active = try {
@@ -170,10 +186,8 @@ class MediaListenerService : NotificationListenerService() {
     }
 
     private fun pickController(controllers: List<MediaController>) {
-        // Prefer whichever session is actively playing; fall back to the
-        // first one that has metadata at all (e.g. paused) over nothing.
-        val next = controllers.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING }
-            ?: controllers.firstOrNull { it.metadata != null }
+        val next = MediaCenter.chooseController(controllers, preferredMediaPackage())
+        rememberPreferredMediaPackage(next?.packageName)
         if (next === activeController) { publish(); return }
         activeController?.unregisterCallback(controllerCallback)
         activeController = next
@@ -185,14 +199,34 @@ class MediaListenerService : NotificationListenerService() {
 
     private fun publish() {
         val c = activeController
-        val metadata = c?.metadata
-        if (c == null || metadata == null) {
+        if (c == null) {
             NowPlayingInfo.clear()
             return
         }
-        val title = metadata.getString(android.media.MediaMetadata.METADATA_KEY_TITLE)
-        val artist = metadata.getString(android.media.MediaMetadata.METADATA_KEY_ARTIST)
-        val playing = c.playbackState?.state == PlaybackState.STATE_PLAYING
-        NowPlayingInfo.update(title, artist, playing)
+        val snapshot = MediaCenter.extract(
+            controller = c,
+            appLabel = ::appLabel,
+            downscale = ::downscaleArtwork,
+        )
+        if (snapshot.title == null && snapshot.artist == null && snapshot.sourceLabel == null) {
+            NowPlayingInfo.clear()
+            return
+        }
+        NowPlayingInfo.update(snapshot)
+    }
+
+    private fun appLabel(packageName: String): String =
+        runCatching {
+            packageManager.getApplicationInfo(packageName, 0)
+                .let { packageManager.getApplicationLabel(it).toString() }
+        }.getOrDefault(packageName)
+
+    private fun downscaleArtwork(bitmap: Bitmap): Bitmap? {
+        val maxEdge = maxOf(bitmap.width, bitmap.height)
+        if (maxEdge <= MAX_ART_EDGE_PX) return bitmap
+        val scale = MAX_ART_EDGE_PX.toFloat() / maxEdge.toFloat()
+        val width = (bitmap.width * scale).toInt().coerceAtLeast(1)
+        val height = (bitmap.height * scale).toInt().coerceAtLeast(1)
+        return runCatching { Bitmap.createScaledBitmap(bitmap, width, height, true) }.getOrNull()
     }
 }

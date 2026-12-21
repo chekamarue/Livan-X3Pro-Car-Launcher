@@ -13,23 +13,55 @@ object NowPlayingInfo {
         private set
     @Volatile var isPlaying: Boolean = false
         private set
+    @Volatile var sourcePackage: String? = null
+        private set
+    @Volatile var sourceLabel: String? = null
+        private set
+    @Volatile var artwork: android.graphics.Bitmap? = null
+        private set
+    @Volatile var durationMs: Long? = null
+        private set
+    @Volatile var positionMs: Long? = null
+        private set
 
-    fun update(title: String?, artist: String?, isPlaying: Boolean) {
-        this.title = title
-        this.artist = artist
-        this.isPlaying = isPlaying
+    fun update(snapshot: MediaCenter.Snapshot) {
+        title = snapshot.title
+        artist = snapshot.artist
+        isPlaying = snapshot.isPlaying
+        sourcePackage = snapshot.sourcePackage
+        sourceLabel = snapshot.sourceLabel
+        artwork = snapshot.art
+        durationMs = snapshot.durationMs
+        positionMs = snapshot.positionMs
     }
 
     fun clear() {
         title = null
         artist = null
         isPlaying = false
+        sourcePackage = null
+        sourceLabel = null
+        artwork = null
+        durationMs = null
+        positionMs = null
     }
 
+    fun snapshot(): MediaCenter.Snapshot = MediaCenter.Snapshot(
+        title = title,
+        artist = artist,
+        isPlaying = isPlaying,
+        sourcePackage = sourcePackage,
+        sourceLabel = sourceLabel,
+        art = artwork,
+        durationMs = durationMs,
+        positionMs = positionMs,
+        speed = if (isPlaying) 1f else 0f,
+    )
+
     /** Null when nothing's playing/paused with known metadata. */
-    fun summary(): String? {
-        val t = title ?: return null
-        return if (artist != null) "$t — $artist" else t
+    fun summary(): String? = MediaCenter.fallbackTitle(snapshot())?.let { main ->
+        val sub = MediaCenter.subtitle(snapshot())
+        if (sub != null && sub != main) "$main — $sub" else main
     }
 
     // ===== Phase 3.1: notification-feed change signal (car screen re-renders) =====

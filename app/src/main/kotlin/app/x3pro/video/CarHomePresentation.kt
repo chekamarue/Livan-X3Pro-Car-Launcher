@@ -30,6 +30,7 @@ import app.x3pro.i18n.AppFonts
 import app.x3pro.i18n.AppLanguage
 import app.x3pro.widgets.NowPlayingInfo
 import app.x3pro.widgets.NotificationFeed
+import app.x3pro.widgets.MediaCenter
 import app.x3pro.widgets.MediaListenerService
 import java.io.File
 
@@ -379,6 +380,8 @@ fun buildHomeContent(
     var pill: TextView? = null
     var mainLine: TextView? = null
     var subLine: TextView? = null
+    var progressLine: TextView? = null
+    var artworkView: ImageView? = null
     var mediaControls: LinearLayout? = null
     if (showMiddle) {
         pill = label(13f, colors.onAccent, bold = true).apply {
@@ -399,6 +402,18 @@ fun buildHomeContent(
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
         }
+        progressLine = label(13f, colors.textLo).apply {
+            gravity = Gravity.CENTER
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            visibility = View.GONE
+        }
+        artworkView = ImageView(context).apply {
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            visibility = View.GONE
+            background = cardBg(colors.cardHi, 18)
+            clipToOutline = true
+        }
         mediaControls = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
@@ -412,8 +427,10 @@ fun buildHomeContent(
             setPadding(dp(20), dp(12), dp(20), dp(12))
             background = pressableCard()
             addView(pill, LinearLayout.LayoutParams(wrap, wrap))
+            artworkView?.let { addView(it, LinearLayout.LayoutParams(dp(92), dp(92)).apply { topMargin = dp(10) }) }
             addView(mainLine, LinearLayout.LayoutParams(match, dp(88)).apply { topMargin = dp(8) })
             addView(subLine, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(6) })
+            progressLine?.let { addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(4) }) }
             mediaControls?.let { addView(it, LinearLayout.LayoutParams(wrap, wrap).apply { topMargin = dp(10) }) }
         }
         root.addView(middle, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(12) })
@@ -426,21 +443,30 @@ fun buildHomeContent(
 
     fun refreshMiddle() {
         val card = middle ?: return
-        val title = NowPlayingInfo.title
+        val snapshot = NowPlayingInfo.snapshot()
+        val title = MediaCenter.fallbackTitle(snapshot)
+        val subtitle = MediaCenter.subtitle(snapshot)
+        val progress = MediaCenter.progress(snapshot)
         // Only the du'a reacts to taps; the now-playing card stays inert as before.
         card.isClickable = title == null
         if (title != null) {
             pill?.visibility = View.VISIBLE
             pill?.text = context.getString(if (NowPlayingInfo.isPlaying) R.string.car_home_now_playing else R.string.car_home_paused)
             mainLine?.text = title
-            subLine?.text = NowPlayingInfo.artist ?: ""
-            subLine?.visibility = View.VISIBLE
+            subLine?.text = subtitle ?: ""
+            subLine?.visibility = if (subtitle.isNullOrBlank()) View.GONE else View.VISIBLE
+            progressLine?.text = progress?.text ?: ""
+            progressLine?.visibility = if (progress == null) View.GONE else View.VISIBLE
+            artworkView?.setImageBitmap(snapshot.art)
+            artworkView?.visibility = if (snapshot.art != null) View.VISIBLE else View.GONE
             mediaControls?.visibility = View.VISIBLE
             (mediaControls?.getChildAt(1) as? TextView)?.text = if (NowPlayingInfo.isPlaying) "Ⅱ" else "▶"
         } else {
             // No badge over the du'a: the text speaks for itself and gets the room.
             pill?.visibility = View.GONE
             mediaControls?.visibility = View.GONE
+            progressLine?.visibility = View.GONE
+            artworkView?.visibility = View.GONE
             val now = System.currentTimeMillis()
             if (now - duaShownAt >= SUNNAH_DUA_INTERVAL_MS) {
                 duaIndex = (duaIndex + 1) % SUNNAH_DUAS.size

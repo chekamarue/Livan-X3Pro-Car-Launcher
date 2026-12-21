@@ -10,15 +10,15 @@ Status legend: ⏳ planned ▶ in-progress ✅ done 🚫 skipped ❗ blocked
 | 0.2 | Wi-Fi scan pause while wireless session active | ✅ done | `1c06095` |
 | 0.3 | Per-profile reconnect policy (window/attempts) | ✅ done | `6deec40` |
 | 0.4 | Radio play/pause/prev/next on now-playing bar (Quran already had full controls) | ✅ done | `95db922` + order fixes `4dbe23f` `3db6d4a` |
-| 0.5 | Compatibility database (JSON asset, suggest-only) | ✅ done | pending |
+| 0.5 | Compatibility database (JSON asset, suggest-only) | ✅ done | `20a4741` |
 
 ## Phase 1 — Theme & day/night
 
-| Item | Feature | Status |
-|---|---|---|
-| 1.1 | Curated palettes (day/dusk/night/hc) | ⏳ planned |
-| 1.2 | Auto day/night from NightMode | ⏳ planned |
-| 1.3 | Theme picker in settings | ⏳ planned |
+| Item | Feature | Status | Commits |
+|---|---|---|---|
+| 1.1 | Curated palettes (day/dusk/night/hc) | ✅ done | `8a29bdb` |
+| 1.2 | Auto day/night from NightMode | ✅ done | `8a29bdb` |
+| 1.3 | Theme picker in settings | ✅ done | `8a29bdb` |
 
 ## Phase 2 — Car UX
 
@@ -55,4 +55,4 @@ Status legend: ⏳ planned ▶ in-progress ✅ done 🚫 skipped ❗ blocked
 | R3 | Mirror multi-touch `slot` semantics (sniffer) |
 | R4 | AA NAV data availability (inspect protocol) |
 
-Last updated: CI green at `3db6d4a` (tests + assembleDebug + APK artifact OK); Phase 0.1-0.5 complete
+Last updated: CI green at `20a4741`; Phase 1 committed `8a29bdb` (CI in progress); Phase 0.1-0.5 complete

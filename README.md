@@ -13,7 +13,7 @@ X3Pro runs on the Android phone. It creates a local Android Auto receiver sessio
 - **Build target:** Android 14 (API 34).
 - **License:** GPL-3.0.
 - **CI:** GitHub Actions runs unit tests, debug build, and tagged release build.
-- **Current version:** 1.3.3 (versionCode 16).
+- **Current version:** 1.3.4 (versionCode 17).
 
 ## What it does
 
@@ -25,6 +25,9 @@ X3Pro runs on the Android phone. It creates a local Android Auto receiver sessio
 - **Optional phone integration** — opt-in notification feed, parked-only WhatsApp TTS read-aloud, favorite contacts dial tile, and media-session transport controls.
 - **Diagnostics** — local connection diagnostics, protocol logging, performance counters, diagnostic bundle export, and hardware test documentation.
 - **Internationalization** — English, French, and Arabic strings, including Arabic RTL.
+
+### 1.3.4 update
+- Fixed the dynamic wallpaper settings section so it remains visible even when the feature is off, making the enable switch and Pixabay API key row discoverable.
 
 ### 1.3.3 update
 - Added the Pixabay dynamic dashboard background (off by default): ten locally stored high-quality wallpapers (automotive, roads, nature, mountains, cities, abstract), rotated on an interval (default 15 minutes), never repeating in sequence, and continuing to rotate fully offline.

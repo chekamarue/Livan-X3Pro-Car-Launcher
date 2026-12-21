@@ -610,9 +610,23 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
             findPreference<Preference>("car_background")?.summary =
                 getString(if (set) R.string.set_background_summary_set else R.string.set_background_summary)
             findPreference<Preference>("car_background_reset")?.isVisible = set
-            // Dynamic wallpapers: status + key state, only visible when enabled.
+            // Keep the category visible so users can find the enable switch;
+            // detailed Pixabay controls only make sense once it is on.
             val dynOn = DynamicWallpaper.enabled(requireContext())
-            findPreference<PreferenceCategory>("dynamic_wallpaper_group")?.isVisible = dynOn
+            findPreference<PreferenceCategory>("dynamic_wallpaper_group")?.isVisible = true
+            val detailKeys = listOf(
+                DynamicWallpaper.ROTATE_KEY,
+                DynamicWallpaper.INTERVAL_MIN_KEY,
+                DynamicWallpaper.CATEGORY_KEY,
+                DynamicWallpaper.OVERLAY_KEY,
+                "car_dynamic_wallpaper_prev",
+                "car_dynamic_wallpaper_next",
+                "car_dynamic_wallpaper_refresh",
+                DynamicWallpaper.STATUS_KEY,
+                "pixabay_api_key",
+                "pixabay_licence",
+            )
+            detailKeys.forEach { findPreference<Preference>(it)?.isVisible = dynOn }
             findPreference<Preference>("car_dynamic_wallpaper_status")?.summary =
                 DynamicWallpaper.lastStatus(requireContext()) ?: getString(R.string.set_dyn_status_never)
             findPreference<Preference>("pixabay_api_key")?.summary =

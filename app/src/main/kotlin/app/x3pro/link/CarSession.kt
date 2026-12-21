@@ -691,16 +691,21 @@ class CarSession(
     }
 
     override fun onTouch(action: Int, x: Int, y: Int) {
-        val c = config ?: return
-        if (aaDirect) {
-            directTouch(c, action, x, y)
-            return
+        val started = android.os.SystemClock.elapsedRealtime()
+        try {
+            val c = config ?: return
+            if (aaDirect) {
+                directTouch(c, action, x, y)
+                return
+            }
+            val enc = encoder ?: return
+            // Car coordinates are in its own screen size; the encoder may be a few pixels smaller.
+            val fx = x * enc.width.toFloat() / c.width
+            val fy = y * enc.height.toFloat() / c.height
+            display.touch(action, fx, fy)
+        } finally {
+            app.x3pro.diagnostics.PerfStats.recordTouchDispatch(android.os.SystemClock.elapsedRealtime() - started)
         }
-        val enc = encoder ?: return
-        // Car coordinates are in its own screen size; the encoder may be a few pixels smaller.
-        val fx = x * enc.width.toFloat() / c.width
-        val fy = y * enc.height.toFloat() / c.height
-        display.touch(action, fx, fy)
     }
 
     override fun onKey(key: Int) {

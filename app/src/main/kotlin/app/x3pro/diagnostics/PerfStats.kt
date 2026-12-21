@@ -45,6 +45,9 @@ object PerfStats {
     private val aa = FrameRateCounter()
     @Volatile var mirrorFramesDropped = 0L
     @Volatile var aaReconnects = 0
+    @Volatile var touchDispatchCount = 0L
+    @Volatile var touchDispatchMaxMs = 0L
+    @Volatile var touchDispatchLastMs = 0L
 
     // AaVideoDecoder.feed() path, one counter per outcome so a silent
     // input-buffer miss (previously indistinguishable from a normal
@@ -59,6 +62,11 @@ object PerfStats {
 
     fun recordMirrorFrame(size: Int) = mirror.record(size)
     fun recordAaFrame(size: Int) = aa.record(size)
+    fun recordTouchDispatch(durationMs: Long) {
+        touchDispatchCount++
+        touchDispatchLastMs = durationMs
+        if (durationMs > touchDispatchMaxMs) touchDispatchMaxMs = durationMs
+    }
     fun recordAaAccessUnit() { aaAccessUnitsReceived++ }
     fun recordAaSubmitted() { aaSubmitted++ }
     fun recordAaInputBufferUnavailable() { aaInputBufferUnavailable++ }
@@ -71,6 +79,7 @@ object PerfStats {
         if (aa.fps > 0) parts += "AA ${aa.fps.toInt()}fps/${aa.kbps.toInt()}kbps"
         if (mirrorFramesDropped > 0) parts += "dropped $mirrorFramesDropped"
         if (aaReconnects > 0) parts += "AA reconnects $aaReconnects"
+        if (touchDispatchCount > 0) parts += "touch last=${touchDispatchLastMs}ms max=${touchDispatchMaxMs}ms"
         if (aaAccessUnitsReceived > 0) {
             parts += aaDecodeSummary()
         }

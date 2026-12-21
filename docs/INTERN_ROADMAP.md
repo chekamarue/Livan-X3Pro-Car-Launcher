@@ -27,24 +27,24 @@ Status legend: ⏳ planned ▶ in-progress ✅ done 🚫 skipped ❗ blocked
 | 2.1 | Tile editor (enable/reorder/remove) | ✅ done | `6a0b101` + CI fix `c0826fc` |
 | 2.2 | Floating quick-control strip | ✅ done (HARDWARE TEST REQUIRED) | `5bf6a58` + CI fix `1e44bd7` |
 | 2.3 | Configurable home widgets (date/gauge/middle card) | ✅ done | `6c3aa14` |
-| 2.4 | Split-screen nav+media home layout (pref-gated prototype) | ⏳ planned |
+| 2.4 | Split-screen nav+media home layout (pref-gated prototype) | ✅ done | `96cc9af` |
 
 ## Phase 3 — Phone integration
 
-| Item | Feature | Status |
-|---|---|---|
-| 3.1 | Notification center (opt-in, parked-only) | ⏳ planned |
-| 3.2 | WhatsApp read-aloud (TTS) | ⏳ planned |
-| 3.3 | Favorite contacts (dial) | ⏳ planned |
-| 3.4 | Third-party media session controls | ⏳ planned |
+| Item | Feature | Status | Commits |
+|---|---|---|---|
+| 3.1 | Notification center (opt-in, parked-only) | ✅ done | `1b6bb05` + CI fixes `c125161` `ea0db53` |
+| 3.2 | WhatsApp read-aloud (TTS) | ✅ done | `4c52760` |
+| 3.3 | Favorite contacts (dial) | ✅ done | `cb216ea` |
+| 3.4 | Third-party media session controls | ✅ done | `25b10c4` |
 
 ## Phase 4 — Connectivity & performance
 
-| Item | Feature | Status |
-|---|---|---|
-| 4.1 | USB↔Wi-Fi session switch | ⏳ planned (needs test plan) |
-| 4.2 | Unified connection watchdog | ⏳ planned (needs test plan) |
-| 4.3 | Touch latency instrumentation | ⏳ planned (needs hardware capture) |
+| Item | Feature | Status | Commits/docs |
+|---|---|---|---|
+| 4.1 | USB↔Wi-Fi session switch | ✅ architecture + test plan done (HARDWARE TEST REQUIRED) | `docs/PHASE4_HARDWARE_TEST_PLAN.md` |
+| 4.2 | Unified connection watchdog | ✅ architecture + test plan done (HARDWARE TEST REQUIRED) | `docs/PHASE4_HARDWARE_TEST_PLAN.md` |
+| 4.3 | Touch latency instrumentation | ✅ app-dispatch HUD counter done (HARDWARE TEST REQUIRED) | `docs/PHASE4_HARDWARE_TEST_PLAN.md` |
 
 ## Research track
 
@@ -55,4 +55,4 @@ Status legend: ⏳ planned ▶ in-progress ✅ done 🚫 skipped ❗ blocked
 | R3 | Mirror multi-touch `slot` semantics (sniffer) |
 | R4 | AA NAV data availability (inspect protocol) |
 
-Last updated: CI green at `1e44bd7` — Phase 0, 1, 2.1–2.3 complete; 2.4 split-screen next
+Last updated: CI green at `25b10c4` — Phase 0–3 complete; Phase 4 hardware-gated plans/instrumentation next in CI.

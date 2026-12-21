@@ -102,6 +102,8 @@
     <string name="set_widget_gauge_summary">السرعة الفعلية من GPS بجانب الساعة؛ ويغذي أيضًا تحذير تجاوز السرعة</string>
     <string name="set_widget_middle_title">بطاقة الدعاء / ما يتم تشغيله على الشاشة الرئيسية</string>
     <string name="set_widget_middle_summary">الدعاء النبوي المتداول، أو ما يتم تشغيله عند وجود مقطع نشط</string>
+    <string name="set_home_split_title">تخطيط الشاشة الرئيسية المقسمة (نموذج أولي)</string>
+    <string name="set_home_split_summary">البلاطات في عمود بجانب الساعة بدلاً من صف في الأسفل</string>
 
     <!-- Updates -->
     <string name="set_update_title">التحقق من وجود تحديثات</string>

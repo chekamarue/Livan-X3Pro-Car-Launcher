@@ -102,6 +102,8 @@
     <string name="set_widget_gauge_summary">Vitesse GPS en direct à côté de l\'heure ; alimente aussi l\'alerte de dépassement de limite</string>
     <string name="set_widget_middle_title">Carte du\'a / lecture en cours sur l\'accueil</string>
     <string name="set_widget_middle_summary">Le du\'a sunna tournant, ou ce qui est en cours de lecture quand une piste est active</string>
+    <string name="set_home_split_title">Accueil en deux panneaux (prototype)</string>
+    <string name="set_home_split_summary">Tuiles en colonne sur le cAte de l\'heure au lieu d\'une rangAe en bas</string>
 
     <!-- Updates -->
     <string name="set_update_title">Rechercher des mises à jour</string>

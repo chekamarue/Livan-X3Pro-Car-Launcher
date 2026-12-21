@@ -291,7 +291,9 @@ fun buildHomeContent(
 
 
     // Middle card is a widget like the others (Phase 2.3): fully skipped when
-    // switched off, so the clock/tiles just get the room.
+    // switched off, so the clock/tiles just get the room. In split mode it
+    // lands in the hero's left column instead of the root stack.
+    val split = app.x3pro.video.HomeWidgets.splitTiles(context)
     val showMiddle = app.x3pro.video.HomeWidgets.showMiddle(context)
     var middle: LinearLayout? = null
     var pill: TextView? = null
@@ -370,10 +372,12 @@ fun buildHomeContent(
         refreshMiddle()
     }
 
-    // ===== tiles =====
-    val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-    tiles.forEachIndexed { i, tile ->
-        row.addView(LinearLayout(context).apply {
+    // ===== tiles: bottom row (default) or side column (Phase 2.4 split
+    // prototype, pref car_home_split). Same tile views, two placements. =====
+
+    // One tile as a card; shared by both placements.
+    fun tileCard(tile: CarHomePresentation.Tile, wSpec: LinearLayout.LayoutParams) =
+        LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setPadding(dp(6), dp(12), dp(6), dp(12))
@@ -390,9 +394,44 @@ fun buildHomeContent(
                 maxLines = 2
                 ellipsize = TextUtils.TruncateAt.END
             }, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
-        }, LinearLayout.LayoutParams(0, match, 1f).apply { if (i > 0) marginStart = dp(10) })
+        }.apply { layoutParams = wSpec }
+
+    if (!split) {
+        val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+        tiles.forEachIndexed { i, tile ->
+            row.addView(tileCard(tile, LinearLayout.LayoutParams(0, match, 1f).apply {
+                if (i > 0) marginStart = dp(10)
+            }))
+        }
+        root.addView(row, LinearLayout.LayoutParams(match, dp(112)).apply { topMargin = dp(12) })
+    } else {
+        // Split layout: hero column (clock + middle card) on the left,
+        // tiles stacked in a column on the end edge (mirrors with RTL).
+        // The middle card was already built and parented; re-parent it.
+        val left = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        val heroCol = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(match, 0, 1f)
+        }
+        // hero was built with a weight-based spec for the root column; give it
+        // a plain fill spec for its new parent.
+        hero.layoutParams = null
+        heroCol.addView(hero, LinearLayout.LayoutParams(match, match))
+        left.addView(heroCol)
+        middle?.let { card ->
+            (card.parent as? ViewGroup)?.removeView(card)
+            left.addView(card, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(12) })
+        }
+        root.addView(left, LinearLayout.LayoutParams(0, match, 1f))
+
+        val col = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        tiles.forEachIndexed { i, tile ->
+            col.addView(tileCard(tile, LinearLayout.LayoutParams(match, 0, 1f).apply {
+                if (i > 0) topMargin = dp(10)
+            }))
+        }
+        root.addView(col, LinearLayout.LayoutParams(dp(150), match).apply { marginStart = dp(16) })
     }
-    root.addView(row, LinearLayout.LayoutParams(match, dp(112)).apply { topMargin = dp(12) })
 
     // Lay the screen out on a fixed-height design canvas and scale it to fit,
     // so the car (any resolution/density) and the shorter on-phone preview

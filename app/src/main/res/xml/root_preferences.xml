@@ -70,6 +70,11 @@
             android:title="@string/set_widget_middle_title"
             android:summary="@string/set_widget_middle_summary"
             android:defaultValue="true" />
+        <SwitchPreferenceCompat
+            android:key="car_home_split"
+            android:title="@string/set_home_split_title"
+            android:summary="@string/set_home_split_summary"
+            android:defaultValue="false" />
     </PreferenceCategory>
 
 

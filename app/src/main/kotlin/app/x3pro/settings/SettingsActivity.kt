@@ -187,6 +187,12 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 showTileEditorDialog()
                 true
             }
+            // Split-layout toggle (Phase 2.4): rebuild the car home live, the
+            // same way the tile editor does.
+            findPreference<Preference>("car_home_split")?.setOnPreferenceChangeListener { _, _ ->
+                app.x3pro.video.CarHomePresentation.notifyTilesChanged()
+                true
+            }
             findPreference<Preference>("developer_tools")?.setOnPreferenceClickListener {
                 startActivity(Intent(requireContext(), app.x3pro.diagnostics.DeveloperToolsActivity::class.java))
                 true

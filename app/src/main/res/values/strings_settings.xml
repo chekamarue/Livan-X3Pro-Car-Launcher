@@ -102,6 +102,8 @@
     <string name="set_widget_gauge_summary">Live GPS speed next to the clock; also feeds the over-limit warning</string>
     <string name="set_widget_middle_title">Du\'a / now-playing card on car home</string>
     <string name="set_widget_middle_summary">The rotating Sunnah du\'a, or what\'s playing when a track is active</string>
+    <string name="set_home_split_title">Split home layout (prototype)</string>
+    <string name="set_home_split_summary">Tiles as a side column next to the clock instead of a bottom row</string>
 
     <!-- Updates -->
     <string name="set_update_title">Check for updates</string>

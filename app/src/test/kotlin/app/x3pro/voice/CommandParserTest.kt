@@ -70,15 +70,17 @@ class CommandParserTest {
 
     @Test
     fun ambiguousInputIsReportedNotGuessed() {
-        // Build a phrase table where one string maps to two different intents.
+        // "call radio" matches both the dial intent (query "radio") and a
+        // media phrase, since exact media matching looks at the whole text.
+        // Two different intents: the parser must report ambiguity, not guess.
         val phrases = CommandParser.Phrases(
-            openPrefixes = listOf("open"),
-            appNames = mapOf("radio" to listOf("radio")),
-            mediaPhrases = mapOf(CommandParser.MediaAction.Play to listOf("radio")),
+            openPrefixes = emptyList(),
+            appNames = emptyMap(),
+            mediaPhrases = mapOf(CommandParser.MediaAction.Play to listOf("call radio")),
             tripPhrases = emptyList(),
-            dialPrefixes = emptyList(),
+            dialPrefixes = listOf("call"),
         )
-        val result = CommandParser.parse("radio", phrases)
+        val result = CommandParser.parse("call radio", phrases)
         assertTrue(result is CommandParser.Parsed.Unclear)
         assertEquals(2, (result as CommandParser.Parsed.Unclear).candidates.size)
     }

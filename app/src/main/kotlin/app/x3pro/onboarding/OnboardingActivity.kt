@@ -167,7 +167,7 @@ class OnboardingActivity : Activity() {
             setPadding(pad, pad, pad, pad)
             background = GradientDrawable().apply {
                 cornerRadius = dp(16).toFloat()
-                setColor(colors.card)
+                setColor(this@OnboardingActivity.colors.card)
             }
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                 bottomMargin = dp(14)

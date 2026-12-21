@@ -105,7 +105,7 @@ data class ThemeColors(
             cardEdge = parse("#D3D7D3"),
             text = parse("#15181A"),
             textLo = parse("#5B6267"),
-            accent = parse("#0E8F63"),
+            accent = parse("#0B7A54"),
             onAccent = parse("#FFFFFF"),
             positive = parse("#1E8E5A"),
             caution = parse("#B07B18"),

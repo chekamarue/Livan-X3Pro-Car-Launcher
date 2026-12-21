@@ -110,7 +110,7 @@ class MediaListenerService : NotificationListenerService() {
             NotificationFeed.Item(pkg, title, text, sbn.postTime)
         }
         val labelResolver: (String) -> String = { pkg ->
-            runCatching { packageManager.getApplicationLabel(packageManager.getApplicationIcon(pkg)).toString() }
+            runCatching { packageManager.getApplicationInfo(pkg, 0).let { packageManager.getApplicationLabel(it).toString() } }
                 .getOrDefault(pkg)
         }
         val openable: (String) -> Boolean = { pkg ->

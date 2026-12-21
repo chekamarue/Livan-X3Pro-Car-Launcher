@@ -36,11 +36,24 @@ jobs:
       - name: Grant permission
         run: chmod +x gradlew
 
+      # Google's Maven mirror mirrors repo.maven.apache.org and doesn't
+      # rate-limit Azure-hosted runners (Central 429s failed builds twice).
+      # The retry covers Central's intermittent blips for mirror-missing bits.
       - name: Run unit tests
-        run: ./gradlew testDebugUnitTest --no-daemon
+        uses: nick-fields/retry@v3
+        with:
+          timeout_minutes: 20
+          max_attempts: 3
+          retry_wait_seconds: 60
+          command: ./gradlew testDebugUnitTest --no-daemon
 
       - name: Build Debug APK
-        run: ./gradlew assembleDebug --no-daemon
+        uses: nick-fields/retry@v3
+        with:
+          timeout_minutes: 30
+          max_attempts: 3
+          retry_wait_seconds: 60
+          command: ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

@@ -11,7 +11,10 @@ pluginManagement {
 dependencyResolutionManagement {
     repositories {
         google()
-        maven { url = uri("https://maven.google.com") }
+        // Central's 429s on CI runners are intermittent (not every run), so
+        // keep it available as last resort -- some artifacts (kotlin-bom,
+        // kotlin-stdlib, material transitive deps) exist only there.
+        mavenCentral()
     }
 }
 

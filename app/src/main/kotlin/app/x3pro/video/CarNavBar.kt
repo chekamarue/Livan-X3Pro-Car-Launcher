@@ -42,7 +42,11 @@ abstract class CarScreenPresentation(
 
     override fun setContentView(view: View) {
         val ui = app.x3pro.i18n.AppLanguage.uiContext(context)
-        super.setContentView(withCarNavBar(ui, view, onBack = { if (!onNavBack()) onNavHome() }, onHome = onNavHome))
+        // Quick controls (Phase 2.2) ride on top of every car screen; pref
+        // car_quick_strip off removes them (QuickControls.mount returns content).
+        super.setContentView(app.x3pro.video.QuickControls.mount(
+            ui, withCarNavBar(ui, view, onBack = { if (!onNavBack()) onNavHome() }, onHome = onNavHome),
+        ))
     }
 }
 

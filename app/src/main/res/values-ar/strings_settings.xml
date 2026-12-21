@@ -92,6 +92,10 @@
     <string name="set_tiles_reset">استعادة الإعدادات الافتراضية</string>
     <string name="set_tiles_done">تم</string>
 
+    <!-- Quick controls (Phase 2.2) -->
+    <string name="set_quick_controls_title">عناصر التحكم السريعة على شاشة السيارة</string>
+    <string name="set_quick_controls_summary">شريط عائم صغير يحتوي على رجوع ورئيسي والمساعد الصوتي ومستوى الصوت على كل شاشة في السيارة</string>
+
     <!-- Updates -->
     <string name="set_update_title">التحقق من وجود تحديثات</string>
     <string name="set_update_summary">قارن مع أحدث إصدار منشور على GitHub</string>

@@ -22,9 +22,9 @@ Status legend: ⏳ planned ▶ in-progress ✅ done 🚫 skipped ❗ blocked
 
 ## Phase 2 — Car UX
 
-| Item | Feature | Status |
-|---|---|---|
-| 2.1 | Tile editor (enable/reorder/remove) | ⏳ planned |
+| Item | Feature | Status | Commits |
+|---|---|---|---|
+| 2.1 | Tile editor (enable/reorder/remove) | ✅ done | `6a0b101` |
 | 2.2 | Floating quick-control strip | ⏳ planned |
 | 2.3 | Configurable home widgets | ⏳ planned |
 | 2.4 | Split-screen nav+media (pref-gated) | ⏳ planned |
@@ -55,4 +55,4 @@ Status legend: ⏳ planned ▶ in-progress ✅ done 🚫 skipped ❗ blocked
 | R3 | Mirror multi-touch `slot` semantics (sniffer) |
 | R4 | AA NAV data availability (inspect protocol) |
 
-Last updated: CI green at `20a4741`; Phase 1 committed `8a29bdb` (CI in progress); Phase 0.1-0.5 complete
+Last updated: CI green at `20a4741`; Phase 1 theme complete (accent contrast fix `4a73282`); Phase 2.1 tile editor committed `6a0b101` (CI in progress); Phase 0.1-0.5 complete

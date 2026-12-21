@@ -51,6 +51,11 @@
             android:key="car_tiles_edit"
             android:title="@string/set_tiles_title"
             android:summary="@string/set_tiles_summary" />
+        <SwitchPreferenceCompat
+            android:key="car_quick_strip"
+            android:title="@string/set_quick_controls_title"
+            android:summary="@string/set_quick_controls_summary"
+            android:defaultValue="true" />
     </PreferenceCategory>
 
 

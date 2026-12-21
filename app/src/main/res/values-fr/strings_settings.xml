@@ -92,6 +92,10 @@
     <string name="set_tiles_reset">Rétablir les valeurs par défaut</string>
     <string name="set_tiles_done">Terminé</string>
 
+    <!-- Quick controls (Phase 2.2) -->
+    <string name="set_quick_controls_title">Contrôles rapides sur l\'écran de la voiture</string>
+    <string name="set_quick_controls_summary">Une petite barre flottante avec Retour, Accueil, l\'assistant vocal et le volume sur chaque écran de la voiture</string>
+
     <!-- Updates -->
     <string name="set_update_title">Rechercher des mises à jour</string>
     <string name="set_update_summary">Comparer avec la dernière version publiée sur GitHub</string>

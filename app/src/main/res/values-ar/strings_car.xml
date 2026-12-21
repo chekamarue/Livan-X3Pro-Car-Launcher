@@ -42,6 +42,16 @@
     <string name="car_radio_prev">‹‹  السابقة</string>
     <string name="car_radio_next">التالية  ››</string>
     <string name="car_radio_stop">■  إيقاف</string>
+
+    <!-- Floating quick controls (Phase 2.2) -->
+    <string name="car_qs_expand">إظهار عناصر التحكم السريعة</string>
+    <string name="car_qs_collapse">إخفاء عناصر التحكم السريعة</string>
+    <string name="car_qs_back">رجوع</string>
+    <string name="car_qs_home">الرئيسية</string>
+    <string name="car_qs_mic">المساعد الصوتي</string>
+    <string name="car_qs_vol_down">خفض الصوت</string>
+    <string name="car_qs_vol_up">رفع الصوت</string>
+
     <string name="car_loading">جارٍ تحميل %1$s…</string>
     <string name="car_load_failed">تعذّر تحميل %1$s. %2$s</string>
     <string name="car_what_channels">القنوات</string>

@@ -92,6 +92,10 @@
     <string name="set_tiles_reset">Restore defaults</string>
     <string name="set_tiles_done">Done</string>
 
+    <!-- Quick controls (Phase 2.2) -->
+    <string name="set_quick_controls_title">Quick controls on car screen</string>
+    <string name="set_quick_controls_summary">A small floating strip with Back, Home, voice assistant and volume on every car screen</string>
+
     <!-- Updates -->
     <string name="set_update_title">Check for updates</string>
     <string name="set_update_summary">Compare with the latest release on GitHub</string>

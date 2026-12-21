@@ -56,6 +56,20 @@
             android:title="@string/set_quick_controls_title"
             android:summary="@string/set_quick_controls_summary"
             android:defaultValue="true" />
+        <SwitchPreferenceCompat
+            android:key="car_widget_date"
+            android:title="@string/set_widget_date_title"
+            android:defaultValue="true" />
+        <SwitchPreferenceCompat
+            android:key="car_widget_gauge"
+            android:title="@string/set_widget_gauge_title"
+            android:summary="@string/set_widget_gauge_summary"
+            android:defaultValue="true" />
+        <SwitchPreferenceCompat
+            android:key="car_widget_middle"
+            android:title="@string/set_widget_middle_title"
+            android:summary="@string/set_widget_middle_summary"
+            android:defaultValue="true" />
     </PreferenceCategory>
 
 

@@ -96,6 +96,13 @@
     <string name="set_quick_controls_title">عناصر التحكم السريعة على شاشة السيارة</string>
     <string name="set_quick_controls_summary">شريط عائم صغير يحتوي على رجوع ورئيسي والمساعد الصوتي ومستوى الصوت على كل شاشة في السيارة</string>
 
+    <!-- Home widgets (Phase 2.3) -->
+    <string name="set_widget_date_title">إظهار التاريخ على الشاشة الرئيسية</string>
+    <string name="set_widget_gauge_title">إظهار عداد السرعة على الشاشة الرئيسية</string>
+    <string name="set_widget_gauge_summary">السرعة الفعلية من GPS بجانب الساعة؛ ويغذي أيضًا تحذير تجاوز السرعة</string>
+    <string name="set_widget_middle_title">بطاقة الدعاء / ما يتم تشغيله على الشاشة الرئيسية</string>
+    <string name="set_widget_middle_summary">الدعاء النبوي المتداول، أو ما يتم تشغيله عند وجود مقطع نشط</string>
+
     <!-- Updates -->
     <string name="set_update_title">التحقق من وجود تحديثات</string>
     <string name="set_update_summary">قارن مع أحدث إصدار منشور على GitHub</string>

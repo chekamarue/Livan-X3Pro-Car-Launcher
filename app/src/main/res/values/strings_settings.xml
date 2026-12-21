@@ -96,6 +96,13 @@
     <string name="set_quick_controls_title">Quick controls on car screen</string>
     <string name="set_quick_controls_summary">A small floating strip with Back, Home, voice assistant and volume on every car screen</string>
 
+    <!-- Home widgets (Phase 2.3) -->
+    <string name="set_widget_date_title">Date on car home</string>
+    <string name="set_widget_gauge_title">Speed gauge on car home</string>
+    <string name="set_widget_gauge_summary">Live GPS speed next to the clock; also feeds the over-limit warning</string>
+    <string name="set_widget_middle_title">Du\'a / now-playing card on car home</string>
+    <string name="set_widget_middle_summary">The rotating Sunnah du\'a, or what\'s playing when a track is active</string>
+
     <!-- Updates -->
     <string name="set_update_title">Check for updates</string>
     <string name="set_update_summary">Compare with the latest release on GitHub</string>

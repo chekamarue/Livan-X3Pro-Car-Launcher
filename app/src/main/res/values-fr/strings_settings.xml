@@ -96,6 +96,13 @@
     <string name="set_quick_controls_title">Contrôles rapides sur l\'écran de la voiture</string>
     <string name="set_quick_controls_summary">Une petite barre flottante avec Retour, Accueil, l\'assistant vocal et le volume sur chaque écran de la voiture</string>
 
+    <!-- Home widgets (Phase 2.3) -->
+    <string name="set_widget_date_title">Date sur l\'accueil de la voiture</string>
+    <string name="set_widget_gauge_title">Compteur de vitesse sur l\'accueil</string>
+    <string name="set_widget_gauge_summary">Vitesse GPS en direct à côté de l\'heure ; alimente aussi l\'alerte de dépassement de limite</string>
+    <string name="set_widget_middle_title">Carte du\'a / lecture en cours sur l\'accueil</string>
+    <string name="set_widget_middle_summary">Le du\'a sunna tournant, ou ce qui est en cours de lecture quand une piste est active</string>
+
     <!-- Updates -->
     <string name="set_update_title">Rechercher des mises à jour</string>
     <string name="set_update_summary">Comparer avec la dernière version publiée sur GitHub</string>

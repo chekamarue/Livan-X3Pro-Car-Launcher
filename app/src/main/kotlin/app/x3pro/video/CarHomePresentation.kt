@@ -255,64 +255,78 @@ fun buildHomeContent(
     }
     clockCol.addView(clockRow, LinearLayout.LayoutParams(wrap, wrap).apply { topMargin = dp(18) })
 
-    clockCol.addView(TextClock(context).apply {
+    val dateClock = TextClock(context).apply {
         format12Hour = context.getString(R.string.car_date_pattern)
         format24Hour = context.getString(R.string.car_date_pattern)
         setTextColor(colors.text)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
         typeface = AppFonts.bold(context)
         includeFontPadding = false
-    }, LinearLayout.LayoutParams(wrap, wrap).apply { topMargin = dp(18) })
+    }
+    clockCol.addView(dateClock, LinearLayout.LayoutParams(wrap, wrap).apply { topMargin = dp(18) })
+
+    // Date line (Phase 2.3 home widgets): hidden with the date widget off.
+    if (!app.x3pro.video.HomeWidgets.showDate(context)) dateClock.visibility = View.GONE
 
     hero.addView(clockCol, LinearLayout.LayoutParams(0, match, 5f))
 
     // Live GPS speed readout beside the clock; shows "--" until it has a fix
     // (or ever, without location permission -- it checks for itself).
     // Same feed drives the optional over-limit banner (speed_limit_kmh pref).
-    val speedWarning = SpeedLimitWarning(context)
-    val gauge = SpeedGauge(context, onKmh = speedWarning::onKmh)
-    hero.addView(gauge, LinearLayout.LayoutParams(dp(150), dp(150)).apply {
-        gravity = Gravity.CENTER_VERTICAL
-    })
+    // Hidden when the gauge widget is switched off (Phase 2.3 home widgets).
+    if (app.x3pro.video.HomeWidgets.showGauge(context)) {
+        val speedWarning = SpeedLimitWarning(context)
+        val gauge = SpeedGauge(context, onKmh = speedWarning::onKmh)
+        hero.addView(gauge, LinearLayout.LayoutParams(dp(150), dp(150)).apply {
+            gravity = Gravity.CENTER_VERTICAL
+        })
+        root.addView(speedWarning, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
+        speedWarning.setLimit(
+            androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).getInt("speed_limit_kmh", 0)
+        )
+    }
 
     root.addView(hero)
 
-    root.addView(speedWarning, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
-    speedWarning.setLimit(
-        androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).getInt("speed_limit_kmh", 0)
-    )
 
 
-
-    // ===== middle card: Sunnah du'a (a new one every minute), or what's playing =====
-    val pill = label(13f, colors.onAccent, bold = true).apply {
-        setPadding(dp(14), dp(5), dp(14), dp(5))
-        background = gradientBg(GradientDrawable.Orientation.LEFT_RIGHT, dp(999).toFloat())
+    // Middle card is a widget like the others (Phase 2.3): fully skipped when
+    // switched off, so the clock/tiles just get the room.
+    val showMiddle = app.x3pro.video.HomeWidgets.showMiddle(context)
+    var middle: LinearLayout? = null
+    var pill: TextView? = null
+    var mainLine: TextView? = null
+    var subLine: TextView? = null
+    if (showMiddle) {
+        pill = label(13f, colors.onAccent, bold = true).apply {
+            setPadding(dp(14), dp(5), dp(14), dp(5))
+            background = gradientBg(GradientDrawable.Orientation.LEFT_RIGHT, dp(999).toFloat())
+        }
+        mainLine = TextView(context).apply {
+            setTextColor(colors.text)
+            typeface = AppFonts.regular(context)
+            gravity = Gravity.CENTER
+            // Two lines so the longer du'as stay large instead of shrinking to fit one.
+            maxLines = 2
+            includeFontPadding = false
+            setAutoSizeTextTypeUniformWithConfiguration(18, 38, 1, TypedValue.COMPLEX_UNIT_SP)
+        }
+        subLine = label(14f, colors.textLo).apply {
+            gravity = Gravity.CENTER
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+        }
+        middle = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(20), dp(12), dp(20), dp(12))
+            background = pressableCard()
+            addView(pill, LinearLayout.LayoutParams(wrap, wrap))
+            addView(mainLine, LinearLayout.LayoutParams(match, dp(88)).apply { topMargin = dp(8) })
+            addView(subLine, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(6) })
+        }
+        root.addView(middle, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(12) })
     }
-    val mainLine = TextView(context).apply {
-        setTextColor(colors.text)
-        typeface = AppFonts.regular(context)
-        gravity = Gravity.CENTER
-        // Two lines so the longer du'as stay large instead of shrinking to fit one.
-        maxLines = 2
-        includeFontPadding = false
-        setAutoSizeTextTypeUniformWithConfiguration(18, 38, 1, TypedValue.COMPLEX_UNIT_SP)
-    }
-    val subLine = label(14f, colors.textLo).apply {
-        gravity = Gravity.CENTER
-        maxLines = 1
-        ellipsize = TextUtils.TruncateAt.END
-    }
-    val middle = LinearLayout(context).apply {
-        orientation = LinearLayout.VERTICAL
-        gravity = Gravity.CENTER_HORIZONTAL
-        setPadding(dp(20), dp(12), dp(20), dp(12))
-        background = pressableCard()
-        addView(pill, LinearLayout.LayoutParams(wrap, wrap))
-        addView(mainLine, LinearLayout.LayoutParams(match, dp(88)).apply { topMargin = dp(8) })
-        addView(subLine, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(6) })
-    }
-    root.addView(middle, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(12) })
 
     // Du'a rotation: a new one every minute, or right away when the card is tapped
     // (which also restarts the minute so the tapped one doesn't vanish at once).
@@ -320,36 +334,37 @@ fun buildHomeContent(
     var duaShownAt = System.currentTimeMillis()
 
     fun refreshMiddle() {
+        val card = middle ?: return
         val title = NowPlayingInfo.title
         // Only the du'a reacts to taps; the now-playing card stays inert as before.
-        middle.isClickable = title == null
+        card.isClickable = title == null
         if (title != null) {
-            pill.visibility = View.VISIBLE
-            pill.text = context.getString(if (NowPlayingInfo.isPlaying) R.string.car_home_now_playing else R.string.car_home_paused)
-            mainLine.text = title
-            subLine.text = NowPlayingInfo.artist ?: ""
-            subLine.visibility = View.VISIBLE
+            pill?.visibility = View.VISIBLE
+            pill?.text = context.getString(if (NowPlayingInfo.isPlaying) R.string.car_home_now_playing else R.string.car_home_paused)
+            mainLine?.text = title
+            subLine?.text = NowPlayingInfo.artist ?: ""
+            subLine?.visibility = View.VISIBLE
         } else {
             // No badge over the du'a: the text speaks for itself and gets the room.
-            pill.visibility = View.GONE
+            pill?.visibility = View.GONE
             val now = System.currentTimeMillis()
             if (now - duaShownAt >= SUNNAH_DUA_INTERVAL_MS) {
                 duaIndex = (duaIndex + 1) % SUNNAH_DUAS.size
                 duaShownAt = now
             }
             val dua = SUNNAH_DUAS[duaIndex]
-            mainLine.text = dua.ar
+            mainLine?.text = dua.ar
             // The du'a is already Arabic; its translation line is only for French/English.
             if (AppLanguage.isArabic(context)) {
-                subLine.visibility = View.GONE
+                subLine?.visibility = View.GONE
             } else {
-                subLine.text = dua.translation(context)
-                subLine.visibility = View.VISIBLE
+                subLine?.text = dua.translation(context)
+                subLine?.visibility = View.VISIBLE
             }
         }
     }
 
-    middle.setOnClickListener {
+    middle?.setOnClickListener {
         duaIndex = (duaIndex + 1) % SUNNAH_DUAS.size
         duaShownAt = System.currentTimeMillis()
         refreshMiddle()

@@ -51,7 +51,7 @@ object DtcParser {
             .removePrefix("0X")
             .substringBefore('-')
             .uppercase()
-        if (!body.matches(Regex("[PBCU][0-9A-F]{3}"))) return DtcResult.Invalid(input)
+        if (!body.matches(Regex("[PBCU][0-9A-F]{4}"))) return DtcResult.Invalid(input)
 
         val first = body[0]
         val second = body[1]
@@ -88,11 +88,17 @@ object DtcParser {
         )
     }
 
-    // ---- Generic (P0) sub-ranges: first digit of the three hex digits ----
+    // ---- Generic sub-ranges ----
+    //
+    // SAE J2012 code shape: one base letter (P/C/B/U) + 4 hex digits
+    // (d0 d1 d2 d3). For generic (P0) codes the subsystem is d1: P01xx
+    // fuel/air, P02xx injectors, P03xx ignition/misfire, P04xx auxiliary
+    // emissions, P05xx speed/idle control, P06xx computer output,
+    // P07xx/P08xx transmission. B/C/U use d1 the same way.
 
     private fun powertrainDescription(code: String): String? {
-        val digits = code.substring(1)
-        return when (digits[0]) {
+        val digits = code.substring(1) // 4 hex digits
+        return when (digits[1]) {
             '1' -> "Fuel and air metering"
             '2' -> "Fuel and air metering (injector circuit)"
             '3' -> "Ignition system or misfire"
@@ -101,19 +107,12 @@ object DtcParser {
             '6' -> "Computer output circuit or output signal circuit"
             '7' -> "Transmission"
             '8' -> "Transmission (specific)"
-            '0' -> when (digits[1]) {
-                '0' -> "Fuel or air metering circuit (generic)"
-                '1' -> "Fuel or air metering problem"
-                '2' -> "Fuel or air metering problem (sensor circuit)"
-                '3' -> "Ignition system or misfire (specific)"
-                else -> "Powertrain (generic)"
-            }
+            '0' -> "Fuel or air metering circuit (generic)"
             else -> null
         }
     }
 
-    private fun bodyDescription(code: String): String? = when (code.substring(1)[0]) {
-        '0' -> "Body: generic (e.g. airbag, restraint or lighting circuit)"
+    private fun bodyDescription(code: String): String? = when (code.substring(1)[1]) {
         '1' -> "Body: seat belt or restraint system"
         '2' -> "Body: lighting circuit"
         '3' -> "Body: vehicle speed-related system"
@@ -122,21 +121,19 @@ object DtcParser {
         '6' -> "Body: information system"
         '7' -> "Body: communication system"
         '8' -> "Body: vehicle configuration"
-        else -> null
+        else -> "Body: generic (e.g. airbag, restraint or lighting circuit)"
     }
 
-    private fun chassisDescription(code: String): String? = when (code.substring(1)[0]) {
-        '0' -> "Chassis: generic"
+    private fun chassisDescription(code: String): String? = when (code.substring(1)[1]) {
         '1' -> "Chassis: vehicle speed sensor or wheel speed"
         '2' -> "Chassis: steering system"
         '3' -> "Chassis: brake system (e.g. ABS)"
-        else -> null
+        else -> "Chassis: generic"
     }
 
-    private fun networkDescription(code: String): String? = when (code.substring(1)[0]) {
-        '0' -> "Network: generic communication fault"
+    private fun networkDescription(code: String): String? = when (code.substring(1)[1]) {
         '1' -> "Network: communication bus (CAN) fault"
         '2' -> "Network: communication bus (CAN) fault (specific)"
-        else -> null
+        else -> "Network: generic communication fault"
     }
 }

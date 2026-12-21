@@ -9,7 +9,7 @@ class DtcParserTest {
 
     @Test
     fun `rejects malformed codes`() {
-        for (bad in listOf("", "P0", "P012", "P01234", "A0123", "P01G3", "P-0123", "garbage", "0xZZZZ")) {
+        for (bad in listOf("", "P0", "P01", "P012", "P01234", "A0123", "P01G3", "P-0123", "garbage", "0xZZZZ")) {
             assertTrue("should reject '$bad'", DtcParser.parse(bad) is DtcParser.DtcResult.Invalid)
         }
     }
@@ -60,6 +60,13 @@ class DtcParserTest {
         val network = DtcParser.parse("U0123") as DtcParser.DtcResult.Code
         assertEquals(DtcParser.Category.NETWORK, network.area)
         assertEquals(DtcParser.System.NETWORK, network.system)
+    }
+
+    @Test
+    fun `generic P0 code gets a subsystem description`() {
+        // P0300 = random/multiple cylinder misfire -> ignition or misfire.
+        val result = DtcParser.parse("P0300") as DtcParser.DtcResult.Code
+        assertEquals("Ignition system or misfire", result.description)
     }
 
     @Test

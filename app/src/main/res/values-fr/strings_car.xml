@@ -17,6 +17,12 @@
     <string name="car_home_trip">Trajet %1$.1f km · moy. %2$d km/h</string>
     <string name="car_date_pattern">EEEE d MMMM yyyy</string>
 
+    <!-- Carte météo (facultative, désactivée ; ville manuelle, sans autorisation de localisation) -->
+    <string name="car_weather_need_city">Choisissez une ville dans les réglages</string>
+    <string name="car_weather_enable_hint">Définissez une ville météo dans les réglages</string>
+    <string name="car_weather_loading">Chargement de la météo…</string>
+    <string name="car_weather_stale">Hors ligne — dernières données</string>
+
     <string name="car_hijri_date">%1$d %2$s %3$d H</string>
     <string-array name="car_hijri_months">
         <item>Mouharram</item>

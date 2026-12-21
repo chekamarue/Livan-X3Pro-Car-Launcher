@@ -193,6 +193,23 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 app.x3pro.video.CarHomePresentation.notifyTilesChanged()
                 true
             }
+            // Weather card (v1.1.0): rebuild the car home when the feature is
+            // switched on/off, and drop the cache whenever city or units change
+            // so the next refresh fetches the right place in the right units.
+            findPreference<Preference>(WeatherCard.ENABLE_KEY)?.setOnPreferenceChangeListener { _, _ ->
+                app.x3pro.video.CarHomePresentation.notifyTilesChanged()
+                true
+            }
+            findPreference<Preference>(WeatherCard.CITY_KEY)?.setOnPreferenceChangeListener { _, _ ->
+                WeatherCard.clearCache(requireContext())
+                app.x3pro.video.CarHomePresentation.notifyTilesChanged()
+                true
+            }
+            findPreference<Preference>(WeatherCard.UNITS_KEY)?.setOnPreferenceChangeListener { _, _ ->
+                WeatherCard.clearCache(requireContext())
+                app.x3pro.video.CarHomePresentation.notifyTilesChanged()
+                true
+            }
             // Notification feed (Phase 3.1): rebuild the car home when the
             // feature is switched, so the card appears/disappears at once.
             findPreference<Preference>("car_notifications")?.setOnPreferenceChangeListener { _, _ ->
@@ -201,6 +218,12 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
             }
             findPreference<Preference>("developer_tools")?.setOnPreferenceClickListener {
                 startActivity(Intent(requireContext(), app.x3pro.diagnostics.DeveloperToolsActivity::class.java))
+                true
+            }
+            // Open-Meteo data is CC-BY 4.0: credit on the card plus a licence
+            // link in settings satisfies the attribution requirement.
+            findPreference<Preference>("weather_licence")?.setOnPreferenceClickListener {
+                startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://open-meteo.com/en/licence")))
                 true
             }
             findPreference<Preference>("notification_access")?.setOnPreferenceClickListener {

@@ -71,6 +71,22 @@
             android:summary="@string/set_widget_middle_summary"
             android:defaultValue="true" />
         <SwitchPreferenceCompat
+            android:key="car_weather_enabled"
+            android:title="@string/set_weather_title"
+            android:summary="@string/set_weather_summary"
+            android:defaultValue="false" />
+        <EditTextPreference
+            android:key="car_weather_city"
+            android:title="@string/set_weather_city_title"
+            android:summary="@string/set_weather_city_summary" />
+        <ListPreference
+            android:key="car_weather_units"
+            android:title="@string/set_weather_units_title"
+            android:entries="@array/weather_units_entries"
+            android:entryValues="@array/weather_units_values"
+            android:defaultValue="metric"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
             android:key="car_home_split"
             android:title="@string/set_home_split_title"
             android:summary="@string/set_home_split_summary"
@@ -280,6 +296,10 @@
                 android:key="developer_tools"
                 android:title="@string/set_developer_tools_title"
                 android:summary="@string/set_developer_tools_summary" />
+            <Preference
+                android:key="weather_licence"
+                android:title="@string/set_weather_licence_title"
+                android:summary="@string/set_weather_licence_summary" />
         </PreferenceCategory>
 
         </PreferenceScreen>

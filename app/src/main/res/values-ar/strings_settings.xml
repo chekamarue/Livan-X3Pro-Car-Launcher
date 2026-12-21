@@ -102,6 +102,11 @@
     <string name="set_widget_gauge_summary">السرعة الفعلية من GPS بجانب الساعة؛ ويغذي أيضًا تحذير تجاوز السرعة</string>
     <string name="set_widget_middle_title">بطاقة الدعاء / ما يتم تشغيله على الشاشة الرئيسية</string>
     <string name="set_widget_middle_summary">الدعاء النبوي المتداول، أو ما يتم تشغيله عند وجود مقطع نشط</string>
+    <string name="set_weather_title">الطقس على الشاشة الرئيسية</string>
+    <string name="set_weather_summary">بيانات الطقس الحالية الاختيارية لمدينة تختارها يدويًا. بيانات الطقس من Open-Meteo.com (CC-BY 4.0)؛ بدون إذن موقع، وتحديث كل 30 دقيقة على الأكثر.</string>
+    <string name="set_weather_city_title">مدينة الطقس</string>
+    <string name="set_weather_city_summary">مثال: باريس، الرباط أو نيويورك</string>
+    <string name="set_weather_units_title">وحدات الطقس</string>
     <string name="set_home_split_title">تخطيط الشاشة الرئيسية المقسمة (نموذج أولي)</string>
     <string name="set_home_split_summary">البلاطات في عمود بجانب الساعة بدلاً من صف في الأسفل</string>
 
@@ -186,6 +191,8 @@
     <string name="set_accessibility_summary">مطلوبة لتشغيل خادم الوحدة الرئيسية بنقرة واحدة — انقر لفتح إعدادات النظام</string>
     <string name="set_developer_tools_title">أدوات المطوّرين</string>
     <string name="set_developer_tools_summary">تصدير السجلات، معاينة السيارة</string>
+    <string name="set_weather_licence_title">رخصة بيانات الطقس</string>
+    <string name="set_weather_licence_summary">بيانات الطقس من Open-Meteo.com، CC-BY 4.0</string>
 
     <!-- Head unit server launcher (accessibility) -->
     <string name="set_hus_open_settings_failed">تعذّر فتح إعدادات Android Auto تلقائيًا — سيتم فتح معلومات التطبيق بدلًا من ذلك</string>

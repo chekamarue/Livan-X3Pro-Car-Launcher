@@ -17,6 +17,12 @@
     <string name="car_home_trip">الرحلة %1$.1f كم · المتوسط %2$d كم/س</string>
     <string name="car_date_pattern">EEEE، d MMMM yyyy</string>
 
+    <!-- بطاقة الطقس (اختيارية، معطّلة افتراضياً؛ مدينة يدوية بدون إذن موقع) -->
+    <string name="car_weather_need_city">اختر مدينة في الإعدادات</string>
+    <string name="car_weather_enable_hint">حدد مدينة الطقس في الإعدادات</string>
+    <string name="car_weather_loading">جارٍ تحميل الطقس…</string>
+    <string name="car_weather_stale">غير متصل — آخر بيانات</string>
+
     <string name="car_hijri_date">%1$d %2$s %3$d هـ</string>
     <string-array name="car_hijri_months">
         <item>محرم</item>

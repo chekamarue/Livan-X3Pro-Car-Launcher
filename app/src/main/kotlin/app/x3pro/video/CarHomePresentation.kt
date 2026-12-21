@@ -307,6 +307,53 @@ fun buildHomeContent(
 
     root.addView(hero)
 
+    val weatherCard = if (HomeWidgets.showWeather(context)) {
+        // Weather card (v1.1.0): off by default, manual city only, keyless
+        // Open-Meteo. Loads the disk cache first so the card never flashes
+        // empty, then refreshes in the background at most every 30 min.
+        val weatherTitle = label(13f, colors.textLo, bold = true)
+        val weatherTemp = label(28f, colors.text, bold = true).apply { maxLines = 1 }
+        val weatherBody = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(weatherTitle, LinearLayout.LayoutParams(match, wrap))
+        }
+        val weatherCard = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = cardBg(colors.card)
+            setPadding(dp(18), dp(12), dp(18), dp(12))
+            addView(weatherBody, LinearLayout.LayoutParams(0, wrap, 1f))
+            addView(weatherTemp, LinearLayout.LayoutParams(wrap, wrap).apply { marginStart = dp(12) })
+        }
+        val attribution = label(10f, colors.textLo).apply {
+            text = WeatherCard.ATTRIBUTION
+            alpha = 0.7f
+        }
+        fun refreshWeather() {
+            val city = WeatherCard.city(context)
+            val snapshot = WeatherCard.snapshot()
+            weatherTitle.text = when {
+                city.isBlank() -> context.getString(R.string.car_weather_need_city)
+                snapshot == null -> context.getString(R.string.car_weather_enable_hint)
+                snapshot.loading -> context.getString(R.string.car_weather_loading)
+                snapshot.stale -> context.getString(R.string.car_weather_stale)
+                else -> snapshot.label
+            }
+            weatherTemp.text = snapshot?.temperature.orEmpty()
+            attribution.visibility = if (snapshot == null || snapshot.loading || city.isNotBlank()) {
+                android.view.View.VISIBLE
+            } else {
+                android.view.View.GONE
+            }
+        }
+        WeatherCard.loadCache(context)
+        refreshWeather()
+        WeatherCard.refresh(context) { refreshWeather() }
+        weatherBody.addView(attribution, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(2) })
+        weatherCard
+    } else null
+    weatherCard?.let { root.addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(12) }) }
+
     // Notification card (Phase 3.1): only when the user opted in, and only
     // while parked (the phone's own last GPS fix is the signal). The rows
     // come from the in-memory feed in MediaListenerService; a fresh one

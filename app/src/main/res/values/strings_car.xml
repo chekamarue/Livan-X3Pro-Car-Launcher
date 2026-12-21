@@ -17,6 +17,12 @@
     <string name="car_home_trip">Trip %1$.1f km · avg %2$d km/h</string>
     <string name="car_date_pattern">EEEE, d MMMM yyyy</string>
 
+    <!-- Weather card (optional, off by default; manual city, no location permission) -->
+    <string name="car_weather_need_city">Choose a city in Settings</string>
+    <string name="car_weather_enable_hint">Set a weather city in Settings</string>
+    <string name="car_weather_loading">Loading weather…</string>
+    <string name="car_weather_stale">Offline — showing last data</string>
+
     <string name="car_hijri_date">%1$d %2$s %3$d AH</string>
     <string-array name="car_hijri_months">
         <item>Muharram</item>

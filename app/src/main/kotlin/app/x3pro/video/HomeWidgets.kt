@@ -17,6 +17,7 @@ object HomeWidgets {
     private const val DATE_KEY = "car_widget_date"
     private const val GAUGE_KEY = "car_widget_gauge"
     private const val MIDDLE_KEY = "car_widget_middle"
+    private const val WEATHER_KEY = "car_weather_enabled"
 
     /**
      * Phase 2.4 prototype: split home layout -- tiles as a compact side
@@ -28,6 +29,8 @@ object HomeWidgets {
     fun showDate(context: Context): Boolean = on(context, DATE_KEY)
     fun showGauge(context: Context): Boolean = on(context, GAUGE_KEY)
     fun showMiddle(context: Context): Boolean = on(context, MIDDLE_KEY)
+    fun showWeather(context: Context): Boolean =
+        PreferenceManager.getDefaultSharedPreferences(context).getBoolean(WEATHER_KEY, false)
     fun splitTiles(context: Context): Boolean =
         PreferenceManager.getDefaultSharedPreferences(context).getBoolean(SPLIT_KEY, false)
 

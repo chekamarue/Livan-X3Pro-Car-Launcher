@@ -60,6 +60,15 @@
         <item>phone_direct</item>
     </string-array>
 
+    <string-array name="weather_units_entries">
+        <item>Metric (°C, km/h)</item>
+        <item>Imperial (°F, mph)</item>
+    </string-array>
+    <string-array name="weather_units_values" translatable="false">
+        <item>metric</item>
+        <item>imperial</item>
+    </string-array>
+
     <!--
       USB role is CONFIRMED (see claude/roadmap.md): phone is the accessory,
       head unit is the host. This override exists for debugging only — do

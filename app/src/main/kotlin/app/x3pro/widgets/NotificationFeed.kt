@@ -18,6 +18,9 @@ object NotificationFeed {
     /** Pref key: the user explicitly opted in (default off). */
     const val PREF_KEY = "car_notifications"
 
+    /** Pref key: speak new WhatsApp messages while parked (default off). */
+    const val READ_ALOUD_PREF_KEY = "car_read_aloud"
+
     /** One notification row as the car screen shows it. */
     data class Row(
         val pkg: String,
@@ -86,6 +89,15 @@ object NotificationFeed {
                 canOpen = openable(it.pkg),
             )
         }
+        .toList()
+
+    /** New WhatsApp texts to speak, oldest first, after [lastSpokenAt]. */
+    fun readAloudTexts(rows: List<Row>, lastSpokenAt: Long): List<String> = rows.asSequence()
+        .filter { it.pkg == "com.whatsapp" || it.pkg.startsWith("com.whatsapp.") }
+        .filter { it.postedAt > lastSpokenAt }
+        .sortedBy { it.postedAt }
+        .map { listOf(it.title, it.text).filter { part -> part.isNotBlank() }.joinToString(": ") }
+        .filter { it.isNotBlank() }
         .toList()
 
     /** A notification row as handed in by the listener (a raw StatusBarNotification is never stored). */

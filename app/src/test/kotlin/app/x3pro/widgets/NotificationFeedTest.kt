@@ -47,4 +47,18 @@ class NotificationFeedTest {
         assertTrue(NotificationFeed.isParked(lastLocationEpochMs = 0L, now = 60_001L, maxAgeMs = 60_000L))
         assertFalse(NotificationFeed.isParked(lastLocationEpochMs = 0L, now = 60_000L, maxAgeMs = 60_000L))
     }
+
+    @Test
+    fun `read aloud picks new WhatsApp rows oldest first only`() {
+        val rows = listOf(
+            NotificationFeed.Row("com.whatsapp", "WhatsApp", "Newer", "Two", 30L),
+            NotificationFeed.Row("org.telegram.messenger", "Telegram", "No", "Skip", 20L),
+            NotificationFeed.Row("com.whatsapp", "WhatsApp", "Old", "Skip", 10L),
+            NotificationFeed.Row("com.whatsapp.beta", "WhatsApp", "Older", "One", 25L),
+        )
+        assertEquals(
+            listOf("Older: One", "Newer: Two"),
+            NotificationFeed.readAloudTexts(rows, lastSpokenAt = 10L),
+        )
+    }
 }

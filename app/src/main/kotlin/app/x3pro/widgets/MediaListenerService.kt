@@ -4,8 +4,10 @@ import android.app.Notification
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
+import android.speech.tts.TextToSpeech
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import java.util.Locale
 
 /**
  * Reading another app's currently-playing track needs the same "notification
@@ -26,6 +28,9 @@ class MediaListenerService : NotificationListenerService() {
 
     private val logger by lazy { app.x3pro.diagnostics.DiagnosticLogger(this, "now-playing") }
     private var activeController: MediaController? = null
+    private var tts: TextToSpeech? = null
+    private var ttsReady = false
+    private var lastSpokenAt = 0L
     private val controllerCallback = object : MediaController.Callback() {
         override fun onMetadataChanged(metadata: android.media.MediaMetadata?) = publish()
         override fun onPlaybackStateChanged(state: PlaybackState?) = publish()
@@ -55,6 +60,9 @@ class MediaListenerService : NotificationListenerService() {
         super.onListenerDisconnected()
         activeController?.unregisterCallback(controllerCallback)
         activeController = null
+        tts?.shutdown()
+        tts = null
+        ttsReady = false
         NowPlayingInfo.clear()
         clearFeed()
     }
@@ -91,6 +99,10 @@ class MediaListenerService : NotificationListenerService() {
         androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
             .getBoolean(NotificationFeed.PREF_KEY, false)
 
+    private fun readAloudEnabled(): Boolean =
+        androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
+            .getBoolean(NotificationFeed.READ_ALOUD_PREF_KEY, false)
+
     private fun rebuildFeed() {
         val active = try {
             activeNotifications?.toList() ?: emptyList()
@@ -117,7 +129,29 @@ class MediaListenerService : NotificationListenerService() {
             runCatching { packageManager.getLaunchIntentForPackage(pkg) != null }.getOrDefault(false)
         }
         feed = NotificationFeed.buildRows(items, labelResolver, openable).take(FEED_MAX_ROWS)
+        speakNewMessagesIfAllowed(feed)
         NowPlayingInfo.notifyFeedChanged()
+    }
+
+    private fun speakNewMessagesIfAllowed(rows: List<NotificationFeed.Row>) {
+        if (!readAloudEnabled()) return
+        if (!NotificationFeed.isParked(app.x3pro.video.LocationProvider.lastLocation(this)?.time)) return
+        val texts = NotificationFeed.readAloudTexts(rows, lastSpokenAt)
+        if (texts.isEmpty()) return
+        if (tts == null) {
+            tts = TextToSpeech(this) { status ->
+                ttsReady = status == TextToSpeech.SUCCESS
+                if (ttsReady) tts?.language = Locale.getDefault()
+            }
+        }
+        if (!ttsReady) return
+        lastSpokenAt = rows.asSequence()
+            .filter { it.pkg == "com.whatsapp" || it.pkg.startsWith("com.whatsapp.") }
+            .filter { it.postedAt > lastSpokenAt }
+            .maxOf { it.postedAt }
+        texts.take(3).forEach { text ->
+            tts?.speak(text, TextToSpeech.QUEUE_ADD, null, "x3pro-${System.nanoTime()}")
+        }
     }
 
     private fun pickController(controllers: List<MediaController>) {

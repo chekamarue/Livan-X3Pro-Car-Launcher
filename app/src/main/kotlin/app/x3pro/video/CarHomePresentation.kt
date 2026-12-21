@@ -30,6 +30,7 @@ import app.x3pro.i18n.AppFonts
 import app.x3pro.i18n.AppLanguage
 import app.x3pro.widgets.NowPlayingInfo
 import app.x3pro.widgets.NotificationFeed
+import app.x3pro.widgets.MediaListenerService
 import java.io.File
 
 /**
@@ -165,6 +166,22 @@ fun buildHomeContent(
         setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
         typeface = if (bold) AppFonts.bold(context) else AppFonts.regular(context)
         includeFontPadding = false
+    }
+    fun mediaButton(text: String, onTap: () -> Unit) = label(18f, colors.text, bold = true).apply {
+        this.text = text
+        gravity = Gravity.CENTER
+        setPadding(dp(18), dp(8), dp(18), dp(8))
+        background = StateListDrawable().apply {
+            addState(intArrayOf(android.R.attr.state_pressed), GradientDrawable().apply {
+                cornerRadius = dp(999).toFloat()
+                setColor(colors.cardPressed)
+            })
+            addState(intArrayOf(), GradientDrawable().apply {
+                cornerRadius = dp(999).toFloat()
+                setColor(colors.cardHi)
+            })
+        }
+        setOnClickListener { onTap() }
     }
     fun cardBg(color: Int, radius: Int = 22) = GradientDrawable().apply {
         cornerRadius = dp(radius).toFloat()
@@ -362,6 +379,7 @@ fun buildHomeContent(
     var pill: TextView? = null
     var mainLine: TextView? = null
     var subLine: TextView? = null
+    var mediaControls: LinearLayout? = null
     if (showMiddle) {
         pill = label(13f, colors.onAccent, bold = true).apply {
             setPadding(dp(14), dp(5), dp(14), dp(5))
@@ -381,6 +399,13 @@ fun buildHomeContent(
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
         }
+        mediaControls = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            addView(mediaButton("‹") { MediaListenerService.mediaPrevious() }, LinearLayout.LayoutParams(dp(58), wrap))
+            addView(mediaButton("▶") { MediaListenerService.mediaToggle() }, LinearLayout.LayoutParams(dp(70), wrap).apply { marginStart = dp(8) })
+            addView(mediaButton("›") { MediaListenerService.mediaNext() }, LinearLayout.LayoutParams(dp(58), wrap).apply { marginStart = dp(8) })
+        }
         middle = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
@@ -389,6 +414,7 @@ fun buildHomeContent(
             addView(pill, LinearLayout.LayoutParams(wrap, wrap))
             addView(mainLine, LinearLayout.LayoutParams(match, dp(88)).apply { topMargin = dp(8) })
             addView(subLine, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(6) })
+            mediaControls?.let { addView(it, LinearLayout.LayoutParams(wrap, wrap).apply { topMargin = dp(10) }) }
         }
         root.addView(middle, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(12) })
     }
@@ -409,9 +435,12 @@ fun buildHomeContent(
             mainLine?.text = title
             subLine?.text = NowPlayingInfo.artist ?: ""
             subLine?.visibility = View.VISIBLE
+            mediaControls?.visibility = View.VISIBLE
+            (mediaControls?.getChildAt(1) as? TextView)?.text = if (NowPlayingInfo.isPlaying) "Ⅱ" else "▶"
         } else {
             // No badge over the du'a: the text speaks for itself and gets the room.
             pill?.visibility = View.GONE
+            mediaControls?.visibility = View.GONE
             val now = System.currentTimeMillis()
             if (now - duaShownAt >= SUNNAH_DUA_INTERVAL_MS) {
                 duaIndex = (duaIndex + 1) % SUNNAH_DUAS.size

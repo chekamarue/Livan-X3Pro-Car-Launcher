@@ -36,6 +36,7 @@ class MediaListenerService : NotificationListenerService() {
         override fun onPlaybackStateChanged(state: PlaybackState?) = publish()
         override fun onSessionDestroyed() {
             activeController = null
+            controller = null
             NowPlayingInfo.clear()
         }
     }
@@ -60,6 +61,7 @@ class MediaListenerService : NotificationListenerService() {
         super.onListenerDisconnected()
         activeController?.unregisterCallback(controllerCallback)
         activeController = null
+        controller = null
         tts?.shutdown()
         tts = null
         ttsReady = false
@@ -86,11 +88,24 @@ class MediaListenerService : NotificationListenerService() {
         @Volatile
         private var feed: List<NotificationFeed.Row> = emptyList()
 
+        @Volatile
+        private var controller: MediaController? = null
+
         /** In-memory feed rows; empty unless the feature is on. */
         fun feedRows(): List<NotificationFeed.Row> = feed
 
         fun clearFeed() {
             feed = emptyList()
+        }
+
+        fun mediaPrevious() { runCatching { controller?.transportControls?.skipToPrevious() } }
+        fun mediaNext() { runCatching { controller?.transportControls?.skipToNext() } }
+        fun mediaToggle() {
+            val c = controller ?: return
+            runCatching {
+                if (c.playbackState?.state == PlaybackState.STATE_PLAYING) c.transportControls.pause()
+                else c.transportControls.play()
+            }
         }
     }
 
@@ -162,6 +177,7 @@ class MediaListenerService : NotificationListenerService() {
         if (next === activeController) { publish(); return }
         activeController?.unregisterCallback(controllerCallback)
         activeController = next
+        controller = next
         next?.registerCallback(controllerCallback)
         logger.log("active media session -> ${next?.packageName ?: "none"}")
         publish()

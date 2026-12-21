@@ -62,7 +62,8 @@ class DynamicWallpaperTest {
     @Test
     fun shouldRefreshOnlyOncePer24Hours() {
         val day = DynamicWallpaper.API_REFRESH_MS
-        assertFalse(DynamicWallpaper.shouldRefresh(lastSuccess = 0, now = day, force = false))
+        // No recorded success means a collection was never downloaded: refresh at once.
+        assertTrue(DynamicWallpaper.shouldRefresh(lastSuccess = 0, now = day, force = false))
         assertFalse(DynamicWallpaper.shouldRefresh(lastSuccess = day, now = 2 * day - 1, force = false))
         assertTrue(DynamicWallpaper.shouldRefresh(lastSuccess = day, now = 2 * day, force = false))
         // Manual refresh bypasses the 24 h gate.
@@ -105,8 +106,10 @@ class DynamicWallpaperTest {
 
     @Test
     fun isWideImageAcceptsDashboardShape() {
-        assertTrue(DynamicWallpaper.isWideImage(1920, 1080))
+        // The 1920x720 dashboard needs ~2:1 or wider; 16:9 (1920x1080) is rejected.
+        assertTrue(DynamicWallpaper.isWideImage(1920, 960))
         assertTrue(DynamicWallpaper.isWideImage(2560, 1080))
+        assertFalse(DynamicWallpaper.isWideImage(1920, 1080)) // 16:9, not wide enough
         assertFalse(DynamicWallpaper.isWideImage(1000, 1000)) // square, too small
         assertFalse(DynamicWallpaper.isWideImage(1200, 800)) // portrait-ish
         assertFalse(DynamicWallpaper.isWideImage(800, 600)) // too small
@@ -232,7 +235,9 @@ class DynamicWallpaperTest {
         // file must work with zero network calls.
         val dir = tempDir("offline")
         val active = seedCollection(dir, count = 10)
-        val names = active.listFiles().orEmpty().map { it.name }.sorted()
+        val names = active.listFiles().orEmpty()
+            .filter { it.name.startsWith("wallpaper_") && it.name.endsWith(".jpg") }
+            .map { it.name }.sorted()
         assertEquals(10, names.size)
         names.forEach { assertNotNull(File(active, it)) }
         assertTrue(names.all { File(active, it).length() > 0 })

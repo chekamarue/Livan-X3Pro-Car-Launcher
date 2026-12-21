@@ -10,9 +10,6 @@ object NowPlayingInfo {
     // One immutable snapshot per update, not eight separate volatile fields:
     // the car home's 3 s tick used to be able to read a new title with an
     // old artwork when the fields were written one by one.
-    @Volatile private var current: MediaCenter.Snapshot = EMPTY
-    @Volatile private var empty = true
-
     private val EMPTY = MediaCenter.Snapshot(
         title = null,
         artist = null,
@@ -24,6 +21,9 @@ object NowPlayingInfo {
         positionMs = null,
         speed = 0f,
     )
+
+    @Volatile private var current: MediaCenter.Snapshot = EMPTY
+    @Volatile private var empty = true
 
     val title: String? get() = current.title
     val artist: String? get() = current.artist

@@ -10,8 +10,8 @@ class NotificationFeedTest {
     @Test
     fun `only messaging packages pass the privacy filter`() {
         assertTrue(NotificationFeed.isMessagingApp("com.whatsapp"))
-        assertTrue(NotificationFeed.isMessagingApp("com.whatsappBusiness"))
         assertTrue(NotificationFeed.isMessagingApp("com.whatsapp.beta"))
+        assertFalse(NotificationFeed.isMessagingApp("com.whatsappBusiness"))
         assertFalse(NotificationFeed.isMessagingApp("com.whatsappX"))
         assertFalse(NotificationFeed.isMessagingApp("com.google.android.youtube"))
         assertFalse(NotificationFeed.isMessagingApp(null))

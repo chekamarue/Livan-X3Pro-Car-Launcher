@@ -31,4 +31,16 @@ object NowPlayingInfo {
         val t = title ?: return null
         return if (artist != null) "$t — $artist" else t
     }
+
+    // ===== Phase 3.1: notification-feed change signal (car screen re-renders) =====
+
+    // Main-thread only: added by the car presentation (main), fired by
+    // MediaListenerService callbacks (main), so no synchronization needed.
+    private val feedListeners = mutableListOf<() -> Unit>()
+
+    fun addFeedListener(l: () -> Unit) { feedListeners.add(l) }
+    fun removeFeedListener(l: () -> Unit) { feedListeners.remove(l) }
+
+    /** Called by the listener service after each feed rebuild. */
+    fun notifyFeedChanged() = feedListeners.toList().forEach { it() }
 }

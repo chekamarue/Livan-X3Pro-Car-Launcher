@@ -105,6 +105,12 @@
     <string name="set_home_split_title">Split home layout (prototype)</string>
     <string name="set_home_split_summary">Tiles as a side column next to the clock instead of a bottom row</string>
 
+    <!-- Notifications (Phase 3.1/3.2): opt-in, parked-only -->
+    <string name="set_notif_title">Messages on car home</string>
+    <string name="set_notif_summary">Shows messaging-app notifications on the car home, only while parked. Content stays on the phone: never logged, never in the diagnostic bundle. Needs the notification-access permission the now-playing widget already uses.</string>
+    <string name="set_notif_read_aloud_title">Read messages aloud</string>
+    <string name="set_notif_read_aloud_summary">Speaks new message text with the phone\'s voice while parked. No auto-reply, ever.</string>
+
     <!-- Updates -->
     <string name="set_update_title">Check for updates</string>
     <string name="set_update_summary">Compare with the latest release on GitHub</string>

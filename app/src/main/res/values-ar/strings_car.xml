@@ -139,4 +139,20 @@
         <item quantity="many">%1$d قارئًا</item>
         <item quantity="other">%1$d قارئ</item>
     </plurals>
+
+    <!-- Notifications (Phase 3.1): parked-only, opt-in feed on the car home -->
+    <string name="car_notif_title">الإشعارات</string>
+    <string name="car_notif_empty">لا توجد رسائل</string>
+    <string name="car_notif_hidden">مخفي أثناء القيادة</string>
+    <string name="car_notif_off">الإشعارات مغلقة</string>
+
+    <!-- Message read-aloud (Phase 3.2) -->
+    <string name="car_read_aloud">قراءة بصوت عالٍ</string>
+    <string name="car_read_aloud_off">القراءة الصوتية مغلقة</string>
+
+    <!-- Dialer (Phase 3.3) -->
+    <string name="car_dial_title">اتصال</string>
+    <string name="car_dial_call">اتصال</string>
+    <string name="car_dial_empty">لا توجد مكالمات</string>
+    <string name="car_dial_favorites">المفضلة</string>
 </resources>

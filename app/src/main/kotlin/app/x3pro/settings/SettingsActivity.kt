@@ -193,6 +193,12 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 app.x3pro.video.CarHomePresentation.notifyTilesChanged()
                 true
             }
+            // Notification feed (Phase 3.1): rebuild the car home when the
+            // feature is switched, so the card appears/disappears at once.
+            findPreference<Preference>("car_notifications")?.setOnPreferenceChangeListener { _, _ ->
+                app.x3pro.video.CarHomePresentation.notifyTilesChanged()
+                true
+            }
             findPreference<Preference>("developer_tools")?.setOnPreferenceClickListener {
                 startActivity(Intent(requireContext(), app.x3pro.diagnostics.DeveloperToolsActivity::class.java))
                 true

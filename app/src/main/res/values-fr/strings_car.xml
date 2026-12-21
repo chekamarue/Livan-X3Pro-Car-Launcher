@@ -124,4 +124,20 @@
         <item quantity="many">%1$d récitateurs</item>
         <item quantity="other">%1$d récitateurs</item>
     </plurals>
+
+    <!-- Notifications (Phase 3.1): parked-only, opt-in feed on the car home -->
+    <string name="car_notif_title">Notifications</string>
+    <string name="car_notif_empty">Aucun message</string>
+    <string name="car_notif_hidden">Masqué pendant la conduite</string>
+    <string name="car_notif_off">Notifications désactivées</string>
+
+    <!-- Message read-aloud (Phase 3.2) -->
+    <string name="car_read_aloud">Lire à voix haute</string>
+    <string name="car_read_aloud_off">Lecture vocale désactivée</string>
+
+    <!-- Dialer (Phase 3.3) -->
+    <string name="car_dial_title">Composer</string>
+    <string name="car_dial_call">Appeler</string>
+    <string name="car_dial_empty">Aucun appel</string>
+    <string name="car_dial_favorites">Favoris</string>
 </resources>

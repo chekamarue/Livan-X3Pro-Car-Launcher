@@ -75,6 +75,16 @@
             android:title="@string/set_home_split_title"
             android:summary="@string/set_home_split_summary"
             android:defaultValue="false" />
+        <SwitchPreferenceCompat
+            android:key="car_notifications"
+            android:title="@string/set_notif_title"
+            android:summary="@string/set_notif_summary"
+            android:defaultValue="false" />
+        <SwitchPreferenceCompat
+            android:key="car_read_aloud"
+            android:title="@string/set_notif_read_aloud_title"
+            android:summary="@string/set_notif_read_aloud_summary"
+            android:defaultValue="false" />
     </PreferenceCategory>
 
 

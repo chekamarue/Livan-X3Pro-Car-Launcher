@@ -1,5 +1,6 @@
 package app.x3pro.widgets
 
+import android.app.Notification
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
@@ -11,10 +12,15 @@ import android.service.notification.StatusBarNotification
  * access" permission any notification-reading app needs
  * (`MediaSessionManager.getActiveSessions` requires the caller to itself be
  * an enabled `NotificationListenerService`) -- there is no lighter-weight
- * API for it. This service does nothing with notification content itself;
- * it only exists to hold that permission so [MediaSessionManager] will hand
+ * API for it. This service does not otherwise use notification content:
+ * it exists to hold that permission so [MediaSessionManager] will hand
  * back active sessions, which it then mirrors into [NowPlayingInfo] for the
  * car home screen's "Now playing" widget.
+ *
+ * Phase 3.1 rides the same permission: with the car notification feed opted
+ * in (pref `car_notifications`, off by default), messaging-app rows are kept
+ * in memory only for the car screen while it is parked (see
+ * [NotificationFeed]); nothing is logged or bundled.
  */
 class MediaListenerService : NotificationListenerService() {
 
@@ -42,6 +48,7 @@ class MediaListenerService : NotificationListenerService() {
             .onFailure { logger.log("addOnActiveSessionsChangedListener failed: $it") }
         runCatching { pickController(manager.getActiveSessions(component)) }
             .onFailure { logger.log("getActiveSessions failed: $it") }
+        rebuildFeed()
     }
 
     override fun onListenerDisconnected() {
@@ -49,11 +56,69 @@ class MediaListenerService : NotificationListenerService() {
         activeController?.unregisterCallback(controllerCallback)
         activeController = null
         NowPlayingInfo.clear()
+        clearFeed()
     }
 
-    // Notification content itself is irrelevant here; only the permission matters.
-    override fun onNotificationPosted(sbn: StatusBarNotification?) {}
-    override fun onNotificationRemoved(sbn: StatusBarNotification?) {}
+    // Notification content itself is irrelevant here; only the permission matters
+    // for the now-playing widget. The messaging-feed rows (Phase 3.1) are the
+    // one exception: filtered, in-memory only, parked-only.
+    override fun onNotificationPosted(sbn: StatusBarNotification?) {
+        if (feedEnabled()) rebuildFeed()
+    }
+
+    override fun onNotificationRemoved(sbn: StatusBarNotification?) {
+        if (feedEnabled()) rebuildFeed()
+    }
+
+    // ===== Phase 3.1 car notification feed (in-memory, parked-only) =====
+
+    companion object {
+        private const val FEED_MAX_ROWS = 8
+
+        @Volatile
+        private var feed: List<NotificationFeed.Row> = emptyList()
+
+        /** In-memory feed rows; empty unless the feature is on. */
+        fun feedRows(): List<NotificationFeed.Row> = feed
+
+        fun clearFeed() {
+            feed = emptyList()
+        }
+    }
+
+    /** True when the user turned the car notification feed on (pref, default off). */
+    private fun feedEnabled(): Boolean =
+        androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
+            .getBoolean(NotificationFeed.PREF_KEY, false)
+
+    private fun rebuildFeed() {
+        val active = try {
+            activeNotifications?.toList() ?: emptyList()
+        } catch (e: SecurityException) {
+            emptyList()
+        }
+        val items = active.mapNotNull { sbn ->
+            val pkg = sbn.packageName ?: return@mapNotNull null
+            if (!NotificationFeed.isMessagingApp(pkg)) return@mapNotNull null
+            val extras = sbn.notification?.extras ?: return@mapNotNull null
+            val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
+            val text = (
+                extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()
+                    ?: extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()
+                    ?: ""
+                )
+            NotificationFeed.Item(pkg, title, text, sbn.postTime)
+        }
+        val labelResolver: (String) -> String = { pkg ->
+            runCatching { packageManager.getApplicationLabel(packageManager.getApplicationIcon(pkg)).toString() }
+                .getOrDefault(pkg)
+        }
+        val openable: (String) -> Boolean = { pkg ->
+            runCatching { packageManager.getLaunchIntentForPackage(pkg) != null }.getOrDefault(false)
+        }
+        feed = NotificationFeed.buildRows(items, labelResolver, openable).take(FEED_MAX_ROWS)
+        NowPlayingInfo.notifyFeedChanged()
+    }
 
     private fun pickController(controllers: List<MediaController>) {
         // Prefer whichever session is actively playing; fall back to the

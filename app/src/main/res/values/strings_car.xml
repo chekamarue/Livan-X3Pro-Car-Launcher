@@ -118,4 +118,20 @@
         <item quantity="one">%1$d reciter</item>
         <item quantity="other">%1$d reciters</item>
     </plurals>
+
+    <!-- Notifications (Phase 3.1): parked-only, opt-in feed on the car home -->
+    <string name="car_notif_title">Notifications</string>
+    <string name="car_notif_empty">No messages</string>
+    <string name="car_notif_hidden">Hidden while driving</string>
+    <string name="car_notif_off">Notifications off</string>
+
+    <!-- Message read-aloud (Phase 3.2) -->
+    <string name="car_read_aloud">Read aloud</string>
+    <string name="car_read_aloud_off">Voice reading off</string>
+
+    <!-- Dialer (Phase 3.3) -->
+    <string name="car_dial_title">Dial</string>
+    <string name="car_dial_call">Call</string>
+    <string name="car_dial_empty">No call log</string>
+    <string name="car_dial_favorites">Favorites</string>
 </resources>

@@ -29,6 +29,7 @@ import app.x3pro.R
 import app.x3pro.i18n.AppFonts
 import app.x3pro.i18n.AppLanguage
 import app.x3pro.widgets.NowPlayingInfo
+import app.x3pro.widgets.NotificationFeed
 import java.io.File
 
 /**
@@ -288,7 +289,69 @@ fun buildHomeContent(
 
     root.addView(hero)
 
-
+    // Notification card (Phase 3.1): only when the user opted in, and only
+    // while parked (the phone's own last GPS fix is the signal). The rows
+    // come from the in-memory feed in MediaListenerService; a fresh one
+    // arrives via the NowPlayingInfo feed listener.
+    val notifOn = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+        .getBoolean(app.x3pro.widgets.NotificationFeed.PREF_KEY, false)
+    val notifCard = if (notifOn) {
+        val title = label(16f, colors.text, bold = true).apply {
+            text = context.getString(R.string.car_notif_title)
+        }
+        val rows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        val empty = label(14f, colors.textLo).apply { text = context.getString(R.string.car_notif_empty) }
+        val card = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            background = cardBg(colors.card)
+            setPadding(dp(18), dp(14), dp(18), dp(14))
+            addView(title, LinearLayout.LayoutParams(match, wrap))
+            addView(rows, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
+            addView(empty, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
+        }
+        fun refreshRows() {
+            rows.removeAllViews()
+            // LocationProvider is in this same package.
+            val parked = NotificationFeed.isParked(
+                LocationProvider.lastLocation(context)?.time,
+            )
+            val items = if (parked) app.x3pro.widgets.MediaListenerService.feedRows() else emptyList()
+            if (items.isEmpty()) {
+                // Not opted in at all (e.g. permission never granted, feed always
+                // empty) reads the same as "nothing new" -- the distinction is
+                // pointless to the driver.
+                empty.text = context.getString(R.string.car_notif_empty)
+                empty.visibility = View.VISIBLE
+            } else {
+                empty.visibility = View.GONE
+                items.forEach { row ->
+                    val line = label(14f, colors.textLo).apply {
+                        maxLines = 2
+                        ellipsize = TextUtils.TruncateAt.END
+                        text = "${row.appLabel}: ${row.title}" +
+                            if (row.text.isNotBlank()) " — ${row.text}" else ""
+                    }
+                    rows.addView(line, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(4) })
+                }
+            }
+        }
+        val feedListener = { refreshRows() }
+        refreshRows()
+        NowPlayingInfo.addFeedListener(feedListener)
+        // Remove the listener when this screen goes away (home rebuilds a lot).
+        card.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) {}
+            override fun onViewDetachedFromWindow(v: View) {
+                NowPlayingInfo.removeFeedListener(feedListener)
+            }
+        })
+        card
+    } else {
+        // Feature off: still reserve a line so the home layout is stable? No --
+        // fully skipped like the other optional widgets (Phase 2.3 pattern).
+        null
+    }
+    notifCard?.let { root.addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(12) }) }
 
     // Middle card is a widget like the others (Phase 2.3): fully skipped when
     // switched off, so the clock/tiles just get the room. In split mode it

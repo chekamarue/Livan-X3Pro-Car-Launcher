@@ -105,6 +105,12 @@
     <string name="set_home_split_title">تخطيط الشاشة الرئيسية المقسمة (نموذج أولي)</string>
     <string name="set_home_split_summary">البلاطات في عمود بجانب الساعة بدلاً من صف في الأسفل</string>
 
+    <!-- Notifications (Phase 3.1/3.2): opt-in, parked-only -->
+    <string name="set_notif_title">الرسائل على شاشة السيارة</string>
+    <string name="set_notif_summary">يعرض إشعارات تطبيقات المراسلة على شاشة السيارة، فقط أثناء التوقف. يبقى المحتوى على الهاتف: لا يُسجَّل أبدًا ولا يدخل حزمة التشخيص. لا يحتاج إلى إذن إضافي.</string>
+    <string name="set_notif_read_aloud_title">قراءة الرسائل بصوت عالٍ</string>
+    <string name="set_notif_read_aloud_summary">ينطق نص الرسائل الجديدة بصوت الهاتف أثناء التوقف. لا رد تلقائي أبدًا.</string>
+
     <!-- Updates -->
     <string name="set_update_title">التحقق من وجود تحديثات</string>
     <string name="set_update_summary">قارن مع أحدث إصدار منشور على GitHub</string>

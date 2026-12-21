@@ -630,7 +630,7 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
                 setText(DynamicWallpaper.apiKey(context))
                 hint = getString(R.string.set_dyn_api_key_summary)
-                selection = text.length
+                setSelection(text.length)
             }
             var revealed = false
             val toggle = android.widget.Button(context).apply {
@@ -644,7 +644,7 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
             }
             val row = android.widget.LinearLayout(context).apply {
                 orientation = android.widget.LinearLayout.HORIZONTAL
-                addView(input, android.widget.LinearLayout.LayoutParams(0, android.widget.ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                addView(input, android.widget.LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                 addView(toggle)
             }
             android.app.AlertDialog.Builder(context)

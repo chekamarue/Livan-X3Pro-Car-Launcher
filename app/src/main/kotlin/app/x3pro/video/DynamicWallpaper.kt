@@ -205,7 +205,7 @@ object DynamicWallpaper {
         require(active.deleteRecursively() || !active.exists()) { "Could not remove old Pixabay collection" }
         require(backup.renameTo(active)) { "Could not activate Pixabay collection" }
         val names = active.listFiles().orEmpty().filter { it.name.startsWith("wallpaper_") && it.name.endsWith(".jpg") }
-            .sortedBy { it.name }.map { it.name }
+            .sortedBy { it.name }.map { File(active, it) }
         writeManifest(active, Manifest(category, names, System.currentTimeMillis()))
         staging.deleteRecursively()
         return true
@@ -247,8 +247,7 @@ object DynamicWallpaper {
         val lines = text.lines()
         require(lines.getOrNull(0) == "X3PRO_PIXABAY_V1")
         val names = lines.drop(3).filter { it.startsWith("image=") }.map { it.removePrefix("image=") }
-        require(names.size == COLLECTION_SIZE)
-        require(names.distinct().size == COLLECTION_SIZE)
+        names.size == COLLECTION_SIZE && names.distinct().size == COLLECTION_SIZE
     }.getOrDefault(false)
 
     /** Download only over Wi-Fi (or any non-metered network) by default. */

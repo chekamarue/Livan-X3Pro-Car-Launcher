@@ -31,9 +31,9 @@ must trace to one of:
 
 If something isn't confirmed by one of those, say so explicitly in
 `roadmap.md` / `docs/protocol/` as UNKNOWN or PARTIAL, rather than stubbing in
-a guess. The `protocol/` Gradle module exists specifically to isolate this:
-if the real protocol has per-session crypto/auth we can't fully replicate,
-that limitation stays visible there, not silently papered over elsewhere.
+a guess. (The former `protocol/` placeholder Gradle module was deleted
+2026-12-21 — nothing imported it; the no-fabrication rule above lives in this
+file and `docs/protocol/`, not in a module.)
 
 ## Source material
 

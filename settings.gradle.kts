@@ -20,4 +20,3 @@ dependencyResolutionManagement {
 
 rootProject.name = "AADrive"
 include(":app")
-include(":protocol")

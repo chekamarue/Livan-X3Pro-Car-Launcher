@@ -22,7 +22,7 @@ OpenDashboard.
 
 ## 2. X3Pro baseline (what exists, verified in the tree)
 
-Gradle modules: `app` + `protocol` (the latter intentionally empty, `protocol/src/main/kotlin/app/aadrive/protocol/CarbitLinkProtocol.kt`, per the repo's no-fabricated-protocol rule in `claude/claude.md`).
+Gradle modules: `app` only — the former empty `protocol/` placeholder module was deleted 2026-12-21 (nothing imported it); if protocol code lands later it gets re-added with real content.
 
 Key packages under `app/src/main/kotlin/app/x3pro/`:
 

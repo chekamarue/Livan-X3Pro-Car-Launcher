@@ -13,7 +13,7 @@ X3Pro runs on the Android phone. It creates a local Android Auto receiver sessio
 - **Build target:** Android 14 (API 34).
 - **License:** GPL-3.0.
 - **CI:** GitHub Actions runs unit tests, debug build, and tagged release build.
-- **Current version:** 1.0.8 (versionCode 10).
+- **Current version:** 1.2.0 (versionCode 12).
 
 ## What it does
 
@@ -25,6 +25,14 @@ X3Pro runs on the Android phone. It creates a local Android Auto receiver sessio
 - **Optional phone integration** — opt-in notification feed, parked-only WhatsApp TTS read-aloud, favorite contacts dial tile, and media-session transport controls.
 - **Diagnostics** — local connection diagnostics, protocol logging, performance counters, diagnostic bundle export, and hardware test documentation.
 - **Internationalization** — English, French, and Arabic strings, including Arabic RTL.
+
+### 1.2.0 update
+- Added the offline voice command parser (v1.2.0 track: pure Kotlin, no microphone capture yet).
+- Audit fixes: the weather card now updates the car home on the main thread with an atomic refresh gate; the car home's live tick no longer leaks across rebuilds; radio fetch results are guarded against stale screens; the media-session listener is removed on disconnect; protocol payload logging is gated behind verbose logging; the compat dialog's Apply no longer triggers an instant AA reconnect; log writes are flushed immediately.
+
+### 1.1.0 update
+- Added the optional weather card (manual city, keyless Open-Meteo, CC-BY attribution, off by default).
+- Added the premium media-center metadata layer (rich now-playing card, session picker, transport controls).
 
 ### 1.0.8 update
 - Added the full Phase 0–3 feature track: automation intent, compatibility suggestions, per-profile reconnect policy, media controls, themes, tile editor, quick-control strip, configurable widgets, split home layout, notification feed, TTS read-aloud, contacts tile, and third-party media-session controls.
@@ -107,10 +115,8 @@ owner already owns.
 ## Project layout
 
 - `app/` — the Android app: wireless/USB transport, the Android Auto receiver
-  (`app/src/main/kotlin/app/aadrive/aa/`), the CarbitLink capture/video
+  (`app/src/main/kotlin/app/x3pro/aa/`), the CarbitLink capture/video
   pipeline, the Compose phone UI, the car screens, media, settings, diagnostics.
-- `protocol/` — isolated module for the reverse-engineered CarbitLink wire
-  protocol.
 - `claude/` — working notes: ground rules, roadmap, handoff, AA findings.
 
 ## Building

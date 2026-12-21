@@ -26,8 +26,8 @@ android {
         applicationId = "app.x3pro"
         minSdk = 29
         targetSdk = 34
-        versionCode = 11
-        versionName = "1.1.0"
+        versionCode = 12
+        versionName = "1.2.0"
         buildConfigField("String", "GIT_SHA", "\"${gitSha()}\"")
     }
 
@@ -91,9 +91,6 @@ android {
 }
 
 dependencies {
-    // The empty `protocol` module (wire-protocol boundary placeholder) is not
-    // depended on: nothing in app imports app.aadrive.protocol yet. Add
-    // implementation(project(":protocol")) when protocol code lands there.
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.preference:preference-ktx:1.2.1")

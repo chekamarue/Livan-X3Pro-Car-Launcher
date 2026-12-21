@@ -1,9 +1,8 @@
 package app.x3pro.radio
 
+import app.x3pro.net.HttpGet
 import org.json.JSONArray
 import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URL
 
 /** A country in the Radio-Browser catalogue. [code] is ISO 3166-1 alpha-2. */
 data class RadioCountry(val name: String, val code: String, val stationCount: Int) {
@@ -33,19 +32,12 @@ object RadioApi {
         "https://nl1.api.radio-browser.info",
         "https://at1.api.radio-browser.info",
     )
-    private const val UA = "X3Pro/1.0"
-
     private fun get(path: String): String {
         var last: Exception? = null
         for (base in SERVERS) {
             try {
-                val conn = (URL(base + path).openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 8000
-                    readTimeout = 12000
-                    setRequestProperty("User-Agent", UA)
-                    setRequestProperty("Accept", "application/json")
-                }
-                conn.inputStream.use { return it.readBytes().toString(Charsets.UTF_8) }
+                // 4 MiB cap: a full Radio-Browser country page is well under 1 MiB.
+                return HttpGet.text(base + path, connectMs = 8_000, readMs = 12_000, maxBytes = 4 * 1024 * 1024)
             } catch (e: Exception) {
                 last = e
             }
@@ -91,5 +83,8 @@ object RadioApi {
 /** In-memory catalogue cache so re-opening the radio screen is instant. */
 object RadioCache {
     @Volatile var countries: List<RadioCountry>? = null
-    val stationsByCountry = HashMap<String, List<RadioStation>>()
+
+    // Written from radio fetch threads and read from the screen, so it needs
+    // a concurrent map -- a plain HashMap raced two writers and could corrupt.
+    val stationsByCountry = java.util.concurrent.ConcurrentHashMap<String, List<RadioStation>>()
 }

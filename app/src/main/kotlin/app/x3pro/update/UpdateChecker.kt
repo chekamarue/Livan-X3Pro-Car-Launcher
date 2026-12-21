@@ -1,9 +1,8 @@
 package app.x3pro.update
 
 import app.x3pro.BuildConfig
+import app.x3pro.net.HttpGet
 import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
 
 /**
  * Checks GitHub Releases (the only distribution channel -- CI publishes
@@ -18,13 +17,7 @@ object UpdateChecker {
 
     /** The published release when it's newer than this build, else null (or on any error). */
     fun check(): UpdateInfo? = runCatching {
-        val conn = (URL(API).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 5_000
-            readTimeout = 5_000
-            setRequestProperty("Accept", "application/vnd.github+json")
-        }
-        if (conn.responseCode != HttpURLConnection.HTTP_OK) return null
-        val body = conn.inputStream.bufferedReader().use { it.readText() }
+        val body = HttpGet.text(API, connectMs = 5_000, readMs = 5_000, maxBytes = 512 * 1024, accept = "application/vnd.github+json")
         val json = JSONObject(body)
         val tag = json.optString("tag_name")
         // Releases are tagged "v1.0.6" for versionName "1.0.6".

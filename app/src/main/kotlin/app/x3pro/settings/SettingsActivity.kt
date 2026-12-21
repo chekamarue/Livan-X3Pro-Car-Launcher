@@ -308,7 +308,8 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
             val catalog = CarHomeTiles.catalog(uiCtx)
             val stored = CarHomeTiles.storedOrder(context)
             // Hidden ids: everything in the catalog that the stored order omits.
-            val hiddenIds = catalog.map { it.id }.filterNot { stored.contains(it.id) }.toMutableList()
+            val catalogIds = catalog.map { it.id }
+            val hiddenIds = catalogIds.filterNot { stored.contains(it) }.toMutableList()
 
             // Current order of VISIBLE tiles (stored order first, catalog order after).
             val visible = mutableListOf<String>()
@@ -316,7 +317,7 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
             visible += catalog.map { it.id }.filterNot { id -> visible.contains(id) || hiddenIds.contains(id) }
 
             val pad = (resources.displayMetrics.density * 12).toInt()
-            inner class Editor {
+            class Editor {
                 val listLayout = android.widget.LinearLayout(context).apply {
                     orientation = android.widget.LinearLayout.VERTICAL
                     setPadding(pad, pad / 2, pad, pad)

@@ -15,6 +15,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.text.TextUtils
+import android.util.Log
 import android.util.TypedValue
 import android.view.Display
 import android.view.Gravity
@@ -206,7 +207,10 @@ fun buildHomeContent(
 
     val frame = FrameLayout(context).apply { setBackgroundColor(colors.bg) }
     CarHomePresentation.backgroundFile(context).takeIf { it.exists() }?.let { file ->
-        BitmapFactory.decodeFile(file.path)?.let { bmp ->
+        val bmp = BitmapFactory.decodeFile(file.path)
+        if (bmp == null) {
+            Log.w("CarHomePresentation", "Ignoring unreadable car background: ${file.path}")
+        } else {
             frame.addView(ImageView(context).apply {
                 scaleType = ImageView.ScaleType.CENTER_CROP
                 setImageDrawable(BitmapDrawable(context.resources, bmp))

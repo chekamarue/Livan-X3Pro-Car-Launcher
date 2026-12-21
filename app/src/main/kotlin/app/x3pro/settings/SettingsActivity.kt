@@ -15,6 +15,7 @@ import app.x3pro.R
 import app.x3pro.video.CarHomePresentation
 import app.x3pro.video.CarHomeTiles
 import app.x3pro.video.WeatherCard
+import java.io.File
 
 class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPreferenceStartScreenCallback {
     companion object {
@@ -98,7 +99,12 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                     val bmp = ctx.contentResolver.openInputStream(uri)?.use {
                         BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })
                     } ?: error("decode failed")
-                    CarHomePresentation.backgroundFile(ctx).outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 90, it) }
+                    val dest = CarHomePresentation.backgroundFile(ctx)
+                    val tmp = File(dest.parentFile, dest.name + ".tmp")
+                    tmp.outputStream().use { out ->
+                        check(bmp.compress(Bitmap.CompressFormat.JPEG, 90, out)) { "compress failed" }
+                    }
+                    check(tmp.renameTo(dest)) { "background replace failed" }
                 }.isSuccess
                 if (ok) CarHomePresentation.notifyBackgroundChanged()
                 activity?.runOnUiThread {

@@ -3,6 +3,7 @@
 <resources>
     <!-- Home tiles -->
     <string name="car_tile_phone_screen">شاشة الهاتف</string>
+    <string name="car_tile_contacts">جهات الاتصال</string>
     <string name="car_tile_radio">الراديو</string>
 
     <!-- Home screen -->
@@ -153,6 +154,7 @@
     <!-- Dialer (Phase 3.3) -->
     <string name="car_dial_title">اتصال</string>
     <string name="car_dial_call">اتصال</string>
-    <string name="car_dial_empty">لا توجد مكالمات</string>
+    <string name="car_dial_empty">لا توجد جهات اتصال مفضلة</string>
+    <string name="car_dial_permission_needed">يلزم إذن جهات الاتصال لعرض المفضلة</string>
     <string name="car_dial_favorites">المفضلة</string>
 </resources>

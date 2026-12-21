@@ -59,6 +59,7 @@ class CarSession(
             "android_auto" to { openAndroidAuto() },
             "phone_screen" to { openMirror() },
             "youtube" to { openYouTube() },
+            "contacts" to { openContacts() },
             "radio" to { openRadio() },
             "quran" to { openQuran() },
         )
@@ -602,6 +603,14 @@ class CarSession(
     private fun openYouTube() {
         display.showWeb(YOUTUBE_URL)
         setVideoMode(true)
+    }
+
+    private fun openContacts() {
+        // Opens a phone-side permission/dialog flow; calls use ACTION_DIAL, not
+        // CALL_PHONE, so Bluetooth call audio remains the system's job.
+        context.startActivity(android.content.Intent(context, app.x3pro.contacts.ContactsDialActivity::class.java).apply {
+            addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+        })
     }
 
     private fun openRadio() {

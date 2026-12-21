@@ -3,6 +3,7 @@
 <resources>
     <!-- Home tiles (brand names such as Android Auto and YouTube stay in code, untranslated) -->
     <string name="car_tile_phone_screen">Phone screen</string>
+    <string name="car_tile_contacts">Contacts</string>
     <string name="car_tile_radio">Radio</string>
 
     <!-- Home screen -->
@@ -132,6 +133,7 @@
     <!-- Dialer (Phase 3.3) -->
     <string name="car_dial_title">Dial</string>
     <string name="car_dial_call">Call</string>
-    <string name="car_dial_empty">No call log</string>
+    <string name="car_dial_empty">No favorite contacts</string>
+    <string name="car_dial_permission_needed">Contacts permission is needed to show favorites</string>
     <string name="car_dial_favorites">Favorites</string>
 </resources>

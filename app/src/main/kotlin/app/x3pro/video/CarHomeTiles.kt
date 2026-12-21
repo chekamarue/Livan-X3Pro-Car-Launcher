@@ -17,17 +17,18 @@ object CarHomeTiles {
         val iconRes: Int,
     )
 
-    /** The five shipped tiles, in factory order. */
+    /** The shipped tiles, in factory order. */
     fun catalog(ui: android.content.Context): List<Entry> = listOf(
         Entry("android_auto", "Android Auto", R.drawable.ic_tile_android_auto),
         Entry("phone_screen", ui.getString(R.string.car_tile_phone_screen), R.drawable.ic_tile_phone_screen),
         Entry("youtube", "YouTube", R.drawable.ic_tile_youtube),
+        Entry("contacts", ui.getString(R.string.car_tile_contacts), R.drawable.ic_tile_contacts),
         Entry("radio", ui.getString(R.string.car_tile_radio), R.drawable.ic_tile_radio),
         Entry("quran", ui.getString(R.string.car_tile_quran), R.drawable.ic_tile_quran),
     )
 
     /** Factory order of the shipped tiles. */
-    val defaultIds = listOf("android_auto", "phone_screen", "youtube", "radio", "quran")
+    val defaultIds = listOf("android_auto", "phone_screen", "youtube", "contacts", "radio", "quran")
 
     /** Pref key for the stored order/composition (CSV of ids). */
     const val PREF_KEY = "car_home_tiles"

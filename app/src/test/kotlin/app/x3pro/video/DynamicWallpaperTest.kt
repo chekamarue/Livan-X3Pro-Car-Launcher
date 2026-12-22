@@ -304,7 +304,7 @@ class DynamicWallpaperTest {
 
     @Test
     fun describeErrorHandlesNullMessage() {
-        val msg = DynamicWallpaper.describeError(RuntimeException(null))
+        val msg = DynamicWallpaper.describeError(RuntimeException(null as String?))
         assertTrue(msg.isNotBlank())
         assertTrue(msg.contains("RuntimeException"))
     }

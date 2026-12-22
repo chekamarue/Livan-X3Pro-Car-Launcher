@@ -18,7 +18,7 @@ class NavHintTest {
         category: String = Notification.CATEGORY_NAVIGATION,
         ongoing: Boolean = true,
     ): StatusBarNotification {
-        val notification = Notification().apply {
+        val notification = Notification.Builder(mock(android.content.Context::class.java), "test").build().apply {
             flags = if (ongoing) Notification.FLAG_ONGOING_EVENT else 0
             this.category = category
             extras = Bundle().apply {

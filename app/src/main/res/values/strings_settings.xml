@@ -180,6 +180,8 @@
     <string name="set_dyn_toast_refreshing">Downloading wallpapers…</string>
     <string name="set_dyn_toast_refresh_done">Wallpapers updated</string>
     <string name="set_dyn_toast_refresh_failed">Refresh failed — keeping the current wallpapers</string>
+    <string name="set_dyn_toast_refresh_failed_reason">Refresh failed: %1$s</string>
+    <string name="set_dyn_save_key_title">Save API Key</string>
     <string name="set_now_playing_title">Now playing on car home</string>
     <string name="set_now_playing_summary">Grant notification access so the car home screen can show what\'s playing</string>
 

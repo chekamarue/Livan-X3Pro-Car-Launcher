@@ -80,7 +80,13 @@ object DynamicWallpaper {
             ?.coerceIn(1, 24 * 60) ?: DEFAULT_ROTATION_MIN
 
     fun apiKey(context: Context): String = prefs(context).getString(API_KEY_KEY, "")?.trim().orEmpty()
-    fun setApiKey(context: Context, key: String) = prefs(context).edit().putString(API_KEY_KEY, key.trim()).apply()
+    fun setApiKey(context: Context, key: String) {
+        val trimmed = key.trim()
+        val edit = prefs(context).edit().putString(API_KEY_KEY, trimmed)
+        // A stored key makes the old "required" status stale.
+        if (trimmed.isNotEmpty()) edit.remove(STATUS_KEY)
+        edit.apply()
+    }
     fun clearApiKey(context: Context) = prefs(context).edit().remove(API_KEY_KEY).remove(STATUS_KEY).apply()
 
     fun lastStatus(context: Context): String? = prefs(context).getString(STATUS_KEY, null)
@@ -200,8 +206,8 @@ object DynamicWallpaper {
             val ok = result.isSuccess
             val detail = result.exceptionOrNull()?.let { describeError(it) }
             mainHandler().post {
-                onDone(ok)
                 if (!ok && detail != null) setStatus(context, detail)
+                onDone(ok)
             }
         }.start()
     }

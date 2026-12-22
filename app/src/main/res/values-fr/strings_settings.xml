@@ -180,6 +180,8 @@
     <string name="set_dyn_toast_refreshing">Téléchargement des fonds…</string>
     <string name="set_dyn_toast_refresh_done">Fonds mis à jour</string>
     <string name="set_dyn_toast_refresh_failed">Échec du rafraîchissement — les fonds actuels sont conservés</string>
+    <string name="set_dyn_toast_refresh_failed_reason">Échec du rafraîchissement : %1$s</string>
+    <string name="set_dyn_save_key_title">Enregistrer la clé API</string>
     <string name="set_now_playing_title">Lecture en cours sur l\'accueil voiture</string>
     <string name="set_now_playing_summary">Autoriser l\'accès aux notifications pour que l\'accueil voiture affiche la lecture en cours</string>
 

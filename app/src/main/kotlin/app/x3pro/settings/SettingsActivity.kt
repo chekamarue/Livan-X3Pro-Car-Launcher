@@ -661,16 +661,24 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 addView(input, android.widget.LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                 addView(toggle)
             }
+            fun saveKey(): String {
+                val key = input.text.toString().trim()
+                DynamicWallpaper.setApiKey(context, key)
+                updateBackgroundSummary()
+                return key
+            }
             android.app.AlertDialog.Builder(context)
                 .setTitle(R.string.set_dyn_api_key_title)
                 .setView(row)
-                .setPositiveButton(R.string.set_dyn_api_key_title) { _, _ ->
-                    DynamicWallpaper.setApiKey(context, input.text.toString())
-                    updateBackgroundSummary()
+                .setPositiveButton(R.string.set_dyn_save_key_title) { _, _ ->
+                    saveKey()
                     Toast.makeText(context, R.string.set_dyn_api_key_saved, Toast.LENGTH_SHORT).show()
                 }
                 .setNeutralButton(R.string.set_dyn_test_key_title) { _, _ ->
-                    testPixabayKey(context, input.text.toString())
+                    // Android dismisses the dialog on any button press, so
+                    // testing must also persist the typed key -- otherwise the
+                    // user sees "key works" and then "API key required".
+                    testPixabayKey(context, saveKey())
                 }
                 .setNegativeButton(R.string.set_dyn_remove_key_title) { _, _ ->
                     DynamicWallpaper.clearApiKey(context)
@@ -713,11 +721,16 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
             DynamicWallpaper.refresh(context, force = true, allowMobile = true) { ok ->
                 if (!isAdded) return@refresh
                 updateBackgroundSummary()
-                Toast.makeText(
-                    context,
-                    if (ok) R.string.set_dyn_toast_refresh_done else R.string.set_dyn_toast_refresh_failed,
-                    Toast.LENGTH_LONG,
-                ).show()
+                val message = if (ok) {
+                    getString(R.string.set_dyn_toast_refresh_done)
+                } else {
+                    // Show the real reason from the status row so failures
+                    // like a missing key or rejected key are self-explaining.
+                    val reason = DynamicWallpaper.lastStatus(context)
+                    if (reason.isNullOrBlank()) getString(R.string.set_dyn_toast_refresh_failed)
+                    else getString(R.string.set_dyn_toast_refresh_failed_reason, reason)
+                }
+                Toast.makeText(context, message, Toast.LENGTH_LONG).show()
             }
         }
 

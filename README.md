@@ -13,7 +13,7 @@ X3Pro runs on the Android phone. It creates a local Android Auto receiver sessio
 - **Build target:** Android 14 (API 34).
 - **License:** GPL-3.0.
 - **CI:** GitHub Actions runs unit tests, debug build, and tagged release build.
-- **Current version:** 1.3.5 (versionCode 18).
+- **Current version:** 1.3.6 (versionCode 19).
 
 ## What it does
 
@@ -25,6 +25,12 @@ X3Pro runs on the Android phone. It creates a local Android Auto receiver sessio
 - **Optional phone integration** — opt-in notification feed, parked-only WhatsApp TTS read-aloud, favorite contacts dial tile, and media-session transport controls.
 - **Diagnostics** — local connection diagnostics, protocol logging, performance counters, diagnostic bundle export, and hardware test documentation.
 - **Internationalization** — English, French, and Arabic strings, including Arabic RTL.
+
+### 1.3.6 update
+- Fixed the Pixabay API key dialog: **Test API Key** now saves the typed key as well (the dialog dismisses on any button press, so testing previously lost the key and Refresh Now reported "Pixabay API key required").
+- Renamed the save button from "Pixabay API Key" to **Save API Key**.
+- Saving a key clears the stale "Pixabay API key required" status.
+- Refresh failure toasts now show the real reason from the status row (for example a missing or rejected key) instead of only the generic message.
 
 ### 1.3.5 update
 - Fixed Pixabay dynamic wallpaper refresh failures by following trusted Pixabay/CDN redirects during API validation and image downloads.

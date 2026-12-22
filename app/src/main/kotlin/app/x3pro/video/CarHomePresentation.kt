@@ -455,6 +455,7 @@ fun buildHomeContent(
     var middle: LinearLayout? = null
     var pill: TextView? = null
     var mainLine: TextView? = null
+    var mediaLine: TextView? = null
     var subLine: TextView? = null
     var progressLine: TextView? = null
     var artworkView: ImageView? = null
@@ -473,6 +474,20 @@ fun buildHomeContent(
             includeFontPadding = false
             minHeight = dp(56)
             setAutoSizeTextTypeUniformWithConfiguration(18, 34, 1, TypedValue.COMPLEX_UNIT_SP)
+        }
+        // Separate single-line marquee view for now-playing titles so the
+        // du'a's two-line auto-size view never fights with marquee settings.
+        mediaLine = TextView(context).apply {
+            setTextColor(colors.text)
+            typeface = AppFonts.bold(context)
+            gravity = Gravity.CENTER
+            setSingleLine(true)
+            ellipsize = TextUtils.TruncateAt.MARQUEE
+            marqueeRepeatLimit = -1
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
+            includeFontPadding = false
+            isSelected = true
+            visibility = View.GONE
         }
         subLine = label(14f, colors.textLo).apply {
             gravity = Gravity.CENTER
@@ -499,6 +514,11 @@ fun buildHomeContent(
             addView(mediaButton("▶") { MediaListenerService.mediaToggle() }, LinearLayout.LayoutParams(dp(72), wrap).apply { marginStart = dp(10) })
             addView(mediaButton("›") { MediaListenerService.mediaNext() }, LinearLayout.LayoutParams(dp(64), wrap).apply { marginStart = dp(10) })
         }
+        val titleSlot = FrameLayout(context).apply {
+            minimumHeight = dp(56)
+            addView(mainLine, FrameLayout.LayoutParams(match, wrap))
+            mediaLine?.let { addView(it, FrameLayout.LayoutParams(match, wrap)) }
+        }
         middle = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
@@ -506,7 +526,7 @@ fun buildHomeContent(
             background = pressableCard()
             addView(pill, LinearLayout.LayoutParams(wrap, wrap))
             artworkView?.let { addView(it, LinearLayout.LayoutParams(dp(64), dp(64)).apply { topMargin = dp(8) }) }
-            addView(mainLine, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
+            addView(titleSlot, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
             addView(subLine, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(4) })
             progressLine?.let { addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(4) }) }
             mediaControls?.let { addView(it, LinearLayout.LayoutParams(wrap, wrap).apply { topMargin = dp(8) }) }
@@ -561,18 +581,12 @@ fun buildHomeContent(
         if (title != null) {
             pill?.visibility = View.VISIBLE
             pill?.text = context.getString(if (NowPlayingInfo.isPlaying) R.string.car_home_now_playing else R.string.car_home_paused)
-            mainLine?.apply {
-                // One scrolling line instead of shrinking a long title: turn
-                // off auto-size and let the marquee run.
-                setSingleLine(true)
-                ellipsize = TextUtils.TruncateAt.MARQUEE
-                marqueeRepeatLimit = -1
-                isSelected = true
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
-                androidx.core.widget.TextViewCompat.setAutoSizeTextTypeWithFeature(
-                    this, androidx.core.widget.TextViewCompat.AUTO_SIZE_TEXT_TYPE_NONE,
-                )
-                text = title
+            mainLine?.visibility = View.GONE
+            mediaLine?.let { line ->
+                // One scrolling line instead of shrinking a long title.
+                line.visibility = View.VISIBLE
+                line.text = title
+                line.isSelected = true
             }
             subLine?.text = subtitle ?: ""
             subLine?.visibility = if (subtitle.isNullOrBlank()) View.GONE else View.VISIBLE
@@ -593,15 +607,10 @@ fun buildHomeContent(
                 duaIndex = (duaIndex + 1) % SUNNAH_DUAS.size
                 duaShownAt = now
             }
+            mediaLine?.visibility = View.GONE
+            mainLine?.visibility = View.VISIBLE
             val dua = SUNNAH_DUAS[duaIndex]
-            mainLine?.apply {
-                setSingleLine(false)
-                maxLines = 2
-                ellipsize = TextUtils.TruncateAt.END
-                isSelected = false
-                setAutoSizeTextTypeUniformWithConfiguration(18, 34, 1, TypedValue.COMPLEX_UNIT_SP)
-                text = dua.ar
-            }
+            mainLine?.text = dua.ar
             // The du'a is already Arabic; its translation line is only for French/English.
             if (AppLanguage.isArabic(context)) {
                 subLine?.visibility = View.GONE

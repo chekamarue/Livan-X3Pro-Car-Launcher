@@ -13,7 +13,7 @@ X3Pro runs on the Android phone. It creates a local Android Auto receiver sessio
 - **Build target:** Android 14 (API 34).
 - **License:** GPL-3.0.
 - **CI:** GitHub Actions runs unit tests, debug build, and tagged release build.
-- **Current version:** 1.3.6 (versionCode 19).
+- **Current version:** 1.4.0 (versionCode 20).
 
 ## What it does
 
@@ -25,6 +25,14 @@ X3Pro runs on the Android phone. It creates a local Android Auto receiver sessio
 - **Optional phone integration** — opt-in notification feed, parked-only WhatsApp TTS read-aloud, favorite contacts dial tile, and media-session transport controls.
 - **Diagnostics** — local connection diagnostics, protocol logging, performance counters, diagnostic bundle export, and hardware test documentation.
 - **Internationalization** — English, French, and Arabic strings, including Arabic RTL.
+
+### 1.4.0 update
+- Dashboard layout overhaul: the clock and the media/du'a card now share one top row (media sits beside the clock instead of stacking below it), and the top row takes the leftover vertical space so strips and tiles are never pushed off the car screen.
+- Weather is now a compact inline strip inside the clock column instead of a full-width card; turning on weather, notifications, or both shrinks the clock through a tested layout model so nothing clips on the 540dp design canvas.
+- Notification card caps at three rows and uses tighter padding.
+- Media card: blurred album-art backdrop (built once per artwork change, no per-frame blur), scrolling marquee for long titles, 64dp+ transport buttons, and tapping the card while music plays opens the source app.
+- Split-tile prototype (`car_home_split`) was rebuilt to actually lay its two columns side by side; still off by default.
+- Added pure-JVM layout tests (`HomeLayoutTest`) covering widget combinations.
 
 ### 1.3.6 update
 - Fixed the Pixabay API key dialog: **Test API Key** now saves the typed key as well (the dialog dismisses on any button press, so testing previously lost the key and Refresh Now reported "Pixabay API key required").

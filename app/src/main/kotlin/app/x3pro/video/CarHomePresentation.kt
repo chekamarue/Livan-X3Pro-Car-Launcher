@@ -228,10 +228,31 @@ fun buildHomeContent(
         setPadding(dp(24), dp(8), dp(24), dp(12))
     }
 
+    // Zone sizing is pure and unit-tested in HomeLayout: media sits beside
+    // the clock when enabled, weather renders inline in the clock column,
+    // notification rows are capped, and the clock shrinks when strips eat
+    // vertical budget (v1.4.0 dashboard overhaul).
+    val split = HomeWidgets.splitTiles(context)
+    val showMiddle = HomeWidgets.showMiddle(context)
+    val notifOn = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+        .getBoolean(app.x3pro.widgets.NotificationFeed.PREF_KEY, false)
+    val plan = HomeLayout.plan(
+        HomeLayout.Widgets(
+            showMiddle = showMiddle,
+            showWeather = HomeWidgets.showWeather(context),
+            showNotifications = notifOn,
+            showGauge = HomeWidgets.showGauge(context),
+            showDate = HomeWidgets.showDate(context),
+        )
+    )
+    val topRow = LinearLayout(context).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+    }
+
     // ===== hero: clock column =====
     val hero = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
-        layoutParams = LinearLayout.LayoutParams(match, 0, 1f)
     }
 
     val clockCol = LinearLayout(context).apply {
@@ -265,7 +286,7 @@ fun buildHomeContent(
         format12Hour = f12
         format24Hour = f24
         setTextColor(colors.text)
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 104f)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, plan.clockSp.toFloat())
         typeface = AppFonts.black(context)
         fontFeatureSettings = "tnum"
         includeFontPadding = false
@@ -290,7 +311,7 @@ fun buildHomeContent(
         format12Hour = context.getString(R.string.car_date_pattern)
         format24Hour = context.getString(R.string.car_date_pattern)
         setTextColor(colors.text)
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, plan.dateSp.toFloat())
         typeface = AppFonts.bold(context)
         includeFontPadding = false
     }
@@ -305,54 +326,45 @@ fun buildHomeContent(
     // (or ever, without location permission -- it checks for itself).
     // Same feed drives the optional over-limit banner (speed_limit_kmh pref).
     // Hidden when the gauge widget is switched off (Phase 2.3 home widgets).
-    if (app.x3pro.video.HomeWidgets.showGauge(context)) {
+    var speedWarningView: View? = null
+    if (HomeWidgets.showGauge(context)) {
         val speedWarning = SpeedLimitWarning(context)
         val gauge = SpeedGauge(context, onKmh = speedWarning::onKmh)
         hero.addView(gauge, LinearLayout.LayoutParams(dp(150), dp(150)).apply {
             gravity = Gravity.CENTER_VERTICAL
         })
-        root.addView(speedWarning, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
+        speedWarningView = speedWarning
         speedWarning.setLimit(
             androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).getInt("speed_limit_kmh", 0)
         )
     }
 
-    root.addView(hero)
-
-    val weatherCard = if (HomeWidgets.showWeather(context)) {
-        // Weather card (v1.1.0): off by default, manual city only, keyless
-        // Open-Meteo. Loads the disk cache first so the card never flashes
-        // empty, then refreshes in the background at most every 30 min.
-        // Layout: city/description on the left (weight 1, ellipsized),
-        // temperature on the right with a fixed minimum width so long
-        // values like "-12.5°C" or "104°F" never get pushed past the
-        // canvas edge on the 540dp design surface. The temperature uses
-        // autoSizeText so a 6+ character string shrinks to fit instead of
-        // clipping, and maxLines = 1 keeps it on one line in RTL locales.
+    // Weather (v1.1.0): off by default, manual city only, keyless Open-Meteo.
+    // Loads the disk cache first so it never flashes empty, then refreshes in
+    // the background at most every 30 min. Rendered as a compact inline strip
+    // inside the clock column (v1.4.0) instead of a full-width card so it no
+    // longer pushes the hero down when notifications/media are also on. The
+    // temperature keeps a minimum width and auto-shrinks so long values like
+    // "-12.5°C" or "104°F" never clip.
+    if (plan.inlineWeather) {
         val weatherTitle = label(13f, colors.textLo, bold = true).apply {
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
         }
-        val weatherTemp = label(28f, colors.text, bold = true).apply {
+        val weatherTemp = label(22f, colors.text, bold = true).apply {
             maxLines = 1
             gravity = Gravity.END or Gravity.CENTER_VERTICAL
-            setAutoSizeTextTypeUniformWithConfiguration(18, 28, 1, TypedValue.COMPLEX_UNIT_SP)
-            minWidth = dp(96)
+            setAutoSizeTextTypeUniformWithConfiguration(16, 22, 1, TypedValue.COMPLEX_UNIT_SP)
+            minWidth = dp(72)
             includeFontPadding = false
         }
-        val weatherBody = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            addView(weatherTitle, LinearLayout.LayoutParams(0, wrap, 1f))
-        }
-        val weatherCard = LinearLayout(context).apply {
+        val weatherRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            background = cardBg(colors.card)
-            setPadding(dp(18), dp(12), dp(18), dp(12))
-            addView(weatherBody, LinearLayout.LayoutParams(0, wrap, 1f))
+            addView(weatherTitle, LinearLayout.LayoutParams(0, wrap, 1f))
             addView(weatherTemp, LinearLayout.LayoutParams(wrap, wrap).apply { marginStart = dp(12) })
         }
-        val attribution = label(10f, colors.textLo).apply {
+        val attribution = label(9f, colors.textLo).apply {
             text = WeatherCard.ATTRIBUTION
             alpha = 0.7f
             maxLines = 1
@@ -369,28 +381,20 @@ fun buildHomeContent(
                 else -> snapshot.label
             }
             weatherTemp.text = snapshot?.temperature.orEmpty()
-            attribution.visibility = if (snapshot == null || snapshot.loading || city.isNotBlank()) {
-                android.view.View.VISIBLE
-            } else {
-                android.view.View.GONE
-            }
         }
         WeatherCard.loadCache(context)
         refreshWeather()
         WeatherCard.refresh(context) { refreshWeather() }
-        weatherBody.addView(attribution, LinearLayout.LayoutParams(0, wrap, 1f).apply { topMargin = dp(2) })
-        weatherCard
-    } else null
-    weatherCard?.let { root.addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(12) }) }
+        clockCol.addView(weatherRow, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
+        clockCol.addView(attribution, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(2) })
+    }
 
     // Notification card (Phase 3.1): only when the user opted in, and only
     // while parked (the phone's own last GPS fix is the signal). The rows
     // come from the in-memory feed in MediaListenerService; a fresh one
     // arrives via the NowPlayingInfo feed listener.
-    val notifOn = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
-        .getBoolean(app.x3pro.widgets.NotificationFeed.PREF_KEY, false)
     val notifCard = if (notifOn) {
-        val title = label(16f, colors.text, bold = true).apply {
+        val title = label(15f, colors.text, bold = true).apply {
             text = context.getString(R.string.car_notif_title)
         }
         val rows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -398,10 +402,10 @@ fun buildHomeContent(
         val card = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             background = cardBg(colors.card)
-            setPadding(dp(18), dp(14), dp(18), dp(14))
+            setPadding(dp(18), dp(12), dp(18), dp(12))
             addView(title, LinearLayout.LayoutParams(match, wrap))
-            addView(rows, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
-            addView(empty, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
+            addView(rows, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(6) })
+            addView(empty, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(6) })
         }
         fun refreshRows() {
             rows.removeAllViews()
@@ -418,9 +422,9 @@ fun buildHomeContent(
                 empty.visibility = View.VISIBLE
             } else {
                 empty.visibility = View.GONE
-                items.forEach { row ->
+                items.take(plan.maxNotifRows).forEach { row ->
                     val line = label(14f, colors.textLo).apply {
-                        maxLines = 2
+                        maxLines = 1
                         ellipsize = TextUtils.TruncateAt.END
                         text = "${row.appLabel}: ${row.title}" +
                             if (row.text.isNotBlank()) " — ${row.text}" else ""
@@ -441,17 +445,13 @@ fun buildHomeContent(
         })
         card
     } else {
-        // Feature off: still reserve a line so the home layout is stable? No --
-        // fully skipped like the other optional widgets (Phase 2.3 pattern).
+        // Feature off: fully skipped like the other optional widgets (Phase 2.3 pattern).
         null
     }
-    notifCard?.let { root.addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(12) }) }
 
     // Middle card is a widget like the others (Phase 2.3): fully skipped when
-    // switched off, so the clock/tiles just get the room. In split mode it
-    // lands in the hero's left column instead of the root stack.
-    val split = app.x3pro.video.HomeWidgets.splitTiles(context)
-    val showMiddle = app.x3pro.video.HomeWidgets.showMiddle(context)
+    // switched off, so the clock/tiles just get the room. Otherwise it sits
+    // beside the clock on the top row (v1.4.0) instead of stacking under it.
     var middle: LinearLayout? = null
     var pill: TextView? = null
     var mainLine: TextView? = null
@@ -471,7 +471,8 @@ fun buildHomeContent(
             // Two lines so the longer du'as stay large instead of shrinking to fit one.
             maxLines = 2
             includeFontPadding = false
-            setAutoSizeTextTypeUniformWithConfiguration(18, 38, 1, TypedValue.COMPLEX_UNIT_SP)
+            minHeight = dp(56)
+            setAutoSizeTextTypeUniformWithConfiguration(18, 34, 1, TypedValue.COMPLEX_UNIT_SP)
         }
         subLine = label(14f, colors.textLo).apply {
             gravity = Gravity.CENTER
@@ -493,23 +494,51 @@ fun buildHomeContent(
         mediaControls = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            addView(mediaButton("‹") { MediaListenerService.mediaPrevious() }, LinearLayout.LayoutParams(dp(58), wrap))
-            addView(mediaButton("▶") { MediaListenerService.mediaToggle() }, LinearLayout.LayoutParams(dp(70), wrap).apply { marginStart = dp(8) })
-            addView(mediaButton("›") { MediaListenerService.mediaNext() }, LinearLayout.LayoutParams(dp(58), wrap).apply { marginStart = dp(8) })
+            // 64dp+ targets: the old 58dp buttons were small for a moving car.
+            addView(mediaButton("‹") { MediaListenerService.mediaPrevious() }, LinearLayout.LayoutParams(dp(64), wrap))
+            addView(mediaButton("▶") { MediaListenerService.mediaToggle() }, LinearLayout.LayoutParams(dp(72), wrap).apply { marginStart = dp(10) })
+            addView(mediaButton("›") { MediaListenerService.mediaNext() }, LinearLayout.LayoutParams(dp(64), wrap).apply { marginStart = dp(10) })
         }
         middle = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(20), dp(12), dp(20), dp(12))
+            setPadding(dp(16), dp(10), dp(16), dp(10))
             background = pressableCard()
             addView(pill, LinearLayout.LayoutParams(wrap, wrap))
-            artworkView?.let { addView(it, LinearLayout.LayoutParams(dp(92), dp(92)).apply { topMargin = dp(10) }) }
-            addView(mainLine, LinearLayout.LayoutParams(match, dp(88)).apply { topMargin = dp(8) })
-            addView(subLine, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(6) })
+            artworkView?.let { addView(it, LinearLayout.LayoutParams(dp(64), dp(64)).apply { topMargin = dp(8) }) }
+            addView(mainLine, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
+            addView(subLine, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(4) })
             progressLine?.let { addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(4) }) }
-            mediaControls?.let { addView(it, LinearLayout.LayoutParams(wrap, wrap).apply { topMargin = dp(10) }) }
+            mediaControls?.let { addView(it, LinearLayout.LayoutParams(wrap, wrap).apply { topMargin = dp(8) }) }
         }
-        root.addView(middle, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(12) })
+    }
+
+    // Media backdrop (v1.4.0): when artwork exists, the card shows a softened
+    // tinted copy of it behind a semi-transparent card colour. Built once per
+    // artwork change -- downscaled to 24x24 and smoothed by bilinear scaling,
+    // so there is no per-frame blur cost on the encoded car stream.
+    var backdropArt: android.graphics.Bitmap? = null
+    val plainMiddleBg = pressableCard()
+    fun withAlpha(color: Int, a: Int) = Color.argb(a, Color.red(color), Color.green(color), Color.blue(color))
+    fun middleBgFor(art: android.graphics.Bitmap?): android.graphics.drawable.Drawable {
+        if (art == null) return plainMiddleBg
+        val scaled = android.graphics.Bitmap.createScaledBitmap(art, 24, 24, true)
+        val rounded = androidx.core.graphics.drawable.RoundedBitmapDrawableFactory.create(context.resources, scaled).apply {
+            cornerRadius = dp(22).toFloat()
+            setAlpha(120)
+            setFilterBitmap(true)
+        }
+        val overlay = StateListDrawable().apply {
+            addState(intArrayOf(android.R.attr.state_pressed), GradientDrawable().apply {
+                cornerRadius = dp(22).toFloat()
+                setColor(withAlpha(colors.cardPressed, 0xE6))
+            })
+            addState(intArrayOf(), GradientDrawable().apply {
+                cornerRadius = dp(22).toFloat()
+                setColor(withAlpha(colors.card, 0xCC))
+            })
+        }
+        return android.graphics.drawable.LayerDrawable(arrayOf(rounded, overlay))
     }
 
     // Du'a rotation: a new one every minute, or right away when the card is tapped
@@ -523,12 +552,28 @@ fun buildHomeContent(
         val title = MediaCenter.fallbackTitle(snapshot)
         val subtitle = MediaCenter.subtitle(snapshot)
         val progress = MediaCenter.progress(snapshot)
-        // Only the du'a reacts to taps; the now-playing card stays inert as before.
-        card.isClickable = title == null
+        // Both states are tappable: media opens its source app, the du'a advances.
+        card.isClickable = true
+        if (snapshot.art !== backdropArt) {
+            backdropArt = snapshot.art
+            card.background = middleBgFor(snapshot.art)
+        }
         if (title != null) {
             pill?.visibility = View.VISIBLE
             pill?.text = context.getString(if (NowPlayingInfo.isPlaying) R.string.car_home_now_playing else R.string.car_home_paused)
-            mainLine?.text = title
+            mainLine?.apply {
+                // One scrolling line instead of shrinking a long title: turn
+                // off auto-size and let the marquee run.
+                setSingleLine(true)
+                ellipsize = TextUtils.TruncateAt.MARQUEE
+                marqueeRepeatLimit = -1
+                isSelected = true
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
+                androidx.core.widget.TextViewCompat.setAutoSizeTextTypeWithFeature(
+                    this, androidx.core.widget.TextViewCompat.AUTO_SIZE_TEXT_TYPE_NONE,
+                )
+                text = title
+            }
             subLine?.text = subtitle ?: ""
             subLine?.visibility = if (subtitle.isNullOrBlank()) View.GONE else View.VISIBLE
             progressLine?.text = progress?.text ?: ""
@@ -549,7 +594,14 @@ fun buildHomeContent(
                 duaShownAt = now
             }
             val dua = SUNNAH_DUAS[duaIndex]
-            mainLine?.text = dua.ar
+            mainLine?.apply {
+                setSingleLine(false)
+                maxLines = 2
+                ellipsize = TextUtils.TruncateAt.END
+                isSelected = false
+                setAutoSizeTextTypeUniformWithConfiguration(18, 34, 1, TypedValue.COMPLEX_UNIT_SP)
+                text = dua.ar
+            }
             // The du'a is already Arabic; its translation line is only for French/English.
             if (AppLanguage.isArabic(context)) {
                 subLine?.visibility = View.GONE
@@ -561,13 +613,27 @@ fun buildHomeContent(
     }
 
     middle?.setOnClickListener {
-        duaIndex = (duaIndex + 1) % SUNNAH_DUAS.size
-        duaShownAt = System.currentTimeMillis()
-        refreshMiddle()
+        val snapshot = NowPlayingInfo.snapshot()
+        if (MediaCenter.fallbackTitle(snapshot) != null) {
+            // Now playing: open the source app (best effort; ignored if it has no launcher).
+            val pkg = snapshot.sourcePackage
+            if (!pkg.isNullOrBlank()) {
+                runCatching {
+                    context.packageManager.getLaunchIntentForPackage(pkg)?.let {
+                        it.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                        context.startActivity(it)
+                    }
+                }
+            }
+        } else {
+            duaIndex = (duaIndex + 1) % SUNNAH_DUAS.size
+            duaShownAt = System.currentTimeMillis()
+            refreshMiddle()
+        }
     }
 
-    // ===== tiles: bottom row (default) or side column (Phase 2.4 split
-    // prototype, pref car_home_split). Same tile views, two placements. =====
+    // ===== tiles + assembly (v1.4.0): top row = clock | media card, then
+    // strips (speed warning, notification card), then the tile row. =====
 
     // One tile as a card; shared by both placements.
     fun tileCard(tile: CarHomePresentation.Tile, wSpec: LinearLayout.LayoutParams) =
@@ -590,33 +656,51 @@ fun buildHomeContent(
             }, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
         }.apply { layoutParams = wSpec }
 
+    // Top row: clock (and gauge) on the start side, media/du'a card beside it
+    // when the middle widget is on. The row takes the leftover vertical space
+    // (weight 1) so strips and tiles are never pushed off the 540dp canvas;
+    // HomeLayout.plan shrinks the clock when both weather and notifications
+    // are enabled.
+    val media: LinearLayout? = middle
+    if (plan.mediaBesideClock && media != null) {
+        topRow.addView(hero, LinearLayout.LayoutParams(0, wrap, plan.clockWeight))
+        topRow.addView(media, LinearLayout.LayoutParams(0, wrap, plan.mediaWeight).apply { marginStart = dp(16) })
+    } else {
+        topRow.addView(hero, LinearLayout.LayoutParams(match, wrap))
+    }
+
     if (!split) {
+        root.addView(topRow, LinearLayout.LayoutParams(match, 0, 1f))
+        speedWarningView?.let {
+            root.addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
+        }
+        notifCard?.let {
+            root.addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
+        }
         val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
         tiles.forEachIndexed { i, tile ->
             row.addView(tileCard(tile, LinearLayout.LayoutParams(0, match, 1f).apply {
                 if (i > 0) marginStart = dp(10)
             }))
         }
-        root.addView(row, LinearLayout.LayoutParams(match, dp(112)).apply { topMargin = dp(12) })
+        root.addView(row, LinearLayout.LayoutParams(match, dp(104)).apply { topMargin = dp(10) })
     } else {
-        // Split layout: hero column (clock + middle card) on the left,
-        // tiles stacked in a column on the end edge (mirrors with RTL).
-        // The middle card was already built and parented; re-parent it.
-        val left = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-        val heroCol = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            layoutParams = LinearLayout.LayoutParams(match, 0, 1f)
+        // Split prototype (pref car_home_split, off by default): clock, media
+        // card and strips in the start-side column, tiles stacked in a side
+        // column at the end edge (mirrors with RTL). A horizontal row holding
+        // both columns takes the leftover height.
+        val splitRow = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+        val left = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
         }
-        // hero was built with a weight-based spec for the root column; give it
-        // a plain fill spec for its new parent.
-        hero.layoutParams = null
-        heroCol.addView(hero, LinearLayout.LayoutParams(match, match))
-        left.addView(heroCol)
-        middle?.let { card ->
-            (card.parent as? ViewGroup)?.removeView(card)
-            left.addView(card, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(12) })
-        }
-        root.addView(left, LinearLayout.LayoutParams(0, match, 1f))
+        topRow.removeAllViews()
+        topRow.addView(hero, LinearLayout.LayoutParams(match, wrap))
+        left.addView(topRow, LinearLayout.LayoutParams(match, wrap))
+        media?.let { left.addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(10) }) }
+        speedWarningView?.let { left.addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) }) }
+        notifCard?.let { left.addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) }) }
+        splitRow.addView(left, LinearLayout.LayoutParams(0, match, 1f))
 
         val col = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         tiles.forEachIndexed { i, tile ->
@@ -624,7 +708,8 @@ fun buildHomeContent(
                 if (i > 0) topMargin = dp(10)
             }))
         }
-        root.addView(col, LinearLayout.LayoutParams(dp(150), match).apply { marginStart = dp(16) })
+        splitRow.addView(col, LinearLayout.LayoutParams(dp(150), match).apply { marginStart = dp(16) })
+        root.addView(splitRow, LinearLayout.LayoutParams(match, 0, 1f))
     }
 
     // Lay the screen out on a fixed-height design canvas and scale it to fit,

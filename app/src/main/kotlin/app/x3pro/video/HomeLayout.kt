@@ -22,6 +22,8 @@ object HomeLayout {
         val showNotifications: Boolean,
         val showGauge: Boolean,
         val showDate: Boolean,
+        val driving: Boolean = false,
+        val showNav: Boolean = false,
     )
 
     data class Plan(
@@ -33,6 +35,10 @@ object HomeLayout {
         val inlineWeather: Boolean,
         /** Maximum notification rows rendered on the home card. */
         val maxNotifRows: Int,
+        val showMiddle: Boolean,
+        val showNav: Boolean,
+        val showGauge: Boolean,
+        val showDate: Boolean,
         /** Clock type size in sp; shrinks when the strips eat vertical budget. */
         val clockSp: Int,
         val dateSp: Int,
@@ -44,10 +50,17 @@ object HomeLayout {
      * space, more when both are on, so the hero never crowds out the tiles.
      */
     fun plan(widgets: Widgets): Plan {
-        val beside = widgets.showMiddle
+        val driving = widgets.driving
+        val showMiddle = widgets.showMiddle && !driving
+        val showWeather = widgets.showWeather && !driving
+        val showNotifications = widgets.showNotifications && !driving
+        val showNav = widgets.showNav && driving
+        val showGauge = widgets.showGauge
+        val showDate = widgets.showDate
+        val beside = showMiddle
         val clockSp = when {
-            widgets.showWeather && widgets.showNotifications -> 80
-            widgets.showWeather || widgets.showNotifications -> 92
+            showWeather && showNotifications -> 80
+            showWeather || showNotifications -> 92
             else -> 104
         }
         val dateSp = if (clockSp >= 100) 22 else 18
@@ -55,8 +68,12 @@ object HomeLayout {
             mediaBesideClock = beside,
             clockWeight = CLOCK_WEIGHT,
             mediaWeight = if (beside) MEDIA_WEIGHT else 0f,
-            inlineWeather = widgets.showWeather,
-            maxNotifRows = if (widgets.showNotifications) MAX_NOTIF_ROWS else 0,
+            inlineWeather = showWeather,
+            maxNotifRows = if (showNotifications) MAX_NOTIF_ROWS else 0,
+            showMiddle = showMiddle,
+            showNav = showNav,
+            showGauge = showGauge,
+            showDate = showDate,
             clockSp = clockSp,
             dateSp = dateSp,
             heroMinHeightDp = HERO_MIN_HEIGHT_DP,

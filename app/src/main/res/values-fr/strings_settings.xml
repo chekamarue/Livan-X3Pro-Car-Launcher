@@ -110,9 +110,13 @@
     <string name="set_home_split_title">Accueil en deux panneaux (prototype)</string>
     <string name="set_home_split_summary">Tuiles en colonne sur le côé de l\'heure au lieu d\'une rangée en bas</string>
 
-    <!-- Notifications (Phase 3.1/3.2): opt-in, parked-only -->
+    <!-- Notifications + accueil sensible à la conduite (Phase 3) -->
     <string name="set_notif_title">Messages sur l\'accueil voiture</string>
-    <string name="set_notif_summary">Affiche les notifications des applis de messagerie sur l\'accueil voiture, uniquement à l\'arrêt. Le contenu reste sur le téléphone : jamais enregistrée, jamais dans le bundle de diagnostic. Nécessite pas d\'autorisation supplémentaire.</string>
+    <string name="set_notif_summary">Affiche les notifications des applis de messagerie sur l\'accueil voiture, uniquement à l\'arrêt. Le contenu reste sur le téléphone : jamais enregistré, jamais dans le bundle de diagnostic. Nécessite l\'accès aux notifications déjà utilisé par le widget En lecture.</string>
+    <string name="set_mode_aware_title">Accueil adapté à la conduite</string>
+    <string name="set_mode_aware_summary">En roulant, masque la météo, le détail des messages et la carte du\'a ; garde une disposition compacte et peut afficher une carte de navigation. Désactivé par défaut.</string>
+    <string name="set_nav_card_title">Carte de navigation sur l\'accueil</string>
+    <string name="set_nav_card_summary">Affiche le prochain guidage de Google Maps ou Waze sur l\'accueil pendant la conduite. Lit seulement la notification de navigation déjà visible sur le téléphone et la garde en mémoire seulement. Désactivé par défaut.</string>
     <string name="set_notif_read_aloud_title">Lire les messages à voix haute</string>
     <string name="set_notif_read_aloud_summary">Lit le texte des nouveaux messages avec la voix du téléphone à l\'arrêt. Jamais de réponse automatique.</string>
 

@@ -29,6 +29,7 @@ import android.widget.TextView
 import app.x3pro.R
 import app.x3pro.i18n.AppFonts
 import app.x3pro.i18n.AppLanguage
+import app.x3pro.widgets.NavHint
 import app.x3pro.widgets.NowPlayingInfo
 import app.x3pro.widgets.NotificationFeed
 import app.x3pro.widgets.MediaCenter
@@ -243,8 +244,32 @@ fun buildHomeContent(
     // vertical budget (v1.4.0 dashboard overhaul).
     val split = HomeWidgets.splitTiles(context)
     val showMiddle = HomeWidgets.showMiddle(context)
-    val notifOn = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
-        .getBoolean(app.x3pro.widgets.NotificationFeed.PREF_KEY, false)
+    val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+    val notifOn = prefs.getBoolean(app.x3pro.widgets.NotificationFeed.PREF_KEY, false)
+    var modeWasDriving = false
+    var modeBelowDrivingSinceMs: Long? = null
+    var modeStillSinceMs: Long? = null
+    var dashboardState = DashboardMode.State.UNKNOWN
+    fun refreshDashboardState(): DashboardMode.State {
+        dashboardState = if (!DashboardMode.enabled(context)) {
+            DashboardMode.State.UNKNOWN
+        } else {
+            val decision = DashboardMode.decide(
+                DashboardMode.sample(
+                    LocationProvider.lastLocation(context),
+                    nowMs = System.currentTimeMillis(),
+                    wasDriving = modeWasDriving,
+                    belowDrivingSinceMs = modeBelowDrivingSinceMs,
+                    stillSinceMs = modeStillSinceMs,
+                )
+            )
+            modeWasDriving = decision.state == DashboardMode.State.DRIVING
+            modeBelowDrivingSinceMs = decision.belowDrivingSinceMs
+            modeStillSinceMs = decision.stillSinceMs
+            decision.state
+        }
+        return dashboardState
+    }
     val plan = HomeLayout.plan(
         HomeLayout.Widgets(
             showMiddle = showMiddle,
@@ -252,6 +277,8 @@ fun buildHomeContent(
             showNotifications = notifOn,
             showGauge = HomeWidgets.showGauge(context),
             showDate = HomeWidgets.showDate(context),
+            driving = refreshDashboardState() == DashboardMode.State.DRIVING,
+            showNav = NavHint.enabled(context),
         )
     )
     val topRow = LinearLayout(context).apply {
@@ -327,7 +354,7 @@ fun buildHomeContent(
     clockCol.addView(dateClock, LinearLayout.LayoutParams(wrap, wrap).apply { topMargin = dp(18) })
 
     // Date line (Phase 2.3 home widgets): hidden with the date widget off.
-    if (!app.x3pro.video.HomeWidgets.showDate(context)) dateClock.visibility = View.GONE
+    if (!plan.showDate) dateClock.visibility = View.GONE
 
     hero.addView(clockCol, LinearLayout.LayoutParams(0, match, 5f))
 
@@ -336,7 +363,7 @@ fun buildHomeContent(
     // Same feed drives the optional over-limit banner (speed_limit_kmh pref).
     // Hidden when the gauge widget is switched off (Phase 2.3 home widgets).
     var speedWarningView: View? = null
-    if (HomeWidgets.showGauge(context)) {
+    if (plan.showGauge) {
         val speedWarning = SpeedLimitWarning(context)
         val gauge = SpeedGauge(context, onKmh = speedWarning::onKmh)
         hero.addView(gauge, LinearLayout.LayoutParams(dp(150), dp(150)).apply {
@@ -469,7 +496,7 @@ fun buildHomeContent(
         fun refreshRows() {
             rows.removeAllViews()
             // LocationProvider is in this same package.
-            val parked = NotificationFeed.isParked(
+            val parked = dashboardState != DashboardMode.State.DRIVING && NotificationFeed.isParked(
                 LocationProvider.lastLocation(context)?.time,
             )
             val view = NotificationFeed.cardView(
@@ -508,6 +535,43 @@ fun buildHomeContent(
         null
     }
 
+    var refreshNavCard: (() -> Unit)? = null
+    val navCard = if (plan.showNav) {
+        val title = label(13f, colors.textLo, bold = true)
+        val headline = label(22f, colors.text, bold = true).apply {
+            maxLines = 2
+            ellipsize = TextUtils.TruncateAt.END
+        }
+        val detail = label(14f, colors.textLo).apply {
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+        }
+        val card = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            background = pressableCard()
+            setPadding(dp(18), dp(14), dp(18), dp(14))
+            addView(title, LinearLayout.LayoutParams(match, wrap))
+            addView(headline, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(6) })
+            addView(detail, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(4) })
+        }
+        fun refreshNav() {
+            val nav = NavHint.snapshot()
+            card.visibility = if (nav == null || dashboardState != DashboardMode.State.DRIVING) View.GONE else View.VISIBLE
+            if (nav == null) return
+            title.text = context.getString(R.string.car_home_navigate_with, nav.appLabel)
+            headline.text = nav.title
+            detail.text = nav.detail ?: ""
+            detail.visibility = if (nav.detail.isNullOrBlank()) View.GONE else View.VISIBLE
+            card.isClickable = true
+            card.setOnClickListener { openApp(nav.packageName) }
+        }
+        refreshNavCard = { refreshNav() }
+        refreshNav()
+        card
+    } else {
+        null
+    }
+
     // Middle card is a widget like the others (Phase 2.3): fully skipped when
     // switched off, so the clock/tiles just get the room. Otherwise it sits
     // beside the clock on the top row (v1.4.0) instead of stacking under it.
@@ -519,7 +583,7 @@ fun buildHomeContent(
     var progressLine: TextView? = null
     var artworkView: ImageView? = null
     var mediaControls: LinearLayout? = null
-    if (showMiddle) {
+    if (plan.showMiddle) {
         pill = label(13f, colors.onAccent, bold = true).apply {
             setPadding(dp(14), dp(5), dp(14), dp(5))
             background = gradientBg(GradientDrawable.Orientation.LEFT_RIGHT, dp(999).toFloat())
@@ -759,6 +823,9 @@ fun buildHomeContent(
         speedWarningView?.let {
             root.addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
         }
+        navCard?.let {
+            root.addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
+        }
         notifCard?.let {
             root.addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
         }
@@ -784,6 +851,7 @@ fun buildHomeContent(
         left.addView(topRow, LinearLayout.LayoutParams(match, wrap))
         media?.let { left.addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(10) }) }
         speedWarningView?.let { left.addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) }) }
+        navCard?.let { left.addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) }) }
         notifCard?.let { left.addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) }) }
         splitRow.addView(left, LinearLayout.LayoutParams(0, match, 1f))
 
@@ -818,8 +886,10 @@ fun buildHomeContent(
             perfView.text = if (perf.contains("fps")) perf else ""
             val trip = app.x3pro.diagnostics.TripLogger.summary()
             tripView.text = if (trip.hasData) context.getString(R.string.car_home_trip, trip.distanceM / 1000.0, trip.avgKmh.toInt()) else ""
+            refreshDashboardState()
             refreshMiddle()
             refreshNotif?.invoke()
+            refreshNavCard?.invoke()
             liveTickHandler?.postDelayed(this, 3000)
         }
     }

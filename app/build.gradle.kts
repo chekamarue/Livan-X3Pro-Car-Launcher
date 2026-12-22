@@ -26,8 +26,8 @@ android {
         applicationId = "app.x3pro"
         minSdk = 29
         targetSdk = 34
-        versionCode = 21
-        versionName = "1.4.1"
+        versionCode = 22
+        versionName = "1.5.0"
         buildConfigField("String", "GIT_SHA", "\"${gitSha()}\"")
     }
 

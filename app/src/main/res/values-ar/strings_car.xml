@@ -15,6 +15,7 @@
     <string name="car_speed_limit">الحد %1$d كم/س</string>
     <string name="car_speed_over">تجاوزت الحد! %1$d كم/س — سرعتك %2$d كم/س</string>
     <string name="car_home_trip">الرحلة %1$.1f كم · المتوسط %2$d كم/س</string>
+    <string name="car_home_navigate_with">الملاحة عبر %1$s</string>
     <string name="car_date_pattern">EEEE، d MMMM yyyy</string>
 
     <!-- بطاقة الطقس (اختيارية، معطّلة افتراضياً؛ مدينة يدوية بدون إذن موقع) -->

@@ -13,7 +13,7 @@ X3Pro runs on the Android phone. It creates a local Android Auto receiver sessio
 - **Build target:** Android 14 (API 34).
 - **License:** GPL-3.0.
 - **CI:** GitHub Actions runs unit tests, debug build, and tagged release build.
-- **Current version:** 1.4.1 (versionCode 21).
+- **Current version:** 1.5.0 (versionCode 22).
 
 ## What it does
 
@@ -25,6 +25,11 @@ X3Pro runs on the Android phone. It creates a local Android Auto receiver sessio
 - **Optional phone integration** — opt-in notification feed, parked-only WhatsApp TTS read-aloud, favorite contacts dial tile, and media-session transport controls.
 - **Diagnostics** — local connection diagnostics, protocol logging, performance counters, diagnostic bundle export, and hardware test documentation.
 - **Internationalization** — English, French, and Arabic strings, including Arabic RTL.
+
+### 1.5.0 update
+- Added optional driving-aware car-home logic: above 15 km/h the home hides weather, message rows, and the du'a / now-playing card; after slowing below 8 km/h it waits 5 seconds before leaving driving mode, and stale/no-fix GPS falls back to parked after 60 seconds.
+- Added an optional navigation card for Google Maps and Waze: it reads only the live ongoing navigation notification already on the phone, keeps the hint in memory only, and opens the nav app when tapped.
+- Added pure-JVM tests for the driving-state rules (`DashboardModeTest`) and navigation-notification parsing (`NavHintTest`).
 
 ### 1.4.1 update
 - Home tiles now show state badges: Android Auto shows **Running** (or **Connected** while the car link is streaming), Phone screen shows **Mirroring** while mirroring, and YouTube shows **Signed in** when its WebView has an account; the home rebuilds when YouTube sign-in/sign-out changes.

@@ -106,16 +106,22 @@ class MediaListenerService : NotificationListenerService() {
         ttsReady = false
         NowPlayingInfo.clear()
         clearFeed()
+        NavHint.clear()
     }
 
     // Notification content itself is irrelevant here; only the permission matters
     // for the now-playing widget. The messaging-feed rows (Phase 3.1) are the
     // one exception: filtered, in-memory only, parked-only.
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
+        rebuildNavHint(sbn)
         if (feedEnabled()) rebuildFeed()
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification?) {
+        if (sbn != null && NavHint.snapshot()?.packageName == sbn.packageName) {
+            NavHint.clear()
+            NowPlayingInfo.notifyFeedChanged()
+        }
         if (feedEnabled()) rebuildFeed()
     }
 
@@ -125,6 +131,12 @@ class MediaListenerService : NotificationListenerService() {
     private fun feedEnabled(): Boolean =
         PreferenceManager.getDefaultSharedPreferences(this)
             .getBoolean(NotificationFeed.PREF_KEY, false)
+
+    private fun rebuildNavHint(sbn: StatusBarNotification?) {
+        if (!NavHint.enabled(this)) return
+        NavHint.update(NavHint.fromStatusBar(sbn, ::appLabel))
+        NowPlayingInfo.notifyFeedChanged()
+    }
 
     private fun readAloudEnabled(): Boolean =
         PreferenceManager.getDefaultSharedPreferences(this)

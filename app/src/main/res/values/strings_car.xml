@@ -15,6 +15,7 @@
     <string name="car_speed_limit">Speed limit %1$d km/h</string>
     <string name="car_speed_over">Over the limit! %1$d km/h — you are doing %2$d km/h</string>
     <string name="car_home_trip">Trip %1$.1f km · avg %2$d km/h</string>
+    <string name="car_home_navigate_with">Navigate with %1$s</string>
     <string name="car_date_pattern">EEEE, d MMMM yyyy</string>
 
     <!-- Weather card (optional, off by default; manual city, no location permission) -->

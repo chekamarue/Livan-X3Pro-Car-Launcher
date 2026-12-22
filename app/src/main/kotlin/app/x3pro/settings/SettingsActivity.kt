@@ -248,9 +248,17 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 app.x3pro.video.CarHomePresentation.notifyTilesChanged()
                 true
             }
-            // Notification feed (Phase 3.1): rebuild the car home when the
-            // feature is switched, so the card appears/disappears at once.
+            // Notification + mode-aware widgets: rebuild the car home when the
+            // feature is switched, so cards appear/disappear at once.
             findPreference<Preference>("car_notifications")?.setOnPreferenceChangeListener { _, _ ->
+                app.x3pro.video.CarHomePresentation.notifyTilesChanged()
+                true
+            }
+            findPreference<Preference>("car_mode_aware")?.setOnPreferenceChangeListener { _, _ ->
+                app.x3pro.video.CarHomePresentation.notifyTilesChanged()
+                true
+            }
+            findPreference<Preference>("car_nav_card")?.setOnPreferenceChangeListener { _, _ ->
                 app.x3pro.video.CarHomePresentation.notifyTilesChanged()
                 true
             }

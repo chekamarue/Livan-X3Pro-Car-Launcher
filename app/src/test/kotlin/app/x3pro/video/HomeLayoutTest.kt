@@ -14,12 +14,16 @@ class HomeLayoutTest {
         notifications: Boolean = false,
         gauge: Boolean = true,
         date: Boolean = true,
+        driving: Boolean = false,
+        nav: Boolean = false,
     ) = HomeLayout.Widgets(
         showMiddle = middle,
         showWeather = weather,
         showNotifications = notifications,
         showGauge = gauge,
         showDate = date,
+        driving = driving,
+        showNav = nav,
     )
 
     @Test
@@ -74,5 +78,14 @@ class HomeLayoutTest {
         val base = HomeLayout.plan(widgets(gauge = true, date = true)).clockSp
         val without = HomeLayout.plan(widgets(gauge = false, date = false)).clockSp
         assertEquals(base, without)
+    }
+
+    @Test
+    fun drivingModeHidesFullWidgetsAndShowsNavOnly() {
+        val plan = HomeLayout.plan(widgets(weather = true, notifications = true, middle = true, nav = true, driving = true))
+        assertFalse(plan.showMiddle)
+        assertFalse(plan.inlineWeather)
+        assertEquals(0, plan.maxNotifRows)
+        assertTrue(plan.showNav)
     }
 }

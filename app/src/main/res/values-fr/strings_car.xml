@@ -15,6 +15,7 @@
     <string name="car_speed_limit">Limite %1$d km/h</string>
     <string name="car_speed_over">Limite dépassée ! %1$d km/h — vous roulez à %2$d km/h</string>
     <string name="car_home_trip">Trajet %1$.1f km · moy. %2$d km/h</string>
+    <string name="car_home_navigate_with">Navigation avec %1$s</string>
     <string name="car_date_pattern">EEEE d MMMM yyyy</string>
 
     <!-- Carte météo (facultative, désactivée ; ville manuelle, sans autorisation de localisation) -->

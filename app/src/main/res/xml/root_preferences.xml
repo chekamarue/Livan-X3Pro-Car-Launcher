@@ -97,6 +97,16 @@
             android:summary="@string/set_notif_summary"
             android:defaultValue="false" />
         <SwitchPreferenceCompat
+            android:key="car_mode_aware"
+            android:title="@string/set_mode_aware_title"
+            android:summary="@string/set_mode_aware_summary"
+            android:defaultValue="false" />
+        <SwitchPreferenceCompat
+            android:key="car_nav_card"
+            android:title="@string/set_nav_card_title"
+            android:summary="@string/set_nav_card_summary"
+            android:defaultValue="false" />
+        <SwitchPreferenceCompat
             android:key="car_read_aloud"
             android:title="@string/set_notif_read_aloud_title"
             android:summary="@string/set_notif_read_aloud_summary"

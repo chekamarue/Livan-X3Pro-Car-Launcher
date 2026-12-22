@@ -61,4 +61,36 @@ class NotificationFeedTest {
             NotificationFeed.readAloudTexts(rows, lastSpokenAt = 10L),
         )
     }
+
+    private fun rows(n: Int) = (1..n).map {
+        NotificationFeed.Row("com.whatsapp", "WhatsApp", "Title $it", "Text $it", it.toLong())
+    }
+
+    @Test
+    fun `card hidden when no rows`() {
+        val view = NotificationFeed.cardView(emptyList(), parked = true)
+        assertFalse(view.visible)
+        assertEquals(0, view.count)
+        assertFalse(view.driving)
+    }
+
+    @Test
+    fun `card shows up to three rows plus full unread count when parked`() {
+        val view = NotificationFeed.cardView(rows(5), parked = true)
+        assertTrue(view.visible)
+        assertFalse(view.driving)
+        assertEquals(5, view.count)
+        assertEquals(3, view.rows.size)
+        assertEquals("Title 1", view.rows.first().title)
+    }
+
+    @Test
+    fun `card collapses to a driving pill with count and no content`() {
+        val view = NotificationFeed.cardView(rows(4), parked = false)
+        assertTrue(view.visible)
+        assertTrue(view.driving)
+        assertEquals(4, view.count)
+        assertTrue(view.rows.isEmpty())
+        assertEquals(0, NotificationFeed.cardView(rows(4), parked = true, maxRows = 0).rows.size)
+    }
 }

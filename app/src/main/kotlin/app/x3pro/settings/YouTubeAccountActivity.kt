@@ -56,6 +56,7 @@ class YouTubeAccountActivity : Activity() {
                 CookieManager.getInstance().flush()
                 val host = url?.let { android.net.Uri.parse(it).host } ?: return
                 if (host.endsWith("youtube.com") && isSignedIn()) {
+                    app.x3pro.video.CarHomePresentation.notifyTilesChanged()
                     Toast.makeText(this@YouTubeAccountActivity, R.string.set_toast_youtube_signed_in, Toast.LENGTH_LONG).show()
                     finish()
                 }

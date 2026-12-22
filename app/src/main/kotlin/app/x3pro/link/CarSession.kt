@@ -45,7 +45,18 @@ class CarSession(
     private var encoder: VideoEncoder? = null
     private var pxc: PxcChannel? = null
     private val features = CarFeatures(context)
-    private val display = CarDisplay(context, { homeTiles() }, onBack = { phone.back() }, onExit = ::exitToHome)
+    private val display = CarDisplay(context, { homeTiles() }, onBack = { phone.back() }, onExit = ::exitToHome, openApp = ::openApp)
+
+    /** Opens a phone app on notification row taps (v1.4.1); best effort, logged. */
+    private fun openApp(pkg: String) {
+        runCatching {
+            val launch = context.packageManager.getLaunchIntentForPackage(pkg) ?: return
+            launch.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(launch)
+        }.onFailure { ex ->
+            logger.log("openApp '$pkg' failed: ${ex.javaClass.simpleName}: ${ex.message}")
+        }
+    }
 
     /**
      * Home tiles in the stored (or factory) order, with this session's
@@ -71,15 +82,25 @@ class CarSession(
             "radio" to { openRadio() },
             "quran" to { openQuran() },
         )
+        // Tile state badges (v1.4.1): AA running / car link up, mirroring,
+        // YouTube signed in. Recomputed on every rebuild; CarDisplay listens
+        // to notifyTilesChanged().
+        val phase = ConnectionStateHolder.snapshot.phase
+        val aaRunning = app.x3pro.aa.AaSessionProbe.active != null
+        val mirrorActive = display.mode == CarDisplay.Mode.MIRROR || display.hasProjection()
+        val ytSignedIn = runCatching { app.x3pro.settings.YouTubeAccountActivity.isSignedIn() }.getOrDefault(false)
         return app.x3pro.video.CarHomeTiles.applyOrder(catalog, order)
             .map { tile ->
-                CarHomePresentation.Tile(tile.label, tile.iconRes) {
+                val badgeRes = app.x3pro.video.TileBadges.labelRes(
+                    app.x3pro.video.TileBadges.kind(tile.id, aaRunning, phase, mirrorActive, ytSignedIn),
+                )
+                CarHomePresentation.Tile(tile.label, tile.iconRes, {
                     runCatching { actions[tile.id]?.invoke() }
                         .onFailure { ex ->
                             logger.log("tile '${tile.id}' failed: ${ex.javaClass.simpleName}: ${ex.message}")
                             android.util.Log.e("CarSession", "tile ${tile.id} failed", ex)
                         }
-                }
+                }, badgeRes?.let { ui.getString(it) })
             }
     }
 

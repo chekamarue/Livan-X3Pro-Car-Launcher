@@ -30,6 +30,8 @@ class CarDisplay(
     private val tileProvider: () -> List<CarHomePresentation.Tile>,
     private val onBack: () -> Unit,
     private val onExit: () -> Unit,
+    /** Opens a phone app for notification row taps (v1.4.1); wired by CarSession. */
+    private val openApp: (String) -> Unit = {},
 ) {
     /** Strings in the app language (see AppLanguage.uiContext); re-read so a language switch applies. */
     private val ui: Context get() = app.x3pro.i18n.AppLanguage.uiContext(context)
@@ -234,7 +236,7 @@ class CarDisplay(
                     // one mechanism actually proven to affect the car
                     // screen -- dismisses and rebuilds this presentation,
                     // which also recovers it if it's ever stuck.
-                    CarHomePresentation(context, display, tileProvider(), onHome = ::showHome).also {
+                    CarHomePresentation(context, display, tileProvider(), onHome = ::showHome, openApp = openApp).also {
                         it.show()
                         it.setStatus(status)
                     }

@@ -48,9 +48,17 @@ class CarHomePresentation(
     private val tiles: List<Tile>,
     /** The nav bar's Home: rebuilds this screen (also recovers it if ever stuck). */
     onHome: () -> Unit = {},
+    /** Opens a phone app (notification row tap); best effort, wired by CarSession. */
+    private val openApp: (String) -> Unit = {},
 ) : CarScreenPresentation(context, display, onHome) {
 
-    data class Tile(val label: String, val iconRes: Int, val onTap: () -> Unit)
+    data class Tile(
+        val label: String,
+        val iconRes: Int,
+        val onTap: () -> Unit,
+        /** Optional state pill (v1.4.1): "Running", "Signed in", etc. */
+        val badge: String? = null,
+    )
 
     private lateinit var statusView: TextView
 
@@ -65,7 +73,7 @@ class CarHomePresentation(
             context, app.x3pro.ui.theme.AppTheme.current(context),
         )
         val frame = FrameLayout(context).apply { setBackgroundColor(colors.bg) }
-        val built = buildHomeContent(context, tiles)
+        val built = buildHomeContent(context, tiles, openApp)
         statusView = built.statusView
         frame.addView(built.root, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         addFrameTicker(frame, colors.bg)
@@ -161,6 +169,7 @@ private var liveTickHandler: Handler? = null
 fun buildHomeContent(
     context: Context,
     tiles: List<CarHomePresentation.Tile>,
+    openApp: (String) -> Unit = {},
 ): CarHomeContent {
     val colors = homeColors(context)
     fun dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), context.resources.displayMetrics).toInt()
@@ -389,23 +398,73 @@ fun buildHomeContent(
         clockCol.addView(attribution, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(2) })
     }
 
-    // Notification card (Phase 3.1): only when the user opted in, and only
-    // while parked (the phone's own last GPS fix is the signal). The rows
-    // come from the in-memory feed in MediaListenerService; a fresh one
-    // arrives via the NowPlayingInfo feed listener.
+    // Notification card (v1.4.1): only when opted in. Hidden entirely when
+    // the feed is empty; parked shows up to three rows with app icon, unread
+    // count in the title, and tapping a row opens its app on the phone;
+    // driving collapses it to a single "N messages" pill (no message content
+    // on screen). Rows come from the in-memory feed in MediaListenerService;
+    // refreshes arrive via the NowPlayingInfo feed listener and the 3 s tick
+    // (so parked/driving switches also apply).
+    var refreshNotif: (() -> Unit)? = null
     val notifCard = if (notifOn) {
-        val title = label(15f, colors.text, bold = true).apply {
-            text = context.getString(R.string.car_notif_title)
-        }
+        val title = label(15f, colors.text, bold = true)
         val rows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-        val empty = label(14f, colors.textLo).apply { text = context.getString(R.string.car_notif_empty) }
+        val drivingPill = label(14f, colors.accent, bold = true).apply {
+            setPadding(dp(12), dp(5), dp(12), dp(5))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(999).toFloat()
+                setColor(colors.cardHi)
+            }
+        }
         val card = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             background = cardBg(colors.card)
             setPadding(dp(18), dp(12), dp(18), dp(12))
             addView(title, LinearLayout.LayoutParams(match, wrap))
-            addView(rows, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(6) })
-            addView(empty, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(6) })
+            addView(rows, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(2) })
+            addView(drivingPill, LinearLayout.LayoutParams(wrap, wrap).apply {
+                topMargin = dp(4)
+                gravity = Gravity.CENTER_HORIZONTAL
+            })
+        }
+        fun rowView(row: NotificationFeed.Row): LinearLayout {
+            val icon = ImageView(context).apply {
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                runCatching {
+                    setImageDrawable(context.packageManager.getApplicationIcon(row.pkg))
+                }.onFailure { visibility = View.GONE }
+            }
+            val heading = listOf(row.appLabel, row.title)
+                .filter { it.isNotBlank() }
+                .joinToString(" · ")
+            val headline = label(14f, colors.text, bold = true).apply {
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                text = heading
+            }
+            val detail = label(13f, colors.textLo).apply {
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                text = row.text
+                visibility = if (row.text.isBlank()) View.GONE else View.VISIBLE
+            }
+            val texts = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(headline, LinearLayout.LayoutParams(match, wrap))
+                addView(detail, LinearLayout.LayoutParams(match, wrap))
+            }
+            return LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = dp(48)
+                setPadding(0, dp(5), 0, dp(5))
+                addView(icon, LinearLayout.LayoutParams(dp(30), dp(30)))
+                addView(texts, LinearLayout.LayoutParams(0, wrap, 1f).apply { marginStart = dp(12) })
+                if (row.canOpen) {
+                    isClickable = true
+                    setOnClickListener { openApp(row.pkg) }
+                }
+            }
         }
         fun refreshRows() {
             rows.removeAllViews()
@@ -413,26 +472,26 @@ fun buildHomeContent(
             val parked = NotificationFeed.isParked(
                 LocationProvider.lastLocation(context)?.time,
             )
-            val items = if (parked) app.x3pro.widgets.MediaListenerService.feedRows() else emptyList()
-            if (items.isEmpty()) {
-                // Not opted in at all (e.g. permission never granted, feed always
-                // empty) reads the same as "nothing new" -- the distinction is
-                // pointless to the driver.
-                empty.text = context.getString(R.string.car_notif_empty)
-                empty.visibility = View.VISIBLE
+            val view = NotificationFeed.cardView(
+                app.x3pro.widgets.MediaListenerService.feedRows(),
+                parked,
+                plan.maxNotifRows,
+            )
+            card.visibility = if (view.visible) View.VISIBLE else View.GONE
+            if (!view.visible) return
+            title.visibility = if (view.driving) View.GONE else View.VISIBLE
+            rows.visibility = if (view.driving) View.GONE else View.VISIBLE
+            drivingPill.visibility = if (view.driving) View.VISIBLE else View.GONE
+            if (view.driving) {
+                drivingPill.text = context.getString(R.string.car_notif_driving_count, view.count)
             } else {
-                empty.visibility = View.GONE
-                items.take(plan.maxNotifRows).forEach { row ->
-                    val line = label(14f, colors.textLo).apply {
-                        maxLines = 1
-                        ellipsize = TextUtils.TruncateAt.END
-                        text = "${row.appLabel}: ${row.title}" +
-                            if (row.text.isNotBlank()) " — ${row.text}" else ""
-                    }
-                    rows.addView(line, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(4) })
+                title.text = context.getString(R.string.car_notif_title_count, view.count)
+                view.rows.forEach { row ->
+                    rows.addView(rowView(row), LinearLayout.LayoutParams(match, wrap))
                 }
             }
         }
+        refreshNotif = { refreshRows() }
         val feedListener = { refreshRows() }
         refreshRows()
         NowPlayingInfo.addFeedListener(feedListener)
@@ -653,10 +712,27 @@ fun buildHomeContent(
             background = pressableCard(20)
             isClickable = true
             setOnClickListener { tile.onTap() }
-            addView(ImageView(context).apply {
-                setImageResource(tile.iconRes)
-                setColorFilter(colors.accent)
-            }, LinearLayout.LayoutParams(dp(30), dp(30)))
+            val iconRow = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                addView(ImageView(context).apply {
+                    setImageResource(tile.iconRes)
+                    setColorFilter(colors.accent)
+                }, LinearLayout.LayoutParams(dp(30), dp(30)))
+                // State pill (v1.4.1): accent pill beside the icon, e.g. "Running".
+                tile.badge?.let { badge ->
+                    addView(label(10f, colors.onAccent, bold = true).apply {
+                        text = badge
+                        maxLines = 1
+                        setPadding(dp(6), dp(1), dp(6), dp(1))
+                        background = GradientDrawable().apply {
+                            cornerRadius = dp(999).toFloat()
+                            setColor(colors.accent)
+                        }
+                    }, LinearLayout.LayoutParams(wrap, wrap).apply { marginStart = dp(6) })
+                }
+            }
+            addView(iconRow, LinearLayout.LayoutParams(wrap, wrap))
             addView(label(14f, colors.text, bold = true).apply {
                 text = tile.label
                 gravity = Gravity.CENTER
@@ -743,6 +819,7 @@ fun buildHomeContent(
             val trip = app.x3pro.diagnostics.TripLogger.summary()
             tripView.text = if (trip.hasData) context.getString(R.string.car_home_trip, trip.distanceM / 1000.0, trip.avgKmh.toInt()) else ""
             refreshMiddle()
+            refreshNotif?.invoke()
             liveTickHandler?.postDelayed(this, 3000)
         }
     }

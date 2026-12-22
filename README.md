@@ -13,7 +13,7 @@ X3Pro runs on the Android phone. It creates a local Android Auto receiver sessio
 - **Build target:** Android 14 (API 34).
 - **License:** GPL-3.0.
 - **CI:** GitHub Actions runs unit tests, debug build, and tagged release build.
-- **Current version:** 1.4.0 (versionCode 20).
+- **Current version:** 1.4.1 (versionCode 21).
 
 ## What it does
 
@@ -25,6 +25,12 @@ X3Pro runs on the Android phone. It creates a local Android Auto receiver sessio
 - **Optional phone integration** — opt-in notification feed, parked-only WhatsApp TTS read-aloud, favorite contacts dial tile, and media-session transport controls.
 - **Diagnostics** — local connection diagnostics, protocol logging, performance counters, diagnostic bundle export, and hardware test documentation.
 - **Internationalization** — English, French, and Arabic strings, including Arabic RTL.
+
+### 1.4.1 update
+- Home tiles now show state badges: Android Auto shows **Running** (or **Connected** while the car link is streaming), Phone screen shows **Mirroring** while mirroring, and YouTube shows **Signed in** when its WebView has an account; the home rebuilds when YouTube sign-in/sign-out changes.
+- Notification card refined: hidden entirely when the feed is empty; when parked it shows the unread count in the title, up to three rows with the messaging app's icon, and tapping a row opens that app on the phone.
+- While driving the notification card collapses to a compact "N new messages" pill and keeps message content off the car screen.
+- Tile badge and notification-card rules are pure and covered by JVM tests (`TileBadgesTest`, `NotificationFeedTest`).
 
 ### 1.4.0 update
 - Dashboard layout overhaul: the clock and the media/du'a card now share one top row (media sits beside the clock instead of stacking below it), and the top row takes the leftover vertical space so strips and tiles are never pushed off the car screen.

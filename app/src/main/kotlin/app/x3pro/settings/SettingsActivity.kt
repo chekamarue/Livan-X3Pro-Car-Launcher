@@ -282,6 +282,7 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
             }
             findPreference<Preference>("youtube_sign_out")?.setOnPreferenceClickListener {
                 YouTubeAccountActivity.signOut {
+                    app.x3pro.video.CarHomePresentation.notifyTilesChanged()
                     if (!isAdded) return@signOut
                     Toast.makeText(requireContext(), R.string.set_toast_youtube_signed_out, Toast.LENGTH_SHORT).show()
                     updateYouTubeSummary()

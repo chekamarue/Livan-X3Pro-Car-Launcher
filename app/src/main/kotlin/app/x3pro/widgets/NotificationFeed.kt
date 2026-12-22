@@ -91,6 +91,29 @@ object NotificationFeed {
         }
         .toList()
 
+    /**
+     * How the car notification card renders right now (v1.4.1). Empty feed =
+     * no card at all; driving = compact "N messages" pill only (content stays
+     * off the screen); parked = up to [maxRows] rows plus the unread count.
+     */
+    data class CardView(
+        val visible: Boolean,
+        val driving: Boolean,
+        val count: Int,
+        val rows: List<Row>,
+    )
+
+    fun cardView(rows: List<Row>, parked: Boolean, maxRows: Int = 3): CardView = when {
+        rows.isEmpty() -> CardView(visible = false, driving = false, count = 0, rows = emptyList())
+        !parked -> CardView(visible = true, driving = true, count = rows.size, rows = emptyList())
+        else -> CardView(
+            visible = true,
+            driving = false,
+            count = rows.size,
+            rows = rows.take(maxRows.coerceAtLeast(0)),
+        )
+    }
+
     /** New WhatsApp texts to speak, oldest first, after [lastSpokenAt]. */
     fun readAloudTexts(rows: List<Row>, lastSpokenAt: Long): List<String> = rows.asSequence()
         .filter { it.pkg == "com.whatsapp" || it.pkg.startsWith("com.whatsapp.") }

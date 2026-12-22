@@ -128,9 +128,17 @@
 
     <!-- Notifications (Phase 3.1): parked-only, opt-in feed on the car home -->
     <string name="car_notif_title">Notifications</string>
+    <string name="car_notif_title_count">Notifications (%1$d)</string>
+    <string name="car_notif_driving_count">%1$d new messages</string>
     <string name="car_notif_empty">No messages</string>
     <string name="car_notif_hidden">Hidden while driving</string>
     <string name="car_notif_off">Notifications off</string>
+
+    <!-- Home tile state badges (v1.4.1) -->
+    <string name="car_badge_running">Running</string>
+    <string name="car_badge_connected">Connected</string>
+    <string name="car_badge_mirroring">Mirroring</string>
+    <string name="car_badge_signed_in">Signed in</string>
 
     <!-- Message read-aloud (Phase 3.2) -->
     <string name="car_read_aloud">Read aloud</string>

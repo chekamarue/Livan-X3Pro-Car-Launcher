@@ -13,7 +13,7 @@ X3Pro runs on the Android phone. It creates a local Android Auto receiver sessio
 - **Build target:** Android 14 (API 34).
 - **License:** GPL-3.0.
 - **CI:** GitHub Actions runs unit tests, debug build, and tagged release build.
-- **Current version:** 1.3.4 (versionCode 17).
+- **Current version:** 1.3.5 (versionCode 18).
 
 ## What it does
 
@@ -25,6 +25,13 @@ X3Pro runs on the Android phone. It creates a local Android Auto receiver sessio
 - **Optional phone integration** — opt-in notification feed, parked-only WhatsApp TTS read-aloud, favorite contacts dial tile, and media-session transport controls.
 - **Diagnostics** — local connection diagnostics, protocol logging, performance counters, diagnostic bundle export, and hardware test documentation.
 - **Internationalization** — English, French, and Arabic strings, including Arabic RTL.
+
+### 1.3.5 update
+- Fixed Pixabay dynamic wallpaper refresh failures by following trusted Pixabay/CDN redirects during API validation and image downloads.
+- Manual **Refresh Now** can proceed even when the automatic Wi-Fi gate would block a scheduled refresh; automatic daily refresh remains Wi-Fi-only.
+- Refresh failures now keep the current wallpaper set and show a clearer status reason (invalid key, rate limit, timeout, no network, too few usable images, and similar cases).
+- Hardened the car-home weather card so long temperature values fit correctly without clipping on the dashboard.
+- Wrapped car-home tile actions in a safety guard so a tile handler failure is logged instead of crashing the full session.
 
 ### 1.3.4 update
 - Fixed the dynamic wallpaper settings section so it remains visible even when the feature is off, making the enable switch and Pixabay API key row discoverable.

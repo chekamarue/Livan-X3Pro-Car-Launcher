@@ -4,6 +4,7 @@ import android.app.Notification
 import android.service.notification.StatusBarNotification
 import androidx.preference.PreferenceManager
 
+/** In-memory navigation hint taken from the live Maps/Waze notification. */
 object NavHint {
     const val PREF_KEY = "car_nav_card"
     private val PACKAGES = setOf("com.google.android.apps.maps", "com.waze")

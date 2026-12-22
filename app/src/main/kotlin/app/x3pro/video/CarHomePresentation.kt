@@ -244,8 +244,8 @@ fun buildHomeContent(
     // vertical budget (v1.4.0 dashboard overhaul).
     val split = HomeWidgets.splitTiles(context)
     val showMiddle = HomeWidgets.showMiddle(context)
-    val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
-    val notifOn = prefs.getBoolean(app.x3pro.widgets.NotificationFeed.PREF_KEY, false)
+    val notifOn = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+        .getBoolean(app.x3pro.widgets.NotificationFeed.PREF_KEY, false)
     var modeWasDriving = false
     var modeBelowDrivingSinceMs: Long? = null
     var modeStillSinceMs: Long? = null

@@ -50,12 +50,20 @@ class CarSession(
     /**
      * Home tiles in the stored (or factory) order, with this session's
      * actions -- see CarHomeTiles (Phase 2.1 editor).
+     *
+     * Every action is wrapped in runCatching: a crash inside any tile's
+     * handler used to bring the whole app down with no log (the default
+     * uncaught-exception handler fires after the process is already dying,
+     * so a race on the car display's main thread could exit before the
+     * crash marker was even written). Wrapping here turns a hard crash
+     * into a logged, recoverable failure and keeps the dashboard alive so
+     * the user can try another tile instead of losing the whole session.
      */
     private fun homeTiles(): List<CarHomePresentation.Tile> {
         val uiCtx = ui
         val catalog = app.x3pro.video.CarHomeTiles.catalog(uiCtx)
         val order = app.x3pro.video.CarHomeTiles.storedOrder(context)
-        val actions = mapOf(
+        val actions: Map<String, () -> Unit> = mapOf(
             "android_auto" to { openAndroidAuto() },
             "phone_screen" to { openMirror() },
             "youtube" to { openYouTube() },
@@ -64,7 +72,15 @@ class CarSession(
             "quran" to { openQuran() },
         )
         return app.x3pro.video.CarHomeTiles.applyOrder(catalog, order)
-            .map { CarHomePresentation.Tile(it.label, it.iconRes) { actions[it.id]?.invoke() } }
+            .map { tile ->
+                CarHomePresentation.Tile(tile.label, tile.iconRes) {
+                    runCatching { actions[tile.id]?.invoke() }
+                        .onFailure { ex ->
+                            logger.log("tile '${tile.id}' failed: ${ex.javaClass.simpleName}: ${ex.message}")
+                            android.util.Log.e("CarSession", "tile ${tile.id} failed", ex)
+                        }
+                }
+            }
     }
 
     private fun exitToHome(): Unit { display.showHome(); setVideoMode(false) }

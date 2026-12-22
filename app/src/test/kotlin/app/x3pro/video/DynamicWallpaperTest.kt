@@ -267,4 +267,45 @@ class DynamicWallpaperTest {
         // 25 h ago must.
         assertTrue(DynamicWallpaper.shouldRefresh(System.currentTimeMillis() - 25 * 60 * 60 * 1000L, System.currentTimeMillis(), false))
     }
+
+    // --- error surfacing: every failure mode gets a distinct, actionable message ---
+
+    @Test
+    fun describeErrorMapsHttpCodesToActionableMessages() {
+        val cases = mapOf(
+            "HTTP 400 for https://pixabay.com/api/" to "Pixabay rejected the request (HTTP 400)",
+            "HTTP 401 for https://pixabay.com/api/" to "Pixabay key invalid or unauthorized (HTTP 401 for https://pixabay.com/api/)",
+            "HTTP 403 for https://pixabay.com/api/" to "Pixabay key invalid or unauthorized (HTTP 403 for https://pixabay.com/api/)",
+            "HTTP 429 for https://pixabay.com/api/" to "Pixabay rate limit reached; try again later",
+            "HTTP 500 for https://pixabay.com/api/" to "Pixabay server returned HTTP 500 for https://pixabay.com/api/",
+        )
+        cases.forEach { (raw, expected) ->
+            assertEquals(expected, DynamicWallpaper.describeError(RuntimeException(raw)))
+        }
+    }
+
+    @Test
+    fun describeErrorMapsNetworkAndValidationFailures() {
+        assertEquals("No network to reach pixabay.com",
+            DynamicWallpaper.describeError(java.net.UnknownHostException("pixabay.com")))
+        assertEquals("Pixabay timed out; check your connection",
+            DynamicWallpaper.describeError(java.net.SocketTimeoutException("read timed out")))
+        assertEquals("Pixabay returned too few images (Pixabay returned 3 usable images)",
+            DynamicWallpaper.describeError(IllegalArgumentException("Pixabay returned 3 usable images")))
+        assertEquals("Downloaded wallpaper was too small",
+            DynamicWallpaper.describeError(IllegalArgumentException("Downloaded wallpaper is too small")))
+        assertEquals("Pixabay image not wide enough for the dashboard",
+            DynamicWallpaper.describeError(IllegalArgumentException("Pixabay image is not suitable for the dashboard")))
+        // Unknown errors still get a non-empty, prefixed message so the status row is never blank.
+        val unknown = DynamicWallpaper.describeError(RuntimeException("something weird"))
+        assertTrue(unknown.startsWith("Refresh failed:"))
+        assertTrue(unknown.contains("something weird"))
+    }
+
+    @Test
+    fun describeErrorHandlesNullMessage() {
+        val msg = DynamicWallpaper.describeError(RuntimeException(null))
+        assertTrue(msg.isNotBlank())
+        assertTrue(msg.contains("RuntimeException"))
+    }
 }

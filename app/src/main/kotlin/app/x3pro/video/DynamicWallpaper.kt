@@ -50,7 +50,11 @@ object DynamicWallpaper {
 
     // Test seams; production paths override these in startLifecycle().
     // accept = null: images are binary, not JSON (default header would break some CDNs).
-    internal var download: (String) -> ByteArray = { url -> HttpGet.bytes(url, 8_000, 20_000, 12 * 1024 * 1024, null) }
+    // followRedirects = true: Pixabay's CDN hands off image downloads through
+    //   redirects; refusing them made every refresh fail with an empty body.
+    internal var download: (String) -> ByteArray = { url ->
+        HttpGet.bytes(url, 8_000, 20_000, 12 * 1024 * 1024, null, followRedirects = true)
+    }
     internal var validate: (File) -> Unit = { file -> defaultValidate(file) }
     internal var wifiGate: () -> Boolean = { false }
     internal var notifyChanged: () -> Unit = {}
@@ -151,15 +155,29 @@ object DynamicWallpaper {
         notifyChanged()
     }
 
-    /** Manual refresh is allowed anytime; automatic refresh waits 24 h. */
-    fun refresh(context: Context, force: Boolean, onDone: (Boolean) -> Unit = {}) {
-        if (!enabled(context) || !refreshing.compareAndSet(false, true)) {
+    /**
+     * Manual refresh is allowed anytime; automatic refresh waits 24 h.
+     *
+     * [allowMobile] lets an explicit "Refresh Now" tap proceed on cellular
+     * (the owner asked for it now); automatic refreshes stay Wi-Fi-only so
+     * the daily cycle can't drain data. The status row always carries the
+     * actual failure reason so a failed refresh is diagnosable from the UI
+     * without pulling a logcat.
+     */
+    fun refresh(context: Context, force: Boolean, allowMobile: Boolean = false, onDone: (Boolean) -> Unit = {}) {
+        if (!enabled(context)) {
+            setStatus(context, "Turn on dynamic wallpapers first")
             mainHandler().post { onDone(false) }
             return
         }
-        if (!wifiGate()) {
+        if (!refreshing.compareAndSet(false, true)) {
+            setStatus(context, "Refresh already running")
+            mainHandler().post { onDone(false) }
+            return
+        }
+        if (!wifiGate() && !allowMobile) {
             refreshing.set(false)
-            setStatus(context, "Download needs Wi-Fi")
+            setStatus(context, "Auto-refresh needs Wi-Fi; tap Refresh Now to force")
             mainHandler().post { onDone(false) }
             return
         }
@@ -177,12 +195,34 @@ object DynamicWallpaper {
             return
         }
         Thread {
-            val ok = runCatching { downloadCollection(context, key) }
-                .onFailure { setStatus(context, "Refresh failed: ${it.message}") }
-                .isSuccess
+            val result = runCatching { downloadCollection(context, key) }
             refreshing.set(false)
-            mainHandler().post { onDone(ok) }
+            val ok = result.isSuccess
+            val detail = result.exceptionOrNull()?.let { describeError(it) }
+            mainHandler().post {
+                onDone(ok)
+                if (!ok && detail != null) setStatus(context, detail)
+            }
         }.start()
+    }
+
+    /** Turns an exception into a one-line user-facing reason for the status row. */
+    internal fun describeError(t: Throwable): String {
+        val msg = t.message?.takeIf { it.isNotBlank() } ?: t.javaClass.simpleName
+        return when {
+            msg.contains("HTTP 400", true) -> "Pixabay rejected the request (HTTP 400)"
+            msg.contains("HTTP 401", true) || msg.contains("HTTP 403", true) ->
+                "Pixabay key invalid or unauthorized ($msg)"
+            msg.contains("HTTP 429", true) -> "Pixabay rate limit reached; try again later"
+            msg.contains("HTTP", true) -> "Pixabay server returned $msg"
+            msg.contains("timed out", true) || t is java.net.SocketTimeoutException ->
+                "Pixabay timed out; check your connection"
+            t is java.net.UnknownHostException -> "No network to reach pixabay.com"
+            msg.contains("usable images", true) -> "Pixabay returned too few images ($msg)"
+            msg.contains("too small", true) -> "Downloaded wallpaper was too small"
+            msg.contains("not suitable", true) -> "Pixabay image not wide enough for the dashboard"
+            else -> "Refresh failed: $msg"
+        }
     }
 
     /** Downloads the [urls] and swaps the active collection atomically; testable without Context. */
@@ -261,10 +301,11 @@ object DynamicWallpaper {
     // --- private ---
     private fun downloadCollection(context: Context, key: String) {
         setStatus(context, "Downloading Pixabay wallpapers…")
-        val json = HttpGet.text(apiUrl(category(context), key), 8_000, 15_000, 256 * 1024)
+        val cat = category(context)
+        val json = HttpGet.text(apiUrl(cat, key), 8_000, 15_000, 256 * 1024, followRedirects = true)
         val urls = parseHitUrls(json)
         require(urls.size == COLLECTION_SIZE) { "Pixabay returned ${urls.size} usable images" }
-        downloadCollectionInternal(context.filesDir, urls, category(context))
+        downloadCollectionInternal(context.filesDir, urls, cat)
         prefs(context).edit().putLong(LAST_SUCCESS_KEY, System.currentTimeMillis())
             .putInt(INDEX_KEY, 0).putLong(LAST_ROTATE_KEY, System.currentTimeMillis()).apply()
         setStatus(context, "Pixabay wallpapers updated")

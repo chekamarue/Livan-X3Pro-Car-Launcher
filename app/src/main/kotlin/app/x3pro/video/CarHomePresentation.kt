@@ -323,11 +323,26 @@ fun buildHomeContent(
         // Weather card (v1.1.0): off by default, manual city only, keyless
         // Open-Meteo. Loads the disk cache first so the card never flashes
         // empty, then refreshes in the background at most every 30 min.
-        val weatherTitle = label(13f, colors.textLo, bold = true)
-        val weatherTemp = label(28f, colors.text, bold = true).apply { maxLines = 1 }
+        // Layout: city/description on the left (weight 1, ellipsized),
+        // temperature on the right with a fixed minimum width so long
+        // values like "-12.5°C" or "104°F" never get pushed past the
+        // canvas edge on the 540dp design surface. The temperature uses
+        // autoSizeText so a 6+ character string shrinks to fit instead of
+        // clipping, and maxLines = 1 keeps it on one line in RTL locales.
+        val weatherTitle = label(13f, colors.textLo, bold = true).apply {
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+        }
+        val weatherTemp = label(28f, colors.text, bold = true).apply {
+            maxLines = 1
+            gravity = Gravity.END or Gravity.CENTER_VERTICAL
+            setAutoSizeTextTypeUniformWithConfiguration(18, 28, 1, TypedValue.COMPLEX_UNIT_SP)
+            minWidth = dp(96)
+            includeFontPadding = false
+        }
         val weatherBody = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            addView(weatherTitle, LinearLayout.LayoutParams(match, wrap))
+            addView(weatherTitle, LinearLayout.LayoutParams(0, wrap, 1f))
         }
         val weatherCard = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -340,6 +355,8 @@ fun buildHomeContent(
         val attribution = label(10f, colors.textLo).apply {
             text = WeatherCard.ATTRIBUTION
             alpha = 0.7f
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
         }
         fun refreshWeather() {
             val city = WeatherCard.city(context)
@@ -361,7 +378,7 @@ fun buildHomeContent(
         WeatherCard.loadCache(context)
         refreshWeather()
         WeatherCard.refresh(context) { refreshWeather() }
-        weatherBody.addView(attribution, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(2) })
+        weatherBody.addView(attribution, LinearLayout.LayoutParams(0, wrap, 1f).apply { topMargin = dp(2) })
         weatherCard
     } else null
     weatherCard?.let { root.addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(12) }) }

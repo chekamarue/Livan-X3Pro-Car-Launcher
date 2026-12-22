@@ -691,7 +691,7 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                     app.x3pro.net.HttpGet.text(
                         "https://pixabay.com/api/?key=" + java.net.URLEncoder.encode(key.trim(), "UTF-8") +
                             "&image_type=photo&per_page=3",
-                        8_000, 15_000, 64 * 1024,
+                        8_000, 15_000, 64 * 1024, followRedirects = true,
                     ).contains("\"total\"")
                 }.isSuccess
                 if (!isAdded) return@Thread
@@ -701,18 +701,23 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
             }.start()
         }
 
-        /** Manual refresh: Wi-Fi-gated inside DynamicWallpaper; keeps the old set on failure. */
+        /**
+         * Manual refresh: the owner explicitly tapped, so allow cellular too
+         * (the automatic path stays Wi-Fi-only). The status row is refreshed
+         * after the callback so the actual failure reason is visible even if
+         * the toast is too short to read.
+         */
         private fun refreshDynamicWallpapers() {
             val context = requireContext()
             Toast.makeText(context, R.string.set_dyn_toast_refreshing, Toast.LENGTH_SHORT).show()
-            DynamicWallpaper.refresh(context, force = true) { ok ->
+            DynamicWallpaper.refresh(context, force = true, allowMobile = true) { ok ->
                 if (!isAdded) return@refresh
+                updateBackgroundSummary()
                 Toast.makeText(
                     context,
                     if (ok) R.string.set_dyn_toast_refresh_done else R.string.set_dyn_toast_refresh_failed,
                     Toast.LENGTH_LONG,
                 ).show()
-                updateBackgroundSummary()
             }
         }
 

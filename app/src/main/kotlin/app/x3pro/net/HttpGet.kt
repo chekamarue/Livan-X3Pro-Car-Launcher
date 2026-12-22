@@ -7,33 +7,36 @@ import java.net.URL
 
 /**
  * The one HTTP GET the app's catalogue features use (radio, weather, Quran
- * catalogue, GitHub update check): fixed timeouts, no redirect following,
+ * catalogue, GitHub update check, Pixabay wallpaper API): fixed timeouts
  * and a hard cap on the response size so a malformed or hostile endpoint
- * can't make the caller read unbounded bytes into memory. Callers run this
- * on their own worker threads -- nothing here is main-thread-safe.
+ * can't make the caller read unbounded bytes into memory. Redirects are
+ * refused by default (defensive against hostile endpoints), but trusted
+ * CDN handoffs like Pixabay's image downloads need them followed -- see
+ * [followRedirects]. Callers run this on their own worker threads --
+ * nothing here is main-thread-safe.
  */
 internal object HttpGet {
 
     /** [maxBytes] caps the response size; throws [IOException] past it. */
-    fun bytes(url: String, connectMs: Int, readMs: Int, maxBytes: Int, accept: String? = "application/json"): ByteArray =
-        open(url, connectMs, readMs, accept) { readCapped(it, maxBytes) }
+    fun bytes(url: String, connectMs: Int, readMs: Int, maxBytes: Int, accept: String? = "application/json", followRedirects: Boolean = false): ByteArray =
+        open(url, connectMs, readMs, accept, followRedirects) { readCapped(it, maxBytes) }
 
     /** GETs [url] and returns its body as UTF-8 text. */
-    fun text(url: String, connectMs: Int, readMs: Int, maxBytes: Int, accept: String? = "application/json"): String =
-        String(bytes(url, connectMs, readMs, maxBytes, accept), Charsets.UTF_8)
+    fun text(url: String, connectMs: Int, readMs: Int, maxBytes: Int, accept: String? = "application/json", followRedirects: Boolean = false): String =
+        String(bytes(url, connectMs, readMs, maxBytes, accept, followRedirects), Charsets.UTF_8)
 
     /** GETs [url]; on success passes the connection to [onOpen] and returns its result. */
-    inline fun <T> open(url: String, connectMs: Int, readMs: Int, accept: String? = null, onOpen: (HttpURLConnection) -> T): T {
+    inline fun <T> open(url: String, connectMs: Int, readMs: Int, accept: String? = null, followRedirects: Boolean = false, onOpen: (HttpURLConnection) -> T): T {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = connectMs
             readTimeout = readMs
             requestMethod = "GET"
-            instanceFollowRedirects = false
+            instanceFollowRedirects = followRedirects
             setRequestProperty("User-Agent", "X3Pro/${app.x3pro.BuildConfig.VERSION_NAME}")
             if (accept != null) setRequestProperty("Accept", accept)
         }
         try {
-            if (conn.responseCode !in 200..299) throw IOException("HTTP ${conn.responseCode}")
+            if (conn.responseCode !in 200..299) throw IOException("HTTP ${conn.responseCode} for $url")
             return onOpen(conn)
         } finally {
             conn.disconnect()

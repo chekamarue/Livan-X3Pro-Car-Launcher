@@ -55,9 +55,9 @@ class CarHomePresentation(
     data class Tile(
         val label: String,
         val iconRes: Int,
-        val onTap: () -> Unit,
         /** Optional state pill (v1.4.1): "Running", "Signed in", etc. */
         val badge: String? = null,
+        val onTap: () -> Unit,
     )
 
     private lateinit var statusView: TextView

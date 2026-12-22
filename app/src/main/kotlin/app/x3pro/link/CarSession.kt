@@ -94,13 +94,13 @@ class CarSession(
                 val badgeRes = app.x3pro.video.TileBadges.labelRes(
                     app.x3pro.video.TileBadges.kind(tile.id, aaRunning, phase, mirrorActive, ytSignedIn),
                 )
-                CarHomePresentation.Tile(tile.label, tile.iconRes, {
+                CarHomePresentation.Tile(tile.label, tile.iconRes, badgeRes?.let { ui.getString(it) }) {
                     runCatching { actions[tile.id]?.invoke() }
                         .onFailure { ex ->
                             logger.log("tile '${tile.id}' failed: ${ex.javaClass.simpleName}: ${ex.message}")
                             android.util.Log.e("CarSession", "tile ${tile.id} failed", ex)
                         }
-                }, badgeRes?.let { ui.getString(it) })
+                }
             }
     }
 

@@ -16,6 +16,17 @@ object NavHint {
         val detail: String?,
     )
 
+    data class Raw(
+        val packageName: String,
+        val ongoing: Boolean,
+        val category: String?,
+        val title: String?,
+        val titleBig: String? = null,
+        val text: String? = null,
+        val bigText: String? = null,
+        val subText: String? = null,
+    )
+
     @Volatile private var current: Snapshot? = null
 
     fun enabled(context: android.content.Context): Boolean =
@@ -27,23 +38,30 @@ object NavHint {
 
     fun fromStatusBar(sbn: StatusBarNotification?, appLabel: (String) -> String): Snapshot? {
         if (sbn == null) return null
-        val pkg = sbn.packageName ?: return null
-        if (pkg !in PACKAGES) return null
         val notification = sbn.notification ?: return null
-        if ((notification.flags and Notification.FLAG_ONGOING_EVENT) == 0) return null
-        val category = notification.category
-        if (category != Notification.CATEGORY_NAVIGATION && category != Notification.CATEGORY_TRANSPORT) return null
         val extras = notification.extras ?: return null
-        val title = firstText(
-            extras.getCharSequence(Notification.EXTRA_TITLE)?.toString(),
-            extras.getCharSequence(Notification.EXTRA_TITLE_BIG)?.toString(),
-        ) ?: return null
-        val detail = firstText(
-            extras.getCharSequence(Notification.EXTRA_TEXT)?.toString(),
-            extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString(),
-            extras.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString(),
+        return fromRaw(
+            Raw(
+                packageName = sbn.packageName ?: return null,
+                ongoing = (notification.flags and Notification.FLAG_ONGOING_EVENT) != 0,
+                category = notification.category,
+                title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString(),
+                titleBig = extras.getCharSequence(Notification.EXTRA_TITLE_BIG)?.toString(),
+                text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString(),
+                bigText = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString(),
+                subText = extras.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString(),
+            ),
+            appLabel,
         )
-        return Snapshot(pkg, appLabel(pkg), title.trim(), detail?.trim()?.takeIf { it.isNotBlank() })
+    }
+
+    internal fun fromRaw(raw: Raw, appLabel: (String) -> String): Snapshot? {
+        if (raw.packageName !in PACKAGES) return null
+        if (!raw.ongoing) return null
+        if (raw.category != Notification.CATEGORY_NAVIGATION && raw.category != Notification.CATEGORY_TRANSPORT) return null
+        val title = firstText(raw.title, raw.titleBig) ?: return null
+        val detail = firstText(raw.text, raw.bigText, raw.subText)
+        return Snapshot(raw.packageName, appLabel(raw.packageName), title.trim(), detail?.trim()?.takeIf { it.isNotBlank() })
     }
 
     private fun firstText(vararg values: String?): String? =

@@ -42,8 +42,12 @@ object DynamicWallpaper {
     const val COLLECTION_SIZE = 10
     const val DEFAULT_ROTATION_MIN = 15
     const val DEFAULT_OVERLAY = 40
-    /** Daily refresh + Pixabay caching: one API call per 24 h per category. */
+    /** Daily refresh + Pixabay caching: one refresh per 24 h per category. */
     const val API_REFRESH_MS = 24L * 60 * 60 * 1000
+    /** Results requested per API page (max 200; Pixabay serves 1280px previews regardless). */
+    const val PAGE_SIZE = 100
+    /** Pages scanned per refresh while hunting dashboard-wide photos (cap: 600 hits). */
+    const val MAX_PAGES = 6
     private const val TICK_MS = 60_000L
 
     data class Manifest(val category: String, val images: List<File>, val updatedAt: Long)
@@ -62,7 +66,9 @@ object DynamicWallpaper {
         require(file.length() > 20 * 1024) { "Downloaded wallpaper is too small" }
         val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(file.path, opts)
-        require(isWideImage(opts.outWidth, opts.outHeight)) { "Pixabay image is not suitable for the dashboard" }
+        // Aspect-only: Pixabay serves every download as a 1280px preview, so an
+        // absolute width floor would reject 100% of images.
+        require(isWideAspect(opts.outWidth, opts.outHeight)) { "Pixabay image is not suitable for the dashboard" }
     }
 
     private val refreshing = AtomicBoolean(false)
@@ -277,7 +283,28 @@ object DynamicWallpaper {
             .filter { it.startsWith("https://") }.distinct().take(count)
     }
 
+    /**
+     * Keeps only hits whose *true* aspect (API metadata, not the 1280px
+     * preview) is dashboard-wide (~2:1+). Returns them in API order.
+     */
+    internal fun wideHitUrls(json: String): List<String> {
+        val hits = JSONObject(json).optJSONArray("hits") ?: error("Pixabay response has no hits")
+        val urls = mutableListOf<String>()
+        for (i in 0 until hits.length()) {
+            val hit = hits.getJSONObject(i)
+            val url = hit.optString("largeImageURL")
+            if (!url.startsWith("https://")) continue
+            val w = hit.optInt("imageWidth")
+            val h = hit.optInt("imageHeight")
+            if (w > 0 && h > 0 && isWideAspect(w, h)) urls += url
+        }
+        return urls.distinct()
+    }
+
     internal fun isWideImage(width: Int, height: Int) = width >= 1600 && width >= height * 2
+
+    /** Aspect-only shape gate: downloads are 1280px previews, so no absolute floor. */
+    internal fun isWideAspect(width: Int, height: Int) = width >= height * 2
 
     internal fun manifestText(category: String, images: List<String>, updatedAt: Long): String = buildString {
         appendLine("X3PRO_PIXABAY_V1")
@@ -308,14 +335,35 @@ object DynamicWallpaper {
     private fun downloadCollection(context: Context, key: String) {
         setStatus(context, "Downloading Pixabay wallpapers…")
         val cat = category(context)
-        val json = HttpGet.text(apiUrl(cat, key), 8_000, 15_000, 256 * 1024, followRedirects = true)
-        val urls = parseHitUrls(json)
-        require(urls.size == COLLECTION_SIZE) { "Pixabay returned ${urls.size} usable images" }
+        val urls = collectWideUrls(context, key, cat)
+        require(urls.size == COLLECTION_SIZE) {
+            "Pixabay returned ${urls.size} dashboard-shaped images in the first $MAX_PAGES pages"
+        }
         downloadCollectionInternal(context.filesDir, urls, cat)
         prefs(context).edit().putLong(LAST_SUCCESS_KEY, System.currentTimeMillis())
             .putInt(INDEX_KEY, 0).putLong(LAST_ROTATE_KEY, System.currentTimeMillis()).apply()
         setStatus(context, "Pixabay wallpapers updated")
         notifyChanged()
+    }
+
+    /**
+     * Pages through the search results until [COLLECTION_SIZE] hits whose true
+     * aspect is dashboard-wide (~2:1+) are found. Most results are 3:2 and
+     * would leave bars on the 1920x720 screen, so they are skipped here
+     * instead of failing validation after download.
+     */
+    private fun collectWideUrls(context: Context, key: String, category: String): List<String> {
+        val urls = mutableListOf<String>()
+        var page = 1
+        while (urls.size < COLLECTION_SIZE && page <= MAX_PAGES) {
+            val json = HttpGet.text(apiUrl(category, key, page), 8_000, 15_000, 256 * 1024, followRedirects = true)
+            for (url in wideHitUrls(json)) {
+                if (url !in urls) urls += url
+                if (urls.size == COLLECTION_SIZE) break
+            }
+            page++
+        }
+        return urls
     }
 
     private fun ensureCollection(context: Context) {
@@ -331,9 +379,9 @@ object DynamicWallpaper {
         }
     }
 
-    private fun apiUrl(category: String, key: String): String =
+    private fun apiUrl(category: String, key: String, page: Int = 1): String =
         "https://pixabay.com/api/?key=${URLEncoder.encode(key, "UTF-8")}&q=${URLEncoder.encode(category, "UTF-8")}" +
-            "&image_type=photo&orientation=horizontal&per_page=$COLLECTION_SIZE&page=1&safesearch=true&order=popular"
+            "&image_type=photo&orientation=horizontal&per_page=$PAGE_SIZE&page=$page&safesearch=true&order=popular"
 
     private fun validCollection(manifest: Manifest): Boolean =
         manifest.images.size == COLLECTION_SIZE && manifest.images.map { it.name }.distinct().size == COLLECTION_SIZE

@@ -102,6 +102,25 @@ class DynamicWallpaperTest {
         assertTrue(ok)
     }
 
+    @Test
+    fun wideHitUrlsKeepsOnlyDashboardAspectHits() {
+        fun hit(url: String, w: Int, h: Int) = JSONObject()
+            .put("largeImageURL", url).put("imageWidth", w).put("imageHeight", h)
+        val hits = JSONArray().apply {
+            put(hit("https://a/1.jpg", 5528, 3685)) // 3:2 -- bars on the dashboard
+            put(hit("https://a/2.jpg", 7680, 3633)) // 2.1:1 -- ok
+            put(hit("http://a/3.jpg", 4000, 2000)) // insecure
+            put(hit("https://a/4.jpg", 4000, 2000)) // exactly 2:1 -- ok
+            put(hit("https://a/5.jpg", 2000, 2000)) // square
+            put(hit("https://a/4.jpg", 4000, 2000)) // duplicate
+            put(JSONObject().put("largeImageURL", "https://a/6.jpg")) // no metadata -- skipped
+        }
+        val urls = DynamicWallpaper.wideHitUrls(JSONObject().put("hits", hits).toString())
+        assertEquals(listOf("https://a/2.jpg", "https://a/4.jpg"), urls)
+        val ok = runCatching { DynamicWallpaper.wideHitUrls("{}") }.isFailure
+        assertTrue(ok)
+    }
+
     // --- wide-photo gate for the 1920x720 dashboard ---
 
     @Test
@@ -113,6 +132,15 @@ class DynamicWallpaperTest {
         assertFalse(DynamicWallpaper.isWideImage(1000, 1000)) // square, too small
         assertFalse(DynamicWallpaper.isWideImage(1200, 800)) // portrait-ish
         assertFalse(DynamicWallpaper.isWideImage(800, 600)) // too small
+    }
+
+    @Test
+    fun isWideAspectIgnoresAbsoluteSize() {
+        // Downloads are 1280px previews, so the gate must be aspect-only.
+        assertTrue(DynamicWallpaper.isWideAspect(1280, 606))
+        assertTrue(DynamicWallpaper.isWideAspect(1280, 640)) // exactly 2:1
+        assertFalse(DynamicWallpaper.isWideAspect(1280, 853)) // 3:2 preview of a 3:2 photo
+        assertFalse(DynamicWallpaper.isWideAspect(1000, 1000))
     }
 
     // --- ten-image collection management ---

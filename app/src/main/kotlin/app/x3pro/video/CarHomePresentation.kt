@@ -245,11 +245,12 @@ fun buildHomeContent(
 
     val root = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
-        setPadding(dp(24), dp(8), dp(24), dp(12))
+        // No top padding: the clock card hugs the top of the design canvas.
+        setPadding(dp(24), dp(0), dp(24), dp(12))
     }
 
     // Zone sizing is pure and unit-tested in HomeLayout: media sits beside
-    // the clock when enabled, weather renders inline in the clock column,
+    // the clock when enabled, weather stacks below the clock card (v1.5.4),
     // notification rows are capped, and the clock shrinks when strips eat
     // vertical budget (v1.4.0 dashboard overhaul).
 
@@ -293,7 +294,9 @@ fun buildHomeContent(
     )
     val topRow = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.CENTER_VERTICAL
+        // Top-aligned so the clock hugs the top edge instead of floating in
+        // the middle of the leftover vertical space.
+        gravity = Gravity.TOP
     }
 
     // ===== hero: clock column =====
@@ -301,9 +304,16 @@ fun buildHomeContent(
         orientation = LinearLayout.HORIZONTAL
     }
 
+    // Vertical hero stack: clock card on top, weather card directly below it
+    // (v1.5.4), so the clock hugs the top edge and the weather never floats
+    // beside it. The gauge keeps its own card to the right of this stack.
+    val clockStack = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+    }
+
     val clockCol = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
-        gravity = Gravity.CENTER_VERTICAL or Gravity.START
+        gravity = Gravity.TOP or Gravity.START
     }
     // Clock/date card: compact white surface, no extra animation.
     val clockCard = LinearLayout(context).apply {
@@ -373,9 +383,6 @@ fun buildHomeContent(
     // Date line (Phase 2.3 home widgets): hidden with the date widget off.
     if (!plan.showDate) dateClock.visibility = View.GONE
 
-    clockCard.addView(clockCol, LinearLayout.LayoutParams(match, wrap))
-    hero.addView(clockCard, LinearLayout.LayoutParams(0, wrap, 5f))
-
     // Live GPS speed readout beside the clock, in its own compact card.
     // Hidden when the gauge widget is switched off (Phase 2.3 home widgets).
     var speedWarningView: View? = null
@@ -394,7 +401,7 @@ fun buildHomeContent(
             addView(gauge, FrameLayout.LayoutParams(match, match))
         }
         hero.addView(gaugeCard, LinearLayout.LayoutParams(dp(150), dp(150)).apply {
-            gravity = Gravity.CENTER_VERTICAL
+            gravity = Gravity.TOP
             marginStart = dp(12)
         })
         speedWarningView = speedWarning
@@ -405,11 +412,10 @@ fun buildHomeContent(
 
     // Weather (v1.1.0): off by default, manual city only, keyless Open-Meteo.
     // Loads the disk cache first so it never flashes empty, then refreshes in
-    // the background at most every 30 min. Rendered as a compact inline strip
-    // inside the clock column (v1.4.0) instead of a full-width card so it no
-    // longer pushes the hero down when notifications/media are also on. The
-    // temperature keeps a minimum width and auto-shrinks so long values like
-    // "-12.5°C" or "104°F" never clip.
+    // the background at most every 30 min. Its own card stacked directly
+    // below the clock card (v1.5.4) so the clock hugs the top edge and the
+    // weather never floats beside it. The temperature keeps a minimum width
+    // and auto-shrinks so long values like "-12.5°C" or "104°F" never clip.
     if (plan.inlineWeather) {
         val weatherPlace = label(13f, colors.textLo, bold = true).apply {
             maxLines = 1
@@ -510,12 +516,13 @@ fun buildHomeContent(
             addView(forecastRow, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(10) })
             addView(attribution, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(6) })
         }
-        hero.addView(weatherCard, LinearLayout.LayoutParams(0, wrap, 3f).apply {
-            gravity = Gravity.CENTER_VERTICAL
-            marginStart = dp(12)
-            marginEnd = if (plan.showGauge) dp(12) else 0
+        clockStack.addView(weatherCard, LinearLayout.LayoutParams(match, wrap).apply {
+            topMargin = dp(12)
         })
     }
+    clockCard.addView(clockCol, LinearLayout.LayoutParams(match, wrap))
+    clockStack.addView(clockCard, LinearLayout.LayoutParams(match, wrap))
+    hero.addView(clockStack, LinearLayout.LayoutParams(0, wrap, plan.clockWeight))
 
     // Notification card (v1.4.1): only when opted in. Hidden entirely when
     // the feed is empty; parked shows up to three rows with app icon, unread

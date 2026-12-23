@@ -643,6 +643,9 @@ class UsbLinkForegroundService : Service() {
         session = null
         if (stopping || wirelessLink == null) return
         wirelessLog.log("wireless session ended: $reason")
+        if (reason.equals("stopped by user", ignoreCase = true)) {
+            wirelessLog.log("wireless session ended with a generic stop reason while the link was still active")
+        }
         val host = carHost ?: return
         startWirelessSession()
         sendHello(host.first, host.second)

@@ -5,10 +5,13 @@ import android.os.Handler
 import android.os.Looper
 import androidx.preference.PreferenceManager
 import app.x3pro.R
+import app.x3pro.i18n.AppLanguage
 import app.x3pro.net.HttpGet
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.net.URLEncoder
+import java.text.DateFormatSymbols
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
@@ -34,24 +37,66 @@ object WeatherCard {
     const val MIN_REFRESH_MS = 30 * 60 * 1000L
     private const val CACHE_FILE = "weather_cache.json"
 
+    data class ForecastDay(
+        val isoDate: String,
+        val weatherCode: Int,
+        val maxTemperature: String,
+        val minTemperature: String,
+    ) {
+        fun dayLabel(context: Context): String = runCatching {
+            val lang = AppLanguage.locale(context)
+            val names = DateFormatSymbols.getInstance(lang).shortWeekdays
+            val day = java.time.LocalDate.parse(isoDate).dayOfWeek.value % 7 + 1
+            names[day].orEmpty().replaceFirstChar {
+                if (it.isLowerCase()) it.titlecase(lang) else it.toString()
+            }
+        }.getOrElse { isoDate }
+
+        fun summary(context: Context): String =
+            context.getString(R.string.car_weather_forecast_format, maxTemperature, minTemperature)
+    }
+
     data class Snapshot(
         val label: String,
         val temperature: String,
+        val condition: String,
+        val todayHigh: String,
+        val todayLow: String,
+        val isDay: Boolean,
         val updatedAt: Long,
         val stale: Boolean,
         val loading: Boolean,
+        val forecast: List<ForecastDay>,
     )
 
     /** Pure cache record: no Context, so it is unit-testable on the JVM. */
     data class CacheEntry(
         val label: String,
         val temperature: String,
+        val condition: String,
+        val todayHigh: String,
+        val todayLow: String,
+        val isDay: Boolean,
         val updatedAt: Long,
+        val forecast: List<ForecastDay>,
     ) {
         fun toJson(): String = JSONObject()
             .put("label", label)
             .put("temperature", temperature)
+            .put("condition", condition)
+            .put("todayHigh", todayHigh)
+            .put("todayLow", todayLow)
+            .put("isDay", isDay)
             .put("updatedAt", updatedAt)
+            .put("forecast", JSONArray().apply {
+                forecast.forEach {
+                    put(JSONObject()
+                        .put("isoDate", it.isoDate)
+                        .put("weatherCode", it.weatherCode)
+                        .put("maxTemperature", it.maxTemperature)
+                        .put("minTemperature", it.minTemperature))
+                }
+            })
             .toString()
 
         companion object {
@@ -60,16 +105,45 @@ object WeatherCard {
                 CacheEntry(
                     label = obj.getString("label"),
                     temperature = obj.getString("temperature"),
+                    condition = obj.optString("condition", ""),
+                    todayHigh = obj.optString("todayHigh", ""),
+                    todayLow = obj.optString("todayLow", ""),
+                    isDay = obj.optBoolean("isDay", true),
                     updatedAt = obj.getLong("updatedAt"),
+                    forecast = obj.optJSONArray("forecast").toForecastDays(),
                 )
             }.getOrNull()
+
+            private fun JSONArray?.toForecastDays(): List<ForecastDay> {
+                if (this == null) return emptyList()
+                return buildList {
+                    for (i in 0 until length()) {
+                        val item = optJSONObject(i) ?: continue
+                        add(
+                            ForecastDay(
+                                isoDate = item.getString("isoDate"),
+                                weatherCode = item.optInt("weatherCode", -1),
+                                maxTemperature = item.getString("maxTemperature"),
+                                minTemperature = item.getString("minTemperature"),
+                            )
+                        )
+                    }
+                }
+            }
         }
     }
 
+    private data class FetchResult(
+        val place: String,
+        val temperature: String,
+        val condition: String,
+        val todayHigh: String,
+        val todayLow: String,
+        val isDay: Boolean,
+        val forecast: List<ForecastDay>,
+    )
+
     @Volatile private var latest: Snapshot? = null
-    // Atomic check-and-set, not a bare Boolean: two refresh() calls landing
-    // together used to both pass a plain `if (inFlight)` and start duplicate
-    // fetch threads.
     private val inFlight = AtomicBoolean(false)
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -86,8 +160,7 @@ object WeatherCard {
 
     /** Loads the disk cache into memory; safe to call repeatedly. */
     fun loadCache(context: Context) {
-        val entry = readCache(context) ?: return
-        latest = Snapshot(entry.label, entry.temperature, entry.updatedAt, stale = false, loading = false)
+        latest = readCache(context)?.toSnapshot(stale = false, loading = false)
     }
 
     /** Drops the in-memory and disk caches (used when the city or units change). */
@@ -101,47 +174,72 @@ object WeatherCard {
         val city = city(context)
         val units = units(context)
         if (city.isBlank()) {
-            latest = Snapshot(context.getString(R.string.car_weather_need_city), "", 0L, stale = false, loading = false)
+            latest = Snapshot(
+                label = context.getString(R.string.car_weather_need_city),
+                temperature = "",
+                condition = "",
+                todayHigh = "",
+                todayLow = "",
+                isDay = true,
+                updatedAt = 0L,
+                stale = false,
+                loading = false,
+                forecast = emptyList(),
+            )
             inFlight.set(false)
             mainHandler.post(onDone)
             return
         }
-        val cached = latest ?: readCache(context)?.let {
-            Snapshot(it.label, it.temperature, it.updatedAt, stale = false, loading = false)
-        }
+        val cached = latest ?: readCache(context)?.toSnapshot(stale = false, loading = false)
         if (cached != null && System.currentTimeMillis() - cached.updatedAt < MIN_REFRESH_MS && !cached.stale) {
             latest = cached
             inFlight.set(false)
             mainHandler.post(onDone)
             return
         }
-        latest = cached?.copy(loading = true) ?: Snapshot("", "", 0L, stale = false, loading = true)
+        latest = cached?.copy(loading = true) ?: Snapshot(
+            label = "",
+            temperature = "",
+            condition = "",
+            todayHigh = "",
+            todayLow = "",
+            isDay = true,
+            updatedAt = 0L,
+            stale = false,
+            loading = true,
+            forecast = emptyList(),
+        )
         Thread {
             try {
-                val result = runCatching { fetch(city, units) }
+                val result = runCatching { fetch(context, city, units) }
                 latest = result.fold(
-                    onSuccess = { (place, temp) ->
-                        val entry = CacheEntry(place, temp, System.currentTimeMillis())
+                    onSuccess = {
+                        val entry = CacheEntry(
+                            label = it.place,
+                            temperature = it.temperature,
+                            condition = it.condition,
+                            todayHigh = it.todayHigh,
+                            todayLow = it.todayLow,
+                            isDay = it.isDay,
+                            updatedAt = System.currentTimeMillis(),
+                            forecast = it.forecast,
+                        )
                         writeCache(context, entry)
-                        Snapshot(entry.label, entry.temperature, entry.updatedAt, stale = false, loading = false)
+                        entry.toSnapshot(stale = false, loading = false)
                     },
                     onFailure = {
-                        // Offline in the car is normal: keep showing the last good
-                        // value, flagged stale, instead of blanking the card.
                         cached?.copy(stale = true, loading = false)
-                            ?: Snapshot(city, "", 0L, stale = true, loading = false)
+                            ?: Snapshot(city, "", "", "", "", true, 0L, stale = true, loading = false, forecast = emptyList())
                     },
                 )
             } finally {
                 inFlight.set(false)
-                // The callback updates TextViews, so it must run on the main
-                // thread -- never on the fetch thread's finally block.
                 mainHandler.post(onDone)
             }
         }.start()
     }
 
-    private fun fetch(city: String, units: String): Pair<String, String> {
+    private fun fetch(context: Context, city: String, units: String): FetchResult {
         val geoUrl = "https://geocoding-api.open-meteo.com/v1/search" +
             "?name=${URLEncoder.encode(city, "UTF-8")}&count=1&format=json"
         val first = JSONObject(download(geoUrl))
@@ -152,15 +250,65 @@ object WeatherCard {
         val country = first.optString("country", "")
         val imperial = units == "imperial"
         val weatherUrl = "https://api.open-meteo.com/v1/forecast" +
-            "?latitude=$lat&longitude=$lon&current=temperature_2m" +
+            "?latitude=$lat&longitude=$lon" +
+            "&current=temperature_2m,weather_code,is_day" +
+            "&daily=weather_code,temperature_2m_max,temperature_2m_min" +
+            "&forecast_days=4" +
             "&temperature_unit=" + if (imperial) "fahrenheit" else "celsius" +
             "&timezone=auto"
-        val current = JSONObject(download(weatherUrl)).optJSONObject("current") ?: error("no weather data")
+        val weather = JSONObject(download(weatherUrl))
+        val current = weather.optJSONObject("current") ?: error("no weather data")
+        val daily = weather.optJSONObject("daily") ?: error("no forecast data")
         val temp = current.optDouble("temperature_2m")
         if (temp.isNaN()) error("no temperature")
+        val currentCode = current.optInt("weather_code", -1)
+        val isDay = current.optInt("is_day", 1) != 0
+        val times = daily.optJSONArray("time") ?: error("no forecast dates")
+        val codes = daily.optJSONArray("weather_code") ?: error("no forecast codes")
+        val highs = daily.optJSONArray("temperature_2m_max") ?: error("no forecast highs")
+        val lows = daily.optJSONArray("temperature_2m_min") ?: error("no forecast lows")
         val place = if (country.isBlank()) name else "$name, $country"
-        return place to formatTemperature(temp, imperial)
+        val forecast = buildList {
+            val count = minOf(times.length(), codes.length(), highs.length(), lows.length())
+            for (i in 1 until minOf(count, 4)) {
+                val high = highs.optDouble(i)
+                val low = lows.optDouble(i)
+                if (high.isNaN() || low.isNaN()) continue
+                add(
+                    ForecastDay(
+                        isoDate = times.getString(i),
+                        weatherCode = codes.optInt(i, -1),
+                        maxTemperature = formatTemperature(high, imperial),
+                        minTemperature = formatTemperature(low, imperial),
+                    )
+                )
+            }
+        }
+        val todayHigh = highs.optDouble(0)
+        val todayLow = lows.optDouble(0)
+        return FetchResult(
+            place = place,
+            temperature = formatTemperature(temp, imperial),
+            condition = describeWeatherCode(context, currentCode),
+            todayHigh = if (todayHigh.isNaN()) "" else formatTemperature(todayHigh, imperial),
+            todayLow = if (todayLow.isNaN()) "" else formatTemperature(todayLow, imperial),
+            isDay = isDay,
+            forecast = forecast,
+        )
     }
+
+    private fun CacheEntry.toSnapshot(stale: Boolean, loading: Boolean) = Snapshot(
+        label = label,
+        temperature = temperature,
+        condition = condition,
+        todayHigh = todayHigh,
+        todayLow = todayLow,
+        isDay = isDay,
+        updatedAt = updatedAt,
+        stale = stale,
+        loading = loading,
+        forecast = forecast,
+    )
 
     private fun download(url: String): String =
         HttpGet.text(url, connectMs = 8_000, readMs = 12_000, maxBytes = 256 * 1024)
@@ -179,7 +327,6 @@ object WeatherCard {
         }
     }
 
-    /** Locale-neutral ("12.5") so °C/°F readings stay readable in every locale. */
     internal fun formatTemperature(value: Double, imperial: Boolean): String {
         val rounded = if (value - value.toLong().toDouble() >= 0.0) {
             Math.round(value * 10) / 10.0
@@ -188,5 +335,18 @@ object WeatherCard {
         }
         val text = if (rounded % 1.0 == 0.0) rounded.toLong().toString() else rounded.toString()
         return "$text°" + if (imperial) "F" else "C"
+    }
+
+    internal fun describeWeatherCode(context: Context, code: Int): String = when (code) {
+        0 -> context.getString(R.string.car_weather_code_clear)
+        1 -> context.getString(R.string.car_weather_code_mostly_clear)
+        2 -> context.getString(R.string.car_weather_code_partly_cloudy)
+        3 -> context.getString(R.string.car_weather_code_overcast)
+        45, 48 -> context.getString(R.string.car_weather_code_fog)
+        51, 53, 55, 56, 57 -> context.getString(R.string.car_weather_code_drizzle)
+        61, 63, 65, 66, 67, 80, 81, 82 -> context.getString(R.string.car_weather_code_rain)
+        71, 73, 75, 77, 85, 86 -> context.getString(R.string.car_weather_code_snow)
+        95, 96, 99 -> context.getString(R.string.car_weather_code_thunder)
+        else -> context.getString(R.string.car_weather_code_unknown)
     }
 }

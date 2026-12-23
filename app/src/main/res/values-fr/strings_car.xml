@@ -23,6 +23,17 @@
     <string name="car_weather_enable_hint">Définissez une ville météo dans les réglages</string>
     <string name="car_weather_loading">Chargement de la météo…</string>
     <string name="car_weather_stale">Hors ligne — dernières données</string>
+    <string name="car_weather_forecast_format">Max. %1$s · min. %2$s</string>
+    <string name="car_weather_code_clear">Ciel dégagé</string>
+    <string name="car_weather_code_mostly_clear">Peu nuageux</string>
+    <string name="car_weather_code_partly_cloudy">Partiellement nuageux</string>
+    <string name="car_weather_code_overcast">Couvert</string>
+    <string name="car_weather_code_fog">Brouillard</string>
+    <string name="car_weather_code_drizzle">Bruine</string>
+    <string name="car_weather_code_rain">Pluie</string>
+    <string name="car_weather_code_snow">Neige</string>
+    <string name="car_weather_code_thunder">Orage</string>
+    <string name="car_weather_code_unknown">Météo</string>
 
     <string name="car_hijri_date">%1$d %2$s %3$d H</string>
     <string-array name="car_hijri_months">

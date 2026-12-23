@@ -23,6 +23,17 @@
     <string name="car_weather_enable_hint">حدد مدينة الطقس في الإعدادات</string>
     <string name="car_weather_loading">جارٍ تحميل الطقس…</string>
     <string name="car_weather_stale">غير متصل — آخر بيانات</string>
+    <string name="car_weather_forecast_format">العظمى %1$s · الصغرى %2$s</string>
+    <string name="car_weather_code_clear">صحو</string>
+    <string name="car_weather_code_mostly_clear">صحو غالبًا</string>
+    <string name="car_weather_code_partly_cloudy">غائم جزئيًا</string>
+    <string name="car_weather_code_overcast">غائم</string>
+    <string name="car_weather_code_fog">ضباب</string>
+    <string name="car_weather_code_drizzle">رذاذ</string>
+    <string name="car_weather_code_rain">مطر</string>
+    <string name="car_weather_code_snow">ثلج</string>
+    <string name="car_weather_code_thunder">عاصفة رعدية</string>
+    <string name="car_weather_code_unknown">الطقس</string>
 
     <string name="car_hijri_date">%1$d %2$s %3$d هـ</string>
     <string-array name="car_hijri_months">

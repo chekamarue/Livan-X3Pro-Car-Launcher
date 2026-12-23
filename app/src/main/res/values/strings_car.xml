@@ -23,6 +23,17 @@
     <string name="car_weather_enable_hint">Set a weather city in Settings</string>
     <string name="car_weather_loading">Loading weather…</string>
     <string name="car_weather_stale">Offline — showing last data</string>
+    <string name="car_weather_forecast_format">High %1$s · low %2$s</string>
+    <string name="car_weather_code_clear">Clear</string>
+    <string name="car_weather_code_mostly_clear">Mostly clear</string>
+    <string name="car_weather_code_partly_cloudy">Partly cloudy</string>
+    <string name="car_weather_code_overcast">Overcast</string>
+    <string name="car_weather_code_fog">Fog</string>
+    <string name="car_weather_code_drizzle">Drizzle</string>
+    <string name="car_weather_code_rain">Rain</string>
+    <string name="car_weather_code_snow">Snow</string>
+    <string name="car_weather_code_thunder">Thunderstorm</string>
+    <string name="car_weather_code_unknown">Weather</string>
 
     <string name="car_hijri_date">%1$d %2$s %3$d AH</string>
     <string-array name="car_hijri_months">

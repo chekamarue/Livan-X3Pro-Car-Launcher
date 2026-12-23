@@ -13,7 +13,7 @@ X3Pro runs on the Android phone. It creates a local Android Auto receiver sessio
 - **Build target:** Android 14 (API 34).
 - **License:** GPL-3.0.
 - **CI:** GitHub Actions runs unit tests, debug build, and tagged release build.
-- **Current version:** 1.5.1 (versionCode 23).
+- **Current version:** 1.5.2 (versionCode 24).
 
 ## What it does
 
@@ -25,6 +25,13 @@ X3Pro runs on the Android phone. It creates a local Android Auto receiver sessio
 - **Optional phone integration** — opt-in notification feed, parked-only WhatsApp TTS read-aloud, favorite contacts dial tile, and media-session transport controls.
 - **Diagnostics** — local connection diagnostics, protocol logging, performance counters, diagnostic bundle export, and hardware test documentation.
 - **Internationalization** — English, French, and Arabic strings, including Arabic RTL.
+
+### 1.5.2 update
+- Reworked the under-clock weather card into a richer today + 3-day forecast card while keeping it optional, manual-city, keyless Open-Meteo, cached offline, and attributed on-screen.
+- The weather fetch now uses Open-Meteo geocoding plus current `temperature_2m`, `weather_code`, `is_day`, and daily `weather_code`, `temperature_2m_max`, `temperature_2m_min` for the next 3 days.
+- Added localized weather-condition labels and day-name forecast chips for English, French, and Arabic.
+- App launch now auto-connects to the saved wireless car through the existing service path; **Connect wirelessly** only opens the picker when no car is saved.
+- Added extra wireless end-state logging so post-connect generic failures preserve better evidence instead of only looking like a user stop.
 
 ### 1.5.1 update
 - Fixed the Android Auto microphone foreground-service crash by declaring the `FOREGROUND_SERVICE_MICROPHONE` permission that the existing microphone service type already required.
@@ -157,11 +164,12 @@ The app walks you through this the first time:
    **Version** ten times.
 3. In the app, tap **Start head unit server**.
 4. Connect:
-   - **Wireless:** tap **Connect wirelessly**, pick your car, and keep the car
+   - **Wireless:** the first time, tap **Connect wirelessly**, pick your car, and keep the car
      screen on its phone-link page.
+   - **Wireless after saving a car:** just open X3Pro and it reconnects to the saved car automatically; if that saved car is no longer found, X3Pro clears it and opens the picker again.
    - **Cable:** plug the phone into the car and choose X3Pro (and *Always*).
 
-Every drive after that: plug in, or open X3Pro and it finds your car.
+Every drive after that: plug in, or open X3Pro and it reconnects to your saved wireless car.
 
 ## Ground rules
 

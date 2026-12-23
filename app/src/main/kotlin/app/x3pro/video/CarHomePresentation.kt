@@ -409,26 +409,26 @@ fun buildHomeContent(
     // temperature keeps a minimum width and auto-shrinks so long values like
     // "-12.5°C" or "104°F" never clip.
     if (plan.inlineWeather) {
-        val weatherColumn = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        val weatherTitle = label(13f, colors.textLo, bold = true).apply {
+        val weatherPlace = label(13f, colors.textLo, bold = true).apply {
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
         }
-        val weatherTemp = label(22f, colors.text, bold = true).apply {
+        val weatherTemp = label(28f, colors.text, bold = true).apply {
             maxLines = 1
-            gravity = Gravity.END or Gravity.CENTER_VERTICAL
-            setAutoSizeTextTypeUniformWithConfiguration(16, 22, 1, TypedValue.COMPLEX_UNIT_SP)
-            minWidth = dp(72)
+            setAutoSizeTextTypeUniformWithConfiguration(18, 28, 1, TypedValue.COMPLEX_UNIT_SP)
             includeFontPadding = false
         }
-        val weatherRow = LinearLayout(context).apply {
+        val weatherCondition = label(14f, colors.textLo).apply {
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+        }
+        val weatherRange = label(13f, colors.textLo).apply {
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+        }
+        val forecastRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            addView(weatherTitle, LinearLayout.LayoutParams(wrap, wrap))
-            addView(weatherTemp, LinearLayout.LayoutParams(wrap, wrap).apply { marginStart = dp(12) })
         }
         val attribution = label(9f, colors.textLo).apply {
             text = WeatherCard.ATTRIBUTION
@@ -436,10 +436,44 @@ fun buildHomeContent(
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
         }
+        fun forecastChip(day: WeatherCard.ForecastDay, accent: Int): LinearLayout {
+            val title = label(12f, colors.text, bold = true).apply {
+                text = day.dayLabel(context)
+                gravity = Gravity.CENTER_HORIZONTAL
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+            }
+            val cond = label(11f, colors.textLo).apply {
+                text = WeatherCard.describeWeatherCode(context, day.weatherCode)
+                gravity = Gravity.CENTER_HORIZONTAL
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+            }
+            val range = label(11f, colors.textLo).apply {
+                text = day.summary(context)
+                gravity = Gravity.CENTER_HORIZONTAL
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+            }
+            return LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(14).toFloat()
+                    setColor(colors.cardHi)
+                    setStroke(dp(1), accent)
+                }
+                setPadding(dp(10), dp(8), dp(10), dp(8))
+                addView(title, LinearLayout.LayoutParams(match, wrap))
+                addView(cond, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(2) })
+                addView(range, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(2) })
+            }
+        }
         fun refreshWeather() {
             val city = WeatherCard.city(context)
             val snapshot = WeatherCard.snapshot()
-            weatherTitle.text = when {
+            val accent = if (snapshot?.isDay == false) mix(colors.accent, colors.textLo, 0.45f) else mix(colors.accent, colors.positive, 0.3f)
+            weatherPlace.text = when {
                 city.isBlank() -> context.getString(R.string.car_weather_need_city)
                 snapshot == null -> context.getString(R.string.car_weather_enable_hint)
                 snapshot.loading -> context.getString(R.string.car_weather_loading)
@@ -447,20 +481,34 @@ fun buildHomeContent(
                 else -> snapshot.label
             }
             weatherTemp.text = snapshot?.temperature.orEmpty()
+            weatherCondition.text = snapshot?.condition.orEmpty()
+            weatherRange.text = if (snapshot == null || snapshot.todayHigh.isBlank() || snapshot.todayLow.isBlank()) {
+                ""
+            } else {
+                context.getString(R.string.car_weather_forecast_format, snapshot.todayHigh, snapshot.todayLow)
+            }
+            forecastRow.removeAllViews()
+            snapshot?.forecast?.forEachIndexed { index, day ->
+                forecastRow.addView(forecastChip(day, accent), LinearLayout.LayoutParams(0, wrap, 1f).apply {
+                    if (index > 0) marginStart = dp(8)
+                })
+            }
         }
         WeatherCard.loadCache(context)
         refreshWeather()
         WeatherCard.refresh(context) { refreshWeather() }
-        weatherColumn.addView(weatherRow)
-        weatherColumn.addView(attribution, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(2) })
         val weatherCard = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
+            orientation = LinearLayout.VERTICAL
             background = compactCard()
-            setPadding(dp(12), dp(8), dp(12), dp(8))
-            addView(weatherColumn, LinearLayout.LayoutParams(wrap, wrap))
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            addView(weatherPlace, LinearLayout.LayoutParams(match, wrap))
+            addView(weatherTemp, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(4) })
+            addView(weatherCondition, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(2) })
+            addView(weatherRange, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(2) })
+            addView(forecastRow, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(10) })
+            addView(attribution, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(6) })
         }
-        hero.addView(weatherCard, LinearLayout.LayoutParams(wrap, wrap).apply {
+        hero.addView(weatherCard, LinearLayout.LayoutParams(0, wrap, 3f).apply {
             gravity = Gravity.CENTER_VERTICAL
             marginStart = dp(12)
             marginEnd = if (plan.showGauge) dp(12) else 0

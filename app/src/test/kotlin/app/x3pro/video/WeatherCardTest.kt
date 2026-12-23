@@ -9,7 +9,20 @@ class WeatherCardTest {
 
     @Test
     fun cacheEntryRoundTripsThroughJson() {
-        val entry = WeatherCard.CacheEntry("Rabat, MA", "21.5°C", 1_700_000_000_000L)
+        val entry = WeatherCard.CacheEntry(
+            label = "Rabat, MA",
+            temperature = "21.5°C",
+            condition = "Clear",
+            todayHigh = "24°C",
+            todayLow = "14°C",
+            isDay = true,
+            updatedAt = 1_700_000_000_000L,
+            forecast = listOf(
+                WeatherCard.ForecastDay("2026-12-24", 0, "23°C", "13°C"),
+                WeatherCard.ForecastDay("2026-12-25", 3, "21°C", "12°C"),
+                WeatherCard.ForecastDay("2026-12-26", 61, "18°C", "10°C"),
+            ),
+        )
         val restored = WeatherCard.CacheEntry.fromJson(entry.toJson())
         assertEquals(entry, restored)
     }

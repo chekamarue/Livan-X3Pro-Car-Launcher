@@ -79,7 +79,9 @@ class MainActivity : androidx.activity.ComponentActivity() {
         when (intent?.action) {
             ACTION_CONNECT -> handleConnectIntent(intent)
             UsbManager.ACTION_USB_ACCESSORY_ATTACHED -> maybeAutoStartOnAttach(intent)
-            null -> maybeAutoStartSavedWireless() // regular launch
+            // Regular launch: launcher taps deliver ACTION_MAIN (not null),
+            // so both must trigger the saved-car auto-start.
+            null, Intent.ACTION_MAIN -> maybeAutoStartSavedWireless()
             else -> maybeStartAaTls(intent)
         }
         if (intent?.action != UsbManager.ACTION_USB_ACCESSORY_ATTACHED &&

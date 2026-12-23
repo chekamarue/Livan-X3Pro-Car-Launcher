@@ -171,6 +171,11 @@ fun HomeScreen(actions: HomeActions) {
 @Composable
 private fun DashboardStatusCard(snapshot: ConnectionSnapshot, onConnect: () -> Unit) {
     val ui = statusUi(snapshot)
+    // Fall back to the saved car so the card names the car on a fresh launch,
+    // before any connection attempt has populated the in-memory snapshot.
+    val context = LocalContext.current
+    val savedCarName = remember(snapshot) { app.x3pro.settings.AppSettings.wirelessCar(context)?.name }
+    val displayCar = snapshot.carName ?: savedCarName ?: stringResource(R.string.ui_status_your_car)
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(26.dp),
@@ -197,7 +202,7 @@ private fun DashboardStatusCard(snapshot: ConnectionSnapshot, onConnect: () -> U
             ) {
                 Icon(IconCar, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.size(8.dp))
-                Text(snapshot.carName ?: stringResource(R.string.ui_status_your_car), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+                Text(displayCar, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
                 Text(if (snapshot.phase == ConnectionPhase.STREAMING) stringResource(R.string.ui_dashboard_connected) else stringResource(R.string.ui_dashboard_ready), color = ui.color, style = MaterialTheme.typography.labelMedium)
             }
             if (snapshot.phase != ConnectionPhase.STREAMING) {

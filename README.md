@@ -13,7 +13,7 @@ X3Pro runs on the Android phone. It creates a local Android Auto receiver sessio
 - **Build target:** Android 14 (API 34).
 - **License:** GPL-3.0.
 - **CI:** GitHub Actions runs unit tests, debug build, and tagged release build.
-- **Current version:** 1.5.5 (versionCode 27).
+- **Current version:** 1.5.6 (versionCode 28).
 
 ## What it does
 
@@ -25,6 +25,9 @@ X3Pro runs on the Android phone. It creates a local Android Auto receiver sessio
 - **Optional phone integration** — opt-in notification feed, parked-only WhatsApp TTS read-aloud, favorite contacts dial tile, and media-session transport controls.
 - **Diagnostics** — local connection diagnostics, protocol logging, performance counters, diagnostic bundle export, and hardware test documentation.
 - **Internationalization** — English, French, and Arabic strings, including Arabic RTL.
+
+### 1.5.6 update
+- Fixed saved-car auto-connect never starting on a normal launcher tap: `MainActivity` only auto-started when the launch intent had no action, but launcher taps deliver `ACTION_MAIN`. The home card now also shows the saved car's name immediately on launch instead of the generic "your car" fallback.
 
 ### 1.5.5 update
 - Fixed fresh-launch auto-connect deleting the saved car: a launch auto-start now searches for the full 2-minute window instead of 30 s, and a launch miss no longer erases the saved car or pops the manual picker. Manual saved-car attempts still drop a dead entry and open the picker.

@@ -108,6 +108,7 @@ class UsbLinkForegroundService : Service() {
     private var reconnectUntil = 0L
     private var wirelessStreamed = false
     private var wirelessAutoReconnect = false
+    private var wirelessLaunchAutostart = false
     private var wirelessTimeout: Runnable? = null
 
     private val stateListener: (ConnectionSnapshot) -> Unit = { updateNotification(it) }
@@ -155,6 +156,7 @@ class UsbLinkForegroundService : Service() {
                 // The saved-car path always sets this explicitly; a null address is
                 // only accepted as a legacy service restart fallback.
                 wirelessAutoReconnect = intent.getBooleanExtra(EXTRA_AUTO_RECONNECT, address == null && AppSettings.wirelessCar(this) != null)
+                wirelessLaunchAutostart = intent.getBooleanExtra(EXTRA_LAUNCH_AUTOSTART, false)
                 beginWireless(if (address != null) RememberedCar(name ?: address, address) else AppSettings.wirelessCar(this))
             }
             ACTION_PROJECTION_GRANTED -> onProjectionGranted(intent)
@@ -534,7 +536,12 @@ class UsbLinkForegroundService : Service() {
         }
         startWirelessSession()
         wirelessLink = WirelessLink(this, wirelessLog, wirelessListener).also { it.scan() }
-        armWirelessTimeout(SEARCH_TIMEOUT_MS) { endWireless(WirelessPhase.NOT_FOUND) }
+        // Launch auto-starts get the full reconnect window: the car often
+        // isn't paired yet in the first 30 s, and expiring early deleted the
+        // saved car. Manual picks keep the short timeout so a bad tap fails fast.
+        armWirelessTimeout(if (wirelessLaunchAutostart) RECONNECT_WINDOW_MS else SEARCH_TIMEOUT_MS) {
+            endWireless(WirelessPhase.NOT_FOUND)
+        }
     }
 
     private fun startWirelessForeground() {
@@ -653,7 +660,10 @@ class UsbLinkForegroundService : Service() {
 
     private fun endWireless(phase: WirelessPhase) {
         wirelessLog.log("wireless ended: $phase")
-        if (wirelessAutoReconnect && phase == WirelessPhase.NOT_FOUND) {
+        if (wirelessAutoReconnect && phase == WirelessPhase.NOT_FOUND && !wirelessLaunchAutostart) {
+            // Only a manual saved-car attempt (started from the picker, not a
+            // fresh app launch) drops the entry and opens the picker. A launch
+            // auto-start keeps the saved car so the next launch can try again.
             wirelessAutoReconnect = false
             AppSettings.setWirelessCar(this, null)
             startActivity(Intent(this, app.x3pro.NearbyCarsActivity::class.java)
@@ -710,6 +720,7 @@ class UsbLinkForegroundService : Service() {
         const val EXTRA_CAR_ADDRESS = "car_address"
         const val EXTRA_CAR_NAME = "car_name"
         const val EXTRA_AUTO_RECONNECT = "auto_reconnect"
+        const val EXTRA_LAUNCH_AUTOSTART = "launch_autostart"
         const val EXTRA_MANUAL_PICKER = "manual_picker"
 
         /** Inside the reconnect window a failed attempt retries; otherwise it ends as FAILED. */

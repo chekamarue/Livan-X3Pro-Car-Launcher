@@ -250,6 +250,7 @@ class MainActivity : androidx.activity.ComponentActivity() {
             .putExtra(UsbLinkForegroundService.EXTRA_CAR_ADDRESS, car.address)
             .putExtra(UsbLinkForegroundService.EXTRA_CAR_NAME, car.name)
             .putExtra(UsbLinkForegroundService.EXTRA_AUTO_RECONNECT, true)
+            .putExtra(UsbLinkForegroundService.EXTRA_LAUNCH_AUTOSTART, true)
         startForegroundService(serviceIntent)
     }
 

@@ -128,6 +128,16 @@
     <string name="ui_dashboard_footer">Designed for a simpler, safer drive</string>
     <string name="ui_dashboard_connected">Connected</string>
     <string name="ui_dashboard_ready">Ready</string>
+    <string name="ui_diag_open_inspector">Open head unit inspector</string>
+    <string name="ui_diag_run_checks">Run checks again</string>
+    <string name="ui_diag_share_log">Share diagnostic log</string>
+    <string name="ui_diag_clear_log">Clear diagnostic log</string>
+    <string name="ui_diag_open_aa_settings">Open Android Auto settings</string>
+    <string name="ui_diag_no_log">No diagnostic log is available yet</string>
+    <string name="ui_diag_share_chooser">Share X3Pro diagnostic log</string>
+    <string name="ui_diag_share_failed">Could not open the share sheet: %1$s</string>
+    <string name="ui_diag_log_cleared">Diagnostic log cleared</string>
+    <string name="ui_diag_clear_failed">Could not clear the diagnostic log: %1$s</string>
 
     <!-- Developer tools -->
     <string name="ui_dev_export_log">Export latest log</string>

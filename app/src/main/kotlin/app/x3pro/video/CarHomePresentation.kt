@@ -389,6 +389,8 @@ fun buildHomeContent(
         val gaugeCard = FrameLayout(context).apply {
             background = compactCard()
             setPadding(dp(10), dp(10), dp(10), dp(10))
+            isClickable = false
+            isFocusable = false
             addView(gauge, FrameLayout.LayoutParams(match, match))
         }
         hero.addView(gaugeCard, LinearLayout.LayoutParams(dp(150), dp(150)).apply {

@@ -123,6 +123,16 @@
     <string name="ui_dashboard_footer">Conçu pour une conduite plus simple et plus sûre</string>
     <string name="ui_dashboard_connected">Connecté</string>
     <string name="ui_dashboard_ready">Prêt</string>
+    <string name="ui_diag_open_inspector">Ouvrir l\'inspecteur d\'unité principale</string>
+    <string name="ui_diag_run_checks">Relancer les vérifications</string>
+    <string name="ui_diag_share_log">Partager le journal de diagnostic</string>
+    <string name="ui_diag_clear_log">Effacer le journal de diagnostic</string>
+    <string name="ui_diag_open_aa_settings">Ouvrir les paramètres Android Auto</string>
+    <string name="ui_diag_no_log">Aucun journal de diagnostic n\'est encore disponible</string>
+    <string name="ui_diag_share_chooser">Partager le journal de diagnostic X3Pro</string>
+    <string name="ui_diag_share_failed">Impossible d\'ouvrir le partage : %1$s</string>
+    <string name="ui_diag_log_cleared">Journal de diagnostic effacé</string>
+    <string name="ui_diag_clear_failed">Impossible d\'effacer le journal de diagnostic : %1$s</string>
 
     <!-- Developer tools -->
     <string name="ui_dev_export_log">Exporter le dernier journal</string>

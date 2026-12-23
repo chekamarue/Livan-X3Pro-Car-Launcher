@@ -179,8 +179,9 @@
     <string name="set_dyn_remove_key_title">Remove API Key</string>
     <string name="set_dyn_show_key">Show</string>
     <string name="set_dyn_hide_key">Hide</string>
-    <string name="set_dyn_copy_key">Copy</string>
-    <string name="set_dyn_key_copied">Pixabay API key copied</string>
+    <string name="set_dyn_paste_key">Paste</string>
+    <string name="set_dyn_key_pasted">Pixabay API key pasted</string>
+    <string name="set_dyn_key_paste_empty">Clipboard is empty</string>
     <string name="set_dyn_toast_refreshing">Downloading wallpapers…</string>
     <string name="set_dyn_toast_refresh_done">Wallpapers updated</string>
     <string name="set_dyn_toast_refresh_failed">Refresh failed — keeping the current wallpapers</string>

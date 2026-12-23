@@ -179,8 +179,9 @@
     <string name="set_dyn_remove_key_title">Supprimer la clé API</string>
     <string name="set_dyn_show_key">Afficher</string>
     <string name="set_dyn_hide_key">Masquer</string>
-    <string name="set_dyn_copy_key">Copier</string>
-    <string name="set_dyn_key_copied">Clé API Pixabay copiée</string>
+    <string name="set_dyn_paste_key">Coller</string>
+    <string name="set_dyn_key_pasted">Clé API Pixabay collée</string>
+    <string name="set_dyn_key_paste_empty">Le presse-papiers est vide</string>
     <string name="set_dyn_toast_refreshing">Téléchargement des fonds…</string>
     <string name="set_dyn_toast_refresh_done">Fonds mis à jour</string>
     <string name="set_dyn_toast_refresh_failed">Échec du rafraîchissement — les fonds actuels sont conservés</string>

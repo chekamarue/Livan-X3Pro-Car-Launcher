@@ -35,3 +35,6 @@ keystore.properties
 
 # Merged diagnostic log exports (contain car/device IDs)
 all-logs-*.log
+
+# In-app diagnostic logs (contain car/device IDs, API-adjacent session data)
+x3pro-*.log

@@ -123,6 +123,16 @@
     <string name="ui_dashboard_footer">مصمم لقيادة أبسط وأكثر أماناً</string>
     <string name="ui_dashboard_connected">متصل</string>
     <string name="ui_dashboard_ready">جاهز</string>
+    <string name="ui_diag_open_inspector">فتح فاحص الوحدة الرئيسية</string>
+    <string name="ui_diag_run_checks">إعادة تشغيل الفحوصات</string>
+    <string name="ui_diag_share_log">مشاركة سجل التشخيص</string>
+    <string name="ui_diag_clear_log">مسح سجل التشخيص</string>
+    <string name="ui_diag_open_aa_settings">فتح إعدادات Android Auto</string>
+    <string name="ui_diag_no_log">لا يوجد سجل تشخيص متاح بعد</string>
+    <string name="ui_diag_share_chooser">مشاركة سجل تشخيص X3Pro</string>
+    <string name="ui_diag_share_failed">تعذّر فتح ورقة المشاركة: %1$s</string>
+    <string name="ui_diag_log_cleared">تم مسح سجل التشخيص</string>
+    <string name="ui_diag_clear_failed">تعذّر مسح سجل التشخيص: %1$s</string>
 
     <!-- Developer tools -->
     <string name="ui_dev_export_log">تصدير آخر سجل</string>

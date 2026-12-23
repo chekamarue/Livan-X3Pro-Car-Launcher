@@ -70,12 +70,13 @@ class ConnectionDiagnosticsActivity : Activity() {
         content.addView(sectionTitle("Device readiness"))
         content.addView(checksView)
 
-        content.addView(actionButton("Open Head Unit Inspector") {
+        content.addView(actionButton(getString(app.x3pro.R.string.ui_diag_open_inspector)) {
             startActivity(Intent(this, HeadUnitInspectorActivity::class.java))
         })
-        content.addView(actionButton("Run checks again") { runChecks() })
-        content.addView(actionButton("Share diagnostic log") { shareLog() })
-        content.addView(actionButton("Open Android Auto settings") {
+        content.addView(actionButton(getString(app.x3pro.R.string.ui_diag_run_checks)) { runChecks() })
+        content.addView(actionButton(getString(app.x3pro.R.string.ui_diag_share_log)) { shareLog() })
+        content.addView(actionButton(getString(app.x3pro.R.string.ui_diag_clear_log)) { clearLog() })
+        content.addView(actionButton(getString(app.x3pro.R.string.ui_diag_open_aa_settings)) {
             val intent = Intent("android.settings.APPLICATION_DETAILS_SETTINGS").apply {
                 data = android.net.Uri.parse("package:com.google.android.projection.gearhead")
             }
@@ -194,12 +195,21 @@ class ConnectionDiagnosticsActivity : Activity() {
             val logger = DiagnosticLogger(applicationContext, "diagnostics")
             val file = logger.latestLogFile()
             if (!file.exists() || file.length() == 0L) {
-                android.widget.Toast.makeText(this, "No diagnostic log is available yet", android.widget.Toast.LENGTH_SHORT).show()
+                android.widget.Toast.makeText(this, getString(app.x3pro.R.string.ui_diag_no_log), android.widget.Toast.LENGTH_SHORT).show()
             } else {
-                startActivity(Intent.createChooser(logger.shareFileIntent(file), "Share X3Pro diagnostic log"))
+                startActivity(Intent.createChooser(logger.shareFileIntent(file), getString(app.x3pro.R.string.ui_diag_share_chooser)))
             }
         }.onFailure {
-            android.widget.Toast.makeText(this, "Could not open the share sheet: ${it.message}", android.widget.Toast.LENGTH_LONG).show()
+            android.widget.Toast.makeText(this, getString(app.x3pro.R.string.ui_diag_share_failed, it.message ?: "?"), android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun clearLog() {
+        runCatching {
+            DiagnosticLogger.clearAll(applicationContext)
+            android.widget.Toast.makeText(this, getString(app.x3pro.R.string.ui_diag_log_cleared), android.widget.Toast.LENGTH_SHORT).show()
+        }.onFailure {
+            android.widget.Toast.makeText(this, getString(app.x3pro.R.string.ui_diag_clear_failed, it.message ?: "?"), android.widget.Toast.LENGTH_LONG).show()
         }
     }
 

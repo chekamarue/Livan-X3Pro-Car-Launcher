@@ -241,7 +241,10 @@ class MainActivity : androidx.activity.ComponentActivity() {
     private fun maybeAutoStartSavedWireless() {
         val car = AppSettings.wirelessCar(this) ?: return
         val snapshot = ConnectionStateHolder.snapshot
-        if (snapshot.link == app.x3pro.connection.CarLink.WIRELESS || snapshot.phase == app.x3pro.connection.ConnectionPhase.STREAMING) return
+        if (snapshot.link == app.x3pro.connection.CarLink.WIRELESS ||
+            (snapshot.phase == app.x3pro.connection.ConnectionPhase.STREAMING &&
+                snapshot.link != app.x3pro.connection.CarLink.NONE)
+        ) return
         val serviceIntent = Intent(this, UsbLinkForegroundService::class.java)
             .setAction(UsbLinkForegroundService.ACTION_START_WIRELESS)
             .putExtra(UsbLinkForegroundService.EXTRA_CAR_ADDRESS, car.address)
@@ -251,10 +254,9 @@ class MainActivity : androidx.activity.ComponentActivity() {
     }
 
     private fun openWireless() {
-        if (AppSettings.wirelessCar(this) == null) {
-            startActivity(Intent(this, NearbyCarsActivity::class.java))
-            return
-        }
-        maybeAutoStartSavedWireless()
+        startActivity(
+            Intent(this, NearbyCarsActivity::class.java)
+                .putExtra(UsbLinkForegroundService.EXTRA_MANUAL_PICKER, true)
+        )
     }
 }

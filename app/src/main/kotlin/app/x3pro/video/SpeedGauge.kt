@@ -37,6 +37,11 @@ class SpeedGauge(
     surfaceColor: Int? = null,
 ) : View(context) {
 
+    init {
+        isClickable = false
+        isFocusable = false
+    }
+
     private val maxKmh = 180f
     private var kmh = 0f
 

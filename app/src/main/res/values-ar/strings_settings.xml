@@ -179,8 +179,9 @@
     <string name="set_dyn_remove_key_title">إزالة مفتاح API</string>
     <string name="set_dyn_show_key">إظهار</string>
     <string name="set_dyn_hide_key">إخفاء</string>
-    <string name="set_dyn_copy_key">نسخ</string>
-    <string name="set_dyn_key_copied">تم نسخ مفتاح Pixabay API</string>
+    <string name="set_dyn_paste_key">لصق</string>
+    <string name="set_dyn_key_pasted">تم لصق مفتاح Pixabay API</string>
+    <string name="set_dyn_key_paste_empty">الحافظة فارغة</string>
     <string name="set_dyn_toast_refreshing">جارٍ تنزيل الخلفيات…</string>
     <string name="set_dyn_toast_refresh_done">تم تحديث الخلفيات</string>
     <string name="set_dyn_toast_refresh_failed">فشل التحديث — الاحتفاظ بالخلفيات الحالية</string>

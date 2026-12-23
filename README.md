@@ -13,7 +13,7 @@ X3Pro runs on the Android phone. It creates a local Android Auto receiver sessio
 - **Build target:** Android 14 (API 34).
 - **License:** GPL-3.0.
 - **CI:** GitHub Actions runs unit tests, debug build, and tagged release build.
-- **Current version:** 1.5.2 (versionCode 24).
+- **Current version:** 1.5.3 (versionCode 25).
 
 ## What it does
 
@@ -25,6 +25,15 @@ X3Pro runs on the Android phone. It creates a local Android Auto receiver sessio
 - **Optional phone integration** — opt-in notification feed, parked-only WhatsApp TTS read-aloud, favorite contacts dial tile, and media-session transport controls.
 - **Diagnostics** — local connection diagnostics, protocol logging, performance counters, diagnostic bundle export, and hardware test documentation.
 - **Internationalization** — English, French, and Arabic strings, including Arabic RTL.
+
+### 1.5.3 update
+- **Connect wirelessly** now always opens the discovery picker so you can pick any nearby car, including switching away from the saved one; saved-car auto-reconnect still happens automatically on app launch.
+- Fixed startup auto-connect bailing out on a stale `STREAMING` snapshot, which could require a manual tap after a previous session.
+- Added a **Clear diagnostic log** action to Connection diagnostics (localized en/fr/ar), so the next capture starts fresh.
+- Replaced the Pixabay API key dialog's Copy button with **Paste** from clipboard (localized en/fr/ar).
+- Made the car-home speed gauge non-clickable/non-focusable so it can't steal taps, and removed an AA-probe stop from the AA surface teardown path that could kill a freshly started session mid-restart.
+- Diagnostics screen action labels are now localized (were hardcoded English).
+- Ignore `x3pro-*.log` diagnostic exports in git (they contain car/device IDs).
 
 ### 1.5.2 update
 - Reworked the under-clock weather card into a richer today + 3-day forecast card while keeping it optional, manual-city, keyless Open-Meteo, cached offline, and attributed on-screen.

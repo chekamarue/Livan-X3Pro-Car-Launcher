@@ -607,18 +607,6 @@ class CarSession(
                     // encoder. An in-place AA restart stays in AA mode and
                     // re-enters direct video from the new presentation.
                     if (display.mode != app.x3pro.video.CarDisplay.Mode.AA) exitDirect()
-                    // Leaving the AA tile (Home/Mirror picked instead) used to
-                    // just detach the video sink, leaving AaSessionProbe's TLS
-                    // connection to the phone's own head-unit-server mode
-                    // sitting open in the background indefinitely. Actually
-                    // end the session so the phone disconnects for real --
-                    // but only when we really left AA mode, not when this is
-                    // just the previous presentation's own teardown mid-restart.
-                    if (display.mode != app.x3pro.video.CarDisplay.Mode.AA &&
-                        app.x3pro.aa.AaSessionProbe.active === myProbe
-                    ) {
-                        myProbe?.stop()
-                    }
                     aaDecoder?.stop()
                     aaDecoder = null
                 }

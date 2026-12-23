@@ -664,14 +664,17 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 orientation = android.widget.LinearLayout.HORIZONTAL
                 addView(input, android.widget.LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                 addView(android.widget.Button(context).apply {
-                    text = getString(R.string.set_dyn_copy_key)
-                    isEnabled = DynamicWallpaper.apiKey(context).isNotBlank()
+                    text = getString(R.string.set_dyn_paste_key)
                     setOnClickListener {
-                        val key = DynamicWallpaper.apiKey(context)
-                        if (key.isBlank()) return@setOnClickListener
                         val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Pixabay API key", key))
-                        Toast.makeText(context, R.string.set_dyn_key_copied, Toast.LENGTH_SHORT).show()
+                        val pasted = clipboard.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString()?.trim().orEmpty()
+                        if (pasted.isBlank()) {
+                            Toast.makeText(context, R.string.set_dyn_key_paste_empty, Toast.LENGTH_SHORT).show()
+                            return@setOnClickListener
+                        }
+                        input.setText(pasted)
+                        input.setSelection(input.text.length)
+                        Toast.makeText(context, R.string.set_dyn_key_pasted, Toast.LENGTH_SHORT).show()
                     }
                 })
                 addView(toggle)

@@ -129,7 +129,7 @@ internal fun overLimit(kmh: Float, limit: Int): Boolean = limit > 0 && kmh > lim
  * warning once the GPS speed exceeds it. Without a limit set it stays hidden.
  */
 @SuppressLint("ViewConstructor")
-class SpeedLimitWarning(context: Context, surfaceColor: Int = Color.parseColor("#16191B")) : LinearLayout(context) {
+class SpeedLimitWarning(context: Context, private val surfaceColor: Int = Color.parseColor("#16191B")) : LinearLayout(context) {
 
     private val pill = TextView(context).apply {
         setTextColor(Color.WHITE)

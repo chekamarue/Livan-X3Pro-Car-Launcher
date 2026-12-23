@@ -208,6 +208,16 @@ fun buildHomeContent(
         addState(intArrayOf(android.R.attr.state_pressed), cardBg(colors.cardPressed, radius))
         addState(intArrayOf(), cardBg(colors.card, radius))
     }
+    // The compact clock/weather cards use the theme's elevated surface, not the
+    // page card color, so the car screen still reads as compact white cards in
+    // Day mode and as a readable raised card in Dark/Dusk/Contrast modes.
+    val infoCard = colors.cardHi
+    val infoEdge = colors.cardEdge
+    fun compactCard() = GradientDrawable().apply {
+        cornerRadius = dp(18).toFloat()
+        setColor(infoCard)
+        setStroke(dp(1), infoEdge)
+    }
     fun gradientBg(orientation: GradientDrawable.Orientation, radius: Float) =
         GradientDrawable(orientation, intArrayOf(
             mix(colors.accent, colors.positive, 0.5f),
@@ -242,7 +252,7 @@ fun buildHomeContent(
     // the clock when enabled, weather renders inline in the clock column,
     // notification rows are capped, and the clock shrinks when strips eat
     // vertical budget (v1.4.0 dashboard overhaul).
-    val split = HomeWidgets.splitTiles(context)
+
     val showMiddle = HomeWidgets.showMiddle(context)
     val notifOn = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
         .getBoolean(app.x3pro.widgets.NotificationFeed.PREF_KEY, false)
@@ -294,6 +304,13 @@ fun buildHomeContent(
     val clockCol = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         gravity = Gravity.CENTER_VERTICAL or Gravity.START
+    }
+    // Clock/date card: compact white surface, no extra animation.
+    val clockCard = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        background = compactCard()
+        setPadding(dp(16), dp(12), dp(16), dp(12))
+        gravity = Gravity.CENTER_VERTICAL
     }
 
     // Brand row: app name, live status, battery.
@@ -356,18 +373,27 @@ fun buildHomeContent(
     // Date line (Phase 2.3 home widgets): hidden with the date widget off.
     if (!plan.showDate) dateClock.visibility = View.GONE
 
-    hero.addView(clockCol, LinearLayout.LayoutParams(0, match, 5f))
+    clockCard.addView(clockCol, LinearLayout.LayoutParams(match, wrap))
+    hero.addView(clockCard, LinearLayout.LayoutParams(0, wrap, 5f))
 
-    // Live GPS speed readout beside the clock; shows "--" until it has a fix
-    // (or ever, without location permission -- it checks for itself).
-    // Same feed drives the optional over-limit banner (speed_limit_kmh pref).
+    // Live GPS speed readout beside the clock, in its own compact card.
     // Hidden when the gauge widget is switched off (Phase 2.3 home widgets).
     var speedWarningView: View? = null
     if (plan.showGauge) {
-        val speedWarning = SpeedLimitWarning(context)
-        val gauge = SpeedGauge(context, onKmh = speedWarning::onKmh)
-        hero.addView(gauge, LinearLayout.LayoutParams(dp(150), dp(150)).apply {
+        val speedWarning = SpeedLimitWarning(context, surfaceColor = infoCard)
+        val gauge = SpeedGauge(
+            context,
+            onKmh = speedWarning::onKmh,
+            surfaceColor = colors.text,
+        )
+        val gaugeCard = FrameLayout(context).apply {
+            background = compactCard()
+            setPadding(dp(10), dp(10), dp(10), dp(10))
+            addView(gauge, FrameLayout.LayoutParams(match, match))
+        }
+        hero.addView(gaugeCard, LinearLayout.LayoutParams(dp(150), dp(150)).apply {
             gravity = Gravity.CENTER_VERTICAL
+            marginStart = dp(12)
         })
         speedWarningView = speedWarning
         speedWarning.setLimit(
@@ -383,6 +409,10 @@ fun buildHomeContent(
     // temperature keeps a minimum width and auto-shrinks so long values like
     // "-12.5°C" or "104°F" never clip.
     if (plan.inlineWeather) {
+        val weatherColumn = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
         val weatherTitle = label(13f, colors.textLo, bold = true).apply {
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
@@ -397,7 +427,7 @@ fun buildHomeContent(
         val weatherRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            addView(weatherTitle, LinearLayout.LayoutParams(0, wrap, 1f))
+            addView(weatherTitle, LinearLayout.LayoutParams(wrap, wrap))
             addView(weatherTemp, LinearLayout.LayoutParams(wrap, wrap).apply { marginStart = dp(12) })
         }
         val attribution = label(9f, colors.textLo).apply {
@@ -421,8 +451,20 @@ fun buildHomeContent(
         WeatherCard.loadCache(context)
         refreshWeather()
         WeatherCard.refresh(context) { refreshWeather() }
-        clockCol.addView(weatherRow, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
-        clockCol.addView(attribution, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(2) })
+        weatherColumn.addView(weatherRow)
+        weatherColumn.addView(attribution, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(2) })
+        val weatherCard = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = compactCard()
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            addView(weatherColumn, LinearLayout.LayoutParams(wrap, wrap))
+        }
+        hero.addView(weatherCard, LinearLayout.LayoutParams(wrap, wrap).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            marginStart = dp(12)
+            marginEnd = if (plan.showGauge) dp(12) else 0
+        })
     }
 
     // Notification card (v1.4.1): only when opted in. Hidden entirely when
@@ -818,52 +860,23 @@ fun buildHomeContent(
         topRow.addView(hero, LinearLayout.LayoutParams(match, wrap))
     }
 
-    if (!split) {
-        root.addView(topRow, LinearLayout.LayoutParams(match, 0, 1f))
-        speedWarningView?.let {
-            root.addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
-        }
-        navCard?.let {
-            root.addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
-        }
-        notifCard?.let {
-            root.addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
-        }
-        val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-        tiles.forEachIndexed { i, tile ->
-            row.addView(tileCard(tile, LinearLayout.LayoutParams(0, match, 1f).apply {
-                if (i > 0) marginStart = dp(10)
-            }))
-        }
-        root.addView(row, LinearLayout.LayoutParams(match, dp(104)).apply { topMargin = dp(10) })
-    } else {
-        // Split prototype (pref car_home_split, off by default): clock, media
-        // card and strips in the start-side column, tiles stacked in a side
-        // column at the end edge (mirrors with RTL). A horizontal row holding
-        // both columns takes the leftover height.
-        val splitRow = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-        val left = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        topRow.removeAllViews()
-        topRow.addView(hero, LinearLayout.LayoutParams(match, wrap))
-        left.addView(topRow, LinearLayout.LayoutParams(match, wrap))
-        media?.let { left.addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(10) }) }
-        speedWarningView?.let { left.addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) }) }
-        navCard?.let { left.addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) }) }
-        notifCard?.let { left.addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) }) }
-        splitRow.addView(left, LinearLayout.LayoutParams(0, match, 1f))
-
-        val col = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-        tiles.forEachIndexed { i, tile ->
-            col.addView(tileCard(tile, LinearLayout.LayoutParams(match, 0, 1f).apply {
-                if (i > 0) topMargin = dp(10)
-            }))
-        }
-        splitRow.addView(col, LinearLayout.LayoutParams(dp(150), match).apply { marginStart = dp(16) })
-        root.addView(splitRow, LinearLayout.LayoutParams(match, 0, 1f))
+    root.addView(topRow, LinearLayout.LayoutParams(match, 0, 1f))
+    speedWarningView?.let {
+        root.addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
     }
+    navCard?.let {
+        root.addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
+    }
+    notifCard?.let {
+        root.addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
+    }
+    val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+    tiles.forEachIndexed { i, tile ->
+        row.addView(tileCard(tile, LinearLayout.LayoutParams(0, match, 1f).apply {
+            if (i > 0) marginStart = dp(10)
+        }))
+    }
+    root.addView(row, LinearLayout.LayoutParams(match, dp(104)).apply { topMargin = dp(10) })
 
     // Lay the screen out on a fixed-height design canvas and scale it to fit,
     // so the car (any resolution/density) and the shorter on-phone preview

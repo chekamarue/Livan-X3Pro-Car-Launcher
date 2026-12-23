@@ -107,8 +107,6 @@
     <string name="set_weather_city_title">Ville météo</string>
     <string name="set_weather_city_summary">Exemple : Paris, Rabat ou New York</string>
     <string name="set_weather_units_title">Unités météo</string>
-    <string name="set_home_split_title">Accueil en deux panneaux (prototype)</string>
-    <string name="set_home_split_summary">Tuiles en colonne sur le côé de l\'heure au lieu d\'une rangée en bas</string>
 
     <!-- Notifications + accueil sensible à la conduite (Phase 3) -->
     <string name="set_notif_title">Messages sur l\'accueil voiture</string>
@@ -181,6 +179,8 @@
     <string name="set_dyn_remove_key_title">Supprimer la clé API</string>
     <string name="set_dyn_show_key">Afficher</string>
     <string name="set_dyn_hide_key">Masquer</string>
+    <string name="set_dyn_copy_key">Copier</string>
+    <string name="set_dyn_key_copied">Clé API Pixabay copiée</string>
     <string name="set_dyn_toast_refreshing">Téléchargement des fonds…</string>
     <string name="set_dyn_toast_refresh_done">Fonds mis à jour</string>
     <string name="set_dyn_toast_refresh_failed">Échec du rafraîchissement — les fonds actuels sont conservés</string>

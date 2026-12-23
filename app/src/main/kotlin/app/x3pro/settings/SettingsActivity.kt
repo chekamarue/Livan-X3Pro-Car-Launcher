@@ -225,12 +225,7 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 showTileEditorDialog()
                 true
             }
-            // Split-layout toggle (Phase 2.4): rebuild the car home live, the
-            // same way the tile editor does.
-            findPreference<Preference>("car_home_split")?.setOnPreferenceChangeListener { _, _ ->
-                app.x3pro.video.CarHomePresentation.notifyTilesChanged()
-                true
-            }
+
             // Weather card (v1.1.0): rebuild the car home when the feature is
             // switched on/off, and drop the cache whenever city or units change
             // so the next refresh fetches the right place in the right units.
@@ -668,6 +663,17 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
             val row = android.widget.LinearLayout(context).apply {
                 orientation = android.widget.LinearLayout.HORIZONTAL
                 addView(input, android.widget.LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                addView(android.widget.Button(context).apply {
+                    text = getString(R.string.set_dyn_copy_key)
+                    isEnabled = DynamicWallpaper.apiKey(context).isNotBlank()
+                    setOnClickListener {
+                        val key = DynamicWallpaper.apiKey(context)
+                        if (key.isBlank()) return@setOnClickListener
+                        val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Pixabay API key", key))
+                        Toast.makeText(context, R.string.set_dyn_key_copied, Toast.LENGTH_SHORT).show()
+                    }
+                })
                 addView(toggle)
             }
             fun saveKey(): String {

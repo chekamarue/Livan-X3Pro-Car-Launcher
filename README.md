@@ -13,7 +13,7 @@ X3Pro runs on the Android phone. It creates a local Android Auto receiver sessio
 - **Build target:** Android 14 (API 34).
 - **License:** GPL-3.0.
 - **CI:** GitHub Actions runs unit tests, debug build, and tagged release build.
-- **Current version:** 1.5.0 (versionCode 22).
+- **Current version:** 1.5.1 (versionCode 23).
 
 ## What it does
 
@@ -25,6 +25,14 @@ X3Pro runs on the Android phone. It creates a local Android Auto receiver sessio
 - **Optional phone integration** — opt-in notification feed, parked-only WhatsApp TTS read-aloud, favorite contacts dial tile, and media-session transport controls.
 - **Diagnostics** — local connection diagnostics, protocol logging, performance counters, diagnostic bundle export, and hardware test documentation.
 - **Internationalization** — English, French, and Arabic strings, including Arabic RTL.
+
+### 1.5.1 update
+- Fixed the Android Auto microphone foreground-service crash by declaring the `FOREGROUND_SERVICE_MICROPHONE` permission that the existing microphone service type already required.
+- Wireless “Connect wirelessly” now reconnects directly to the saved car without an mDNS/Wi-Fi Direct scan; when that saved car is not found, X3Pro clears the stale saved-car entry and opens the manual picker.
+- English is now the default app language; Android 13+ per-app language preferences are still adopted when the user chooses Arabic, French, or English.
+- Added a copy action to the Pixabay API key dialog.
+- Removed the unused split-home prototype setting and kept the tested top-row/bottom-tiles layout.
+- Wrapped the car-home clock, weather, and speed-gauge readouts in compact elevated cards that match the active day/night theme.
 
 ### 1.5.0 update
 - Added optional driving-aware car-home logic: above 15 km/h the home hides weather, message rows, and the du'a / now-playing card; after slowing below 8 km/h it waits 5 seconds before leaving driving mode, and stale/no-fix GPS falls back to parked after 60 seconds.

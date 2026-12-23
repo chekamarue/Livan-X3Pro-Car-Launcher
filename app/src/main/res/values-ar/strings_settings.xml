@@ -107,8 +107,6 @@
     <string name="set_weather_city_title">مدينة الطقس</string>
     <string name="set_weather_city_summary">مثال: باريس، الرباط أو نيويورك</string>
     <string name="set_weather_units_title">وحدات الطقس</string>
-    <string name="set_home_split_title">تخطيط الشاشة الرئيسية المقسمة (نموذج أولي)</string>
-    <string name="set_home_split_summary">البلاطات في عمود بجانب الساعة بدلاً من صف في الأسفل</string>
 
     <!-- الإشعارات + الشاشة الرئيسية الواعية بالقيادة (المرحلة 3) -->
     <string name="set_notif_title">الرسائل على شاشة السيارة</string>
@@ -181,6 +179,8 @@
     <string name="set_dyn_remove_key_title">إزالة مفتاح API</string>
     <string name="set_dyn_show_key">إظهار</string>
     <string name="set_dyn_hide_key">إخفاء</string>
+    <string name="set_dyn_copy_key">نسخ</string>
+    <string name="set_dyn_key_copied">تم نسخ مفتاح Pixabay API</string>
     <string name="set_dyn_toast_refreshing">جارٍ تنزيل الخلفيات…</string>
     <string name="set_dyn_toast_refresh_done">تم تحديث الخلفيات</string>
     <string name="set_dyn_toast_refresh_failed">فشل التحديث — الاحتفاظ بالخلفيات الحالية</string>

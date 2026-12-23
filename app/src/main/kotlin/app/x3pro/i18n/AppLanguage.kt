@@ -13,7 +13,7 @@ import androidx.preference.PreferenceManager
 import java.util.Locale
 
 /**
- * The app's UI language: Arabic (default), French or English.
+ * The app's UI language: English (default), French or Arabic.
  *
  * On Android 13+ this is the system per-app language ([LocaleManager]), so it
  * also shows up in Android's own "App languages" settings and applies to the
@@ -26,7 +26,7 @@ import java.util.Locale
  */
 object AppLanguage {
     const val PREF_KEY = "app_language"
-    const val DEFAULT = "ar"
+    const val DEFAULT = "en"
     val SUPPORTED = listOf("ar", "fr", "en")
 
     private fun tagFor(code: String) = if (code == "ar") "ar-u-nu-latn" else code
@@ -50,7 +50,7 @@ object AppLanguage {
                 // Changed from Android's own per-app language screen: adopt it.
                 systemLang != null && systemLang in SUPPORTED ->
                     if (systemLang != current(app)) prefs(app).edit().putString(PREF_KEY, systemLang).apply()
-                // First run (nothing set yet) or an unsupported language: apply ours (Arabic by default).
+                // First run (nothing set yet) or an unsupported language: apply ours (English by default).
                 else -> lm.applicationLocales = LocaleList.forLanguageTags(tagFor(current(app)))
             }
         } else {

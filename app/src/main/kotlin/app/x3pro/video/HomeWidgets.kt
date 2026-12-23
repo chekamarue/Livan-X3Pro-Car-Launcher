@@ -19,20 +19,11 @@ object HomeWidgets {
     private const val MIDDLE_KEY = "car_widget_middle"
     private const val WEATHER_KEY = "car_weather_enabled"
 
-    /**
-     * Phase 2.4 prototype: split home layout -- tiles as a compact side
-     * column instead of a bottom row. Off by default; the encoder fps
-     * budget study in the roadmap gates turning it on.
-     */
-    private const val SPLIT_KEY = "car_home_split"
-
     fun showDate(context: Context): Boolean = on(context, DATE_KEY)
     fun showGauge(context: Context): Boolean = on(context, GAUGE_KEY)
     fun showMiddle(context: Context): Boolean = on(context, MIDDLE_KEY)
     fun showWeather(context: Context): Boolean =
         PreferenceManager.getDefaultSharedPreferences(context).getBoolean(WEATHER_KEY, false)
-    fun splitTiles(context: Context): Boolean =
-        PreferenceManager.getDefaultSharedPreferences(context).getBoolean(SPLIT_KEY, false)
 
     private fun on(context: Context, key: String): Boolean =
         PreferenceManager.getDefaultSharedPreferences(context).getBoolean(key, true)

@@ -66,7 +66,7 @@ class MainActivity : androidx.activity.ComponentActivity() {
                 }
                 app.x3pro.ui.HomeScreen(
                     app.x3pro.ui.HomeActions(
-                        onConnectWireless = { open(NearbyCarsActivity::class.java) },
+                        onConnectWireless = { openWireless() },
                         onSettings = { open(SettingsActivity::class.java) },
                         onDiagnostics = { open(app.x3pro.diagnostics.ConnectionDiagnosticsActivity::class.java) },
                         onSystemInfo = { open(app.x3pro.system.SystemInfoActivity::class.java) },
@@ -236,5 +236,9 @@ class MainActivity : androidx.activity.ComponentActivity() {
 
     private fun open(activity: Class<*>) {
         startActivity(Intent(this, activity))
+    }
+
+    private fun openWireless() {
+        startActivity(Intent(this, NearbyCarsActivity::class.java))
     }
 }

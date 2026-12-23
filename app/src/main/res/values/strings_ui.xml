@@ -51,6 +51,7 @@
     <!-- Nearby cars (wireless picker) -->
     <string name="ui_nearby_title">Connect wirelessly</string>
     <string name="ui_nearby_hint_default">Keep the car screen on its phone‑link page.</string>
+    <string name="ui_nearby_auto_reconnect">Reconnecting to your saved car…</string>
     <string name="ui_nearby_hint_permission">Wi‑Fi scanning needs the Nearby devices / Location permission.</string>
     <string name="ui_nearby_hint_wifi_off">Turn Wi‑Fi on to connect wirelessly.</string>
     <string name="ui_nearby_connecting_to">Connecting to %1$s…</string>

@@ -46,6 +46,7 @@
     <!-- Nearby cars (wireless picker) -->
     <string name="ui_nearby_title">Connexion sans fil</string>
     <string name="ui_nearby_hint_default">Laissez l\'écran de la voiture sur sa page de connexion téléphone.</string>
+    <string name="ui_nearby_auto_reconnect">Reconnexion à votre voiture enregistrée…</string>
     <string name="ui_nearby_hint_permission">La recherche Wi‑Fi nécessite l\'autorisation Appareils à proximité / Position.</string>
     <string name="ui_nearby_hint_wifi_off">Activez le Wi‑Fi pour vous connecter sans fil.</string>
     <string name="ui_nearby_connecting_to">Connexion à %1$s…</string>

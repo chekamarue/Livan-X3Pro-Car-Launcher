@@ -72,11 +72,13 @@ class NearbyCarsActivity : ComponentActivity() {
     private var connecting by mutableStateOf(false)
     private var remembered: RememberedCar? = null
     private var compatQuirk by mutableStateOf<String?>(null)
+    private var autoReconnect = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         remembered = AppSettings.wirelessCar(this)
-        hint = getString(R.string.ui_nearby_hint_default)
+        autoReconnect = !intent.getBooleanExtra(UsbLinkForegroundService.EXTRA_MANUAL_PICKER, false) && remembered != null
+        hint = getString(if (autoReconnect) R.string.ui_nearby_auto_reconnect else R.string.ui_nearby_hint_default)
         // Phase 0.5: a known-car quirk note as a suggestion chip -- the picker
         // shows it when the remembered car (or a scanned peer) matches the
         // bundled compat DB. Suggest-only: never auto-applies settings.
@@ -103,13 +105,30 @@ class NearbyCarsActivity : ComponentActivity() {
         ) needed += android.Manifest.permission.NEARBY_WIFI_DEVICES
         if (checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED)
             needed += android.Manifest.permission.ACCESS_FINE_LOCATION
-        if (needed.isEmpty()) startScan() else requestPermissions(needed.toTypedArray(), 42)
+        if (needed.isEmpty()) startWirelessFlow() else requestPermissions(needed.toTypedArray(), 42)
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (grantResults.any { it == android.content.pm.PackageManager.PERMISSION_GRANTED }) startScan()
+        if (grantResults.isNotEmpty() && grantResults.all { it == android.content.pm.PackageManager.PERMISSION_GRANTED }) startWirelessFlow()
         else hint = getString(R.string.ui_nearby_hint_permission)
+    }
+
+    private fun startWirelessFlow() {
+        if (autoReconnect) startSavedCar() else startScan()
+    }
+
+    private fun startSavedCar() {
+        val car = remembered ?: return startScan()
+        connecting = true
+        hint = getString(R.string.ui_nearby_connecting_to, car.name)
+        val intent = Intent(this, UsbLinkForegroundService::class.java)
+            .setAction(UsbLinkForegroundService.ACTION_START_WIRELESS)
+            .putExtra(UsbLinkForegroundService.EXTRA_CAR_ADDRESS, car.address)
+            .putExtra(UsbLinkForegroundService.EXTRA_CAR_NAME, car.name)
+            .putExtra(UsbLinkForegroundService.EXTRA_AUTO_RECONNECT, true)
+        if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent) else startService(intent)
+        finish()
     }
 
     private fun startScan() {

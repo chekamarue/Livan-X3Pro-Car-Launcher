@@ -107,8 +107,6 @@
     <string name="set_weather_city_title">Weather city</string>
     <string name="set_weather_city_summary">Example: Paris, Rabat or New York</string>
     <string name="set_weather_units_title">Weather units</string>
-    <string name="set_home_split_title">Split home layout (prototype)</string>
-    <string name="set_home_split_summary">Tiles as a side column next to the clock instead of a bottom row</string>
 
     <!-- Notifications + mode-aware layout (Phase 3) -->
     <string name="set_notif_title">Messages on car home</string>
@@ -181,6 +179,8 @@
     <string name="set_dyn_remove_key_title">Remove API Key</string>
     <string name="set_dyn_show_key">Show</string>
     <string name="set_dyn_hide_key">Hide</string>
+    <string name="set_dyn_copy_key">Copy</string>
+    <string name="set_dyn_key_copied">Pixabay API key copied</string>
     <string name="set_dyn_toast_refreshing">Downloading wallpapers…</string>
     <string name="set_dyn_toast_refresh_done">Wallpapers updated</string>
     <string name="set_dyn_toast_refresh_failed">Refresh failed — keeping the current wallpapers</string>

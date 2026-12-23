@@ -107,6 +107,7 @@ class UsbLinkForegroundService : Service() {
     private var carHost: Pair<String, InetAddress?>? = null
     private var reconnectUntil = 0L
     private var wirelessStreamed = false
+    private var wirelessAutoReconnect = false
     private var wirelessTimeout: Runnable? = null
 
     private val stateListener: (ConnectionSnapshot) -> Unit = { updateNotification(it) }
@@ -151,6 +152,9 @@ class UsbLinkForegroundService : Service() {
             ACTION_START_WIRELESS -> {
                 val address = intent.getStringExtra(EXTRA_CAR_ADDRESS)
                 val name = intent.getStringExtra(EXTRA_CAR_NAME) ?: address
+                // The saved-car path always sets this explicitly; a null address is
+                // only accepted as a legacy service restart fallback.
+                wirelessAutoReconnect = intent.getBooleanExtra(EXTRA_AUTO_RECONNECT, address == null && AppSettings.wirelessCar(this) != null)
                 beginWireless(if (address != null) RememberedCar(name ?: address, address) else AppSettings.wirelessCar(this))
             }
             ACTION_PROJECTION_GRANTED -> onProjectionGranted(intent)
@@ -646,6 +650,13 @@ class UsbLinkForegroundService : Service() {
 
     private fun endWireless(phase: WirelessPhase) {
         wirelessLog.log("wireless ended: $phase")
+        if (wirelessAutoReconnect && phase == WirelessPhase.NOT_FOUND) {
+            wirelessAutoReconnect = false
+            AppSettings.setWirelessCar(this, null)
+            startActivity(Intent(this, app.x3pro.NearbyCarsActivity::class.java)
+                .putExtra(EXTRA_MANUAL_PICKER, true)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
         ConnectionStateHolder.update { it.copy(wireless = phase) }
         stopping = true
         stopSelfCleanly()
@@ -695,6 +706,8 @@ class UsbLinkForegroundService : Service() {
         const val ACTION_START_WIRELESS = "app.x3pro.service.action.START_WIRELESS"
         const val EXTRA_CAR_ADDRESS = "car_address"
         const val EXTRA_CAR_NAME = "car_name"
+        const val EXTRA_AUTO_RECONNECT = "auto_reconnect"
+        const val EXTRA_MANUAL_PICKER = "manual_picker"
 
         /** Inside the reconnect window a failed attempt retries; otherwise it ends as FAILED. */
         internal fun afterFailedAttempt(reconnectUntil: Long, now: Long): WirelessPhase? =

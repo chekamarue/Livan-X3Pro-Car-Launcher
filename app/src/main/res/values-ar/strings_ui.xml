@@ -46,6 +46,7 @@
     <!-- Nearby cars (wireless picker) -->
     <string name="ui_nearby_title">اتصال لاسلكي</string>
     <string name="ui_nearby_hint_default">أبقِ شاشة السيارة على صفحة ربط الهاتف.</string>
+    <string name="ui_nearby_auto_reconnect">جارٍ إعادة الاتصال بسيارتك المحفوظة…</string>
     <string name="ui_nearby_hint_permission">يتطلب البحث عبر Wi‑Fi إذن الأجهزة المجاورة / الموقع.</string>
     <string name="ui_nearby_hint_wifi_off">شغّل Wi‑Fi للاتصال لاسلكيًا.</string>
     <string name="ui_nearby_connecting_to">جارٍ الاتصال بـ %1$s…</string>

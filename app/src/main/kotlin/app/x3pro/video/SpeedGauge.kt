@@ -31,7 +31,11 @@ import app.x3pro.R
  * second lightweight read purely for the display.
  */
 @SuppressLint("ViewConstructor")
-class SpeedGauge(context: Context, private val onKmh: (Float) -> Unit = {}) : View(context) {
+class SpeedGauge(
+    context: Context,
+    private val onKmh: (Float) -> Unit = {},
+    surfaceColor: Int? = null,
+) : View(context) {
 
     private val maxKmh = 180f
     private var kmh = 0f
@@ -47,7 +51,7 @@ class SpeedGauge(context: Context, private val onKmh: (Float) -> Unit = {}) : Vi
         color = Color.parseColor("#5ED3A8")
     }
     private val numberPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.WHITE
+        color = surfaceColor ?: Color.WHITE
         textAlign = Paint.Align.CENTER
         typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
     }
@@ -125,7 +129,7 @@ internal fun overLimit(kmh: Float, limit: Int): Boolean = limit > 0 && kmh > lim
  * warning once the GPS speed exceeds it. Without a limit set it stays hidden.
  */
 @SuppressLint("ViewConstructor")
-class SpeedLimitWarning(context: Context) : LinearLayout(context) {
+class SpeedLimitWarning(context: Context, surfaceColor: Int = Color.parseColor("#16191B")) : LinearLayout(context) {
 
     private val pill = TextView(context).apply {
         setTextColor(Color.WHITE)
@@ -161,7 +165,7 @@ class SpeedLimitWarning(context: Context) : LinearLayout(context) {
         else context.getString(R.string.car_speed_limit, limit)
         pill.background = GradientDrawable().apply {
             cornerRadius = dp(999).toFloat()
-            setColor(if (over) Color.parseColor("#D9534F") else Color.parseColor("#16191B"))
+            setColor(if (over) Color.parseColor("#D9534F") else surfaceColor)
         }
     }
 

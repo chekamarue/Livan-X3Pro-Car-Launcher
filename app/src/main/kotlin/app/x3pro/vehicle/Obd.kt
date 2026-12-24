@@ -127,9 +127,11 @@ object Obd {
         if (bytes.length < 4 || bytes.substring(0, 2) != "49") return null
         if (bytes.substring(2, 4) != "02") return null
         val data = bytes.substring(4)
-        if (data.length % 2 != 0 || data.length / 2 < 17) return null
-        val chars = CharArray(data.length / 2) { i ->
-            data.substring(i * 2, i * 2 + 2).toIntOrNull(16)?.toChar() ?: return null
+        // The first data byte is the fragment/message number, not VIN text.
+        if (data.length < 2 || data.length % 2 != 0 || (data.length - 2) / 2 < 17) return null
+        val vin = data.substring(2)
+        val chars = CharArray(vin.length / 2) { i ->
+            vin.substring(i * 2, i * 2 + 2).toIntOrNull(16)?.toChar() ?: return null
         }
         return String(chars).take(17).takeIf { it.all { c -> c.isLetterOrDigit() } }
     }

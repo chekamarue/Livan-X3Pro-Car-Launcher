@@ -35,21 +35,26 @@ object AppIntegrityGuard {
     }
 
     @Suppress("DEPRECATION")
-    private fun currentSigningSha256(context: Context): List<String> = try {
-        val info = context.packageManager.getPackageInfo(
-            context.packageName, PackageManager.GET_SIGNING_CERTIFICATES,
-        )
-        val signingInfo = info.signingInfo ?: return emptyList()
-        val signatures = if (signingInfo.hasMultipleSigners()) {
-            signingInfo.apkContentsSigners
-        } else {
-            signingInfo.signingCertificateHistory
+    private fun currentSigningSha256(context: Context): List<String> {
+        val signingInfo = try {
+            context.packageManager.getPackageInfo(
+                context.packageName, PackageManager.GET_SIGNING_CERTIFICATES,
+            ).signingInfo
+        } catch (_: Exception) {
+            return emptyList()
         } ?: return emptyList()
-        val digest = MessageDigest.getInstance("SHA-256")
-        signatures.map { sig ->
-            digest.digest(sig.toByteArray()).joinToString("") { "%02x".format(it) }
+        return try {
+            val signatures = if (signingInfo.hasMultipleSigners()) {
+                signingInfo.apkContentsSigners
+            } else {
+                signingInfo.signingCertificateHistory
+            } ?: return emptyList()
+            val digest = MessageDigest.getInstance("SHA-256")
+            signatures.map { sig ->
+                digest.digest(sig.toByteArray()).joinToString("") { "%02x".format(it) }
+            }
+        } catch (_: Exception) {
+            emptyList()
         }
-    } catch (_: Exception) {
-        emptyList()
     }
 }

@@ -8,6 +8,7 @@ import android.os.Handler
 import android.os.Looper
 import androidx.preference.PreferenceManager
 import app.x3pro.net.HttpGet
+import app.x3pro.settings.KeystoreCrypto
 import org.json.JSONObject
 import java.io.File
 import java.net.URLEncoder
@@ -85,10 +86,17 @@ object DynamicWallpaper {
         prefs(context).getString(INTERVAL_MIN_KEY, DEFAULT_ROTATION_MIN.toString())?.toIntOrNull()
             ?.coerceIn(1, 24 * 60) ?: DEFAULT_ROTATION_MIN
 
-    fun apiKey(context: Context): String = prefs(context).getString(API_KEY_KEY, "")?.trim().orEmpty()
+    fun apiKey(context: Context): String = prefs(context).getString(API_KEY_KEY, "")?.let { stored ->
+        val plain = KeystoreCrypto.decrypt(stored)
+        // Migrate legacy plaintext to encrypted storage on first read.
+        if (plain.isNotEmpty() && !KeystoreCrypto.isEncrypted(stored)) {
+            prefs(context).edit().putString(API_KEY_KEY, KeystoreCrypto.encrypt(plain)).apply()
+        }
+        plain.trim()
+    } ?: ""
     fun setApiKey(context: Context, key: String) {
         val trimmed = key.trim()
-        val edit = prefs(context).edit().putString(API_KEY_KEY, trimmed)
+        val edit = prefs(context).edit().putString(API_KEY_KEY, KeystoreCrypto.encrypt(trimmed))
         // A stored key makes the old "required" status stale.
         if (trimmed.isNotEmpty()) edit.remove(STATUS_KEY)
         edit.apply()

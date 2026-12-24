@@ -40,6 +40,10 @@ class X3ProApplication : Application() {
         // silently didn't take (older APK still running). Stamping the
         // exact build identity at startup removes that ambiguity for good.
         logger.log("X3ProApplication.onCreate build=${app.x3pro.BuildConfig.GIT_SHA} versionName=${app.x3pro.BuildConfig.VERSION_NAME}")
+        if (!app.x3pro.security.AppIntegrityGuard.isIntact(this)) {
+            logger.log("AppIntegrityGuard: signature/package check FAILED (release build)")
+            Log.w("X3ProApplication", "AppIntegrityGuard failed")
+        }
         // v1.3.3: rotation tick for dynamic wallpapers; no-op when the feature is off.
         runCatching { app.x3pro.video.DynamicWallpaper.startLifecycle(this) }
     }

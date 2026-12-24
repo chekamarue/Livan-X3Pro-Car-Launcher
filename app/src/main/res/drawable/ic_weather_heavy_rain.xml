@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Heavy rain, Meteocons-inspired (CC BY 4.0). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#B7C6D8" android:pathData="M6.5,14h11a3.9,3.9 0,0,0,0.5,-7.78A5.4,5.4 0,0,0,7.7,8.4,3.4,3.4 0,0,0,6.5,14z"/>
+    <path android:strokeColor="#2E86D6" android:strokeWidth="2.2" android:strokeLineCap="round"
+        android:fillColor="#00000000" android:pathData="M7.5,16.5L6,21M12,16.5L10.5,21M16.5,16.5L15,21M11,17.5L9.5,22"/>
+</vector>

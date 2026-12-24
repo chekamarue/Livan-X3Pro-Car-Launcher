@@ -42,6 +42,7 @@ object WeatherCard {
         val weatherCode: Int,
         val maxTemperature: String,
         val minTemperature: String,
+        val isDay: Boolean = true,
     ) {
         fun dayLabel(context: Context): String = runCatching {
             val lang = AppLanguage.locale(context)
@@ -67,6 +68,7 @@ object WeatherCard {
         val stale: Boolean,
         val loading: Boolean,
         val forecast: List<ForecastDay>,
+        val weatherCode: Int = -1,
     )
 
     /** Pure cache record: no Context, so it is unit-testable on the JVM. */
@@ -79,6 +81,7 @@ object WeatherCard {
         val isDay: Boolean,
         val updatedAt: Long,
         val forecast: List<ForecastDay>,
+        val weatherCode: Int = -1,
     ) {
         fun toJson(): String = JSONObject()
             .put("label", label)
@@ -88,13 +91,15 @@ object WeatherCard {
             .put("todayLow", todayLow)
             .put("isDay", isDay)
             .put("updatedAt", updatedAt)
+            .put("weatherCode", weatherCode)
             .put("forecast", JSONArray().apply {
                 forecast.forEach {
                     put(JSONObject()
                         .put("isoDate", it.isoDate)
                         .put("weatherCode", it.weatherCode)
                         .put("maxTemperature", it.maxTemperature)
-                        .put("minTemperature", it.minTemperature))
+                        .put("minTemperature", it.minTemperature)
+                                .put("isDay", it.isDay))
                 }
             })
             .toString()
@@ -110,6 +115,7 @@ object WeatherCard {
                     todayLow = obj.optString("todayLow", ""),
                     isDay = obj.optBoolean("isDay", true),
                     updatedAt = obj.getLong("updatedAt"),
+                    weatherCode = obj.optInt("weatherCode", -1),
                     forecast = obj.optJSONArray("forecast").toForecastDays(),
                 )
             }.getOrNull()
@@ -125,6 +131,7 @@ object WeatherCard {
                                 weatherCode = item.optInt("weatherCode", -1),
                                 maxTemperature = item.getString("maxTemperature"),
                                 minTemperature = item.getString("minTemperature"),
+                                isDay = item.optBoolean("isDay", true),
                             )
                         )
                     }
@@ -141,6 +148,7 @@ object WeatherCard {
         val todayLow: String,
         val isDay: Boolean,
         val forecast: List<ForecastDay>,
+        val weatherCode: Int,
     )
 
     @Volatile private var latest: Snapshot? = null
@@ -223,6 +231,7 @@ object WeatherCard {
                             isDay = it.isDay,
                             updatedAt = System.currentTimeMillis(),
                             forecast = it.forecast,
+                            weatherCode = it.weatherCode,
                         )
                         writeCache(context, entry)
                         entry.toSnapshot(stale = false, loading = false)
@@ -265,6 +274,7 @@ object WeatherCard {
         val isDay = current.optInt("is_day", 1) != 0
         val times = daily.optJSONArray("time") ?: error("no forecast dates")
         val codes = daily.optJSONArray("weather_code") ?: error("no forecast codes")
+        val isDayArr = daily.optJSONArray("is_day")
         val highs = daily.optJSONArray("temperature_2m_max") ?: error("no forecast highs")
         val lows = daily.optJSONArray("temperature_2m_min") ?: error("no forecast lows")
         val place = if (country.isBlank()) name else "$name, $country"
@@ -280,6 +290,7 @@ object WeatherCard {
                         weatherCode = codes.optInt(i, -1),
                         maxTemperature = formatTemperature(high, imperial),
                         minTemperature = formatTemperature(low, imperial),
+                        isDay = isDayArr?.optInt(i, 1) != 0,
                     )
                 )
             }
@@ -294,6 +305,7 @@ object WeatherCard {
             todayLow = if (todayLow.isNaN()) "" else formatTemperature(todayLow, imperial),
             isDay = isDay,
             forecast = forecast,
+            weatherCode = currentCode,
         )
     }
 
@@ -308,6 +320,7 @@ object WeatherCard {
         stale = stale,
         loading = loading,
         forecast = forecast,
+        weatherCode = weatherCode,
     )
 
     private fun download(url: String): String =
@@ -348,5 +361,18 @@ object WeatherCard {
         71, 73, 75, 77, 85, 86 -> context.getString(R.string.car_weather_code_snow)
         95, 96, 99 -> context.getString(R.string.car_weather_code_thunder)
         else -> context.getString(R.string.car_weather_code_unknown)
+    }
+
+    /** Vector icon for an Open-Meteo weather code; night variants when [isDay] is false. */
+    internal fun iconForWeatherCode(code: Int, isDay: Boolean): Int = when (code) {
+        0, 1 -> if (isDay) R.drawable.ic_weather_sunny else R.drawable.ic_weather_clear_night
+        2 -> if (isDay) R.drawable.ic_weather_partly_cloudy else R.drawable.ic_weather_partly_cloudy_night
+        3 -> R.drawable.ic_weather_cloudy
+        45, 48 -> R.drawable.ic_weather_fog
+        51, 53, 55, 56, 57, 61, 63, 80, 81 -> R.drawable.ic_weather_rain
+        65, 66, 67, 82 -> R.drawable.ic_weather_heavy_rain
+        71, 73, 75, 77, 85, 86 -> R.drawable.ic_weather_snow
+        95, 96, 99 -> R.drawable.ic_weather_thunderstorm
+        else -> R.drawable.ic_weather_cloudy
     }
 }

@@ -257,6 +257,12 @@ fun buildHomeContent(
     val showMiddle = HomeWidgets.showMiddle(context)
     val notifOn = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
         .getBoolean(app.x3pro.widgets.NotificationFeed.PREF_KEY, false)
+    // Keep the driving info + battery rows always visible; only weather
+    // (rows 2-3) is gated by its widget, so the card stays useful even
+    // when the weather widget is off. Driving-mode hiding of weather is
+    // left to HomeLayout (plan.inlineWeather); row 2-3 rendering uses
+    // plan.inlineWeather below, not the raw preference.
+    val showWeatherPref = HomeWidgets.showWeather(context)
     var modeWasDriving = false
     var modeBelowDrivingSinceMs: Long? = null
     var modeStillSinceMs: Long? = null
@@ -284,7 +290,7 @@ fun buildHomeContent(
     val plan = HomeLayout.plan(
         HomeLayout.Widgets(
             showMiddle = showMiddle,
-            showWeather = HomeWidgets.showWeather(context),
+            showWeather = showWeatherPref,
             showNotifications = notifOn,
             showGauge = HomeWidgets.showGauge(context),
             showDate = HomeWidgets.showDate(context),
@@ -294,55 +300,61 @@ fun buildHomeContent(
     )
     val topRow = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
-        // Top-aligned so the clock hugs the top edge instead of floating in
+        // Top-aligned so the info card hugs the top edge instead of floating in
         // the middle of the leftover vertical space.
         gravity = Gravity.TOP
     }
 
-    // ===== hero: clock column =====
+    // ===== Unified info card (v1.5.7): one card, three rows =====
+    // Row 1: car icon + trip distance/average speed | battery (level-colored).
+    // Row 2: clock + date | today's weather (icon, temp, condition).
+    // Row 3: three-day forecast chips. Weather rows only when enabled.
     val hero = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
     }
-
-    // Vertical hero stack: clock card on top, weather card directly below it
-    // (v1.5.4), so the clock hugs the top edge and the weather never floats
-    // beside it. The gauge keeps its own card to the right of this stack.
-    val clockStack = LinearLayout(context).apply {
-        orientation = LinearLayout.VERTICAL
-    }
-
-    val clockCol = LinearLayout(context).apply {
-        orientation = LinearLayout.VERTICAL
-        gravity = Gravity.TOP or Gravity.START
-    }
-    // Clock/date card: compact white surface, no extra animation.
-    val clockCard = LinearLayout(context).apply {
+    val infoCardView = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         background = compactCard()
-        setPadding(dp(16), dp(12), dp(16), dp(12))
+        setPadding(dp(14), dp(10), dp(14), dp(12))
+    }
+    // Battery state is read on ACTION_BATTERY_CHANGED (event-driven), not
+    // polled; the level-color thresholds live in BatteryState.levelColor.
+    var batteryIcon: ImageView? = null
+    var batteryPct: TextView? = null
+    var batteryCharging: ImageView? = null
+    val batteryRow = LinearLayout(context).apply {
+        orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
     }
-
-    // Brand row: app name, live status, battery.
+    val tripView = label(18f, colors.text, bold = true).apply {
+        maxLines = 1
+        ellipsize = TextUtils.TruncateAt.END
+    }
     val statusView = label(15f, colors.textLo).apply {
         maxLines = 1
         ellipsize = TextUtils.TruncateAt.END
     }
-    val batteryView = label(15f, colors.textLo)
-    // Live encoder stats (PerfStats.summary()), shown only while a stream runs.
-    val perfView = label(12f, colors.textLo).apply { maxLines = 1 }
-    // Last finished trip (TripLogger), kept on the brand row after disconnect.
-    val tripView = label(12f, colors.textLo).apply { maxLines = 1 }
-    val brandRow = LinearLayout(context).apply {
+    fun refreshTrip() {
+        val trip = app.x3pro.diagnostics.TripLogger.summary()
+        tripView.text = if (trip.hasData) context.getString(R.string.car_home_trip, trip.distanceM / 1000.0, trip.avgKmh.toInt()) else ""
+        tripView.visibility = if (trip.hasData) View.VISIBLE else View.GONE
+    }
+    val row1 = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
-        addView(label(17f, colors.text, bold = true).apply { text = "X3Pro" })
-        addView(statusView, LinearLayout.LayoutParams(0, wrap, 1f).apply { marginStart = dp(12); marginEnd = dp(12) })
-        addView(batteryView)
-        addView(tripView, LinearLayout.LayoutParams(wrap, wrap).apply { marginStart = dp(12) })
-        addView(perfView, LinearLayout.LayoutParams(wrap, wrap).apply { marginStart = dp(12) })
+        addView(ImageView(context).apply {
+            setImageResource(R.drawable.ic_car)
+            setColorFilter(colors.text)
+        }, LinearLayout.LayoutParams(dp(30), dp(30)))
+        addView(tripView, LinearLayout.LayoutParams(0, wrap, 1f).apply { marginStart = dp(8) })
+        addView(batteryRow, LinearLayout.LayoutParams(wrap, wrap))
     }
-    clockCol.addView(brandRow, LinearLayout.LayoutParams(match, wrap))
+    infoCardView.addView(row1, LinearLayout.LayoutParams(match, wrap))
+    // Clock + date column (row 2, start side).
+    val clockCol = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.TOP or Gravity.START
+    }
 
     // Big bold clock with a mint diamond "colon".
     fun clockPart(f12: String, f24: String) = TextClock(context).apply {
@@ -368,7 +380,7 @@ fun buildHomeContent(
         val minutes = clockPart("mm", "mm")
         addView(minutes, inkOnly(minutes, "0123456789", LinearLayout.LayoutParams(wrap, wrap)))
     }
-    clockCol.addView(clockRow, LinearLayout.LayoutParams(wrap, wrap).apply { topMargin = dp(18) })
+    clockCol.addView(clockRow, LinearLayout.LayoutParams(wrap, wrap).apply { topMargin = dp(8) })
 
     val dateClock = TextClock(context).apply {
         format12Hour = context.getString(R.string.car_date_pattern)
@@ -378,7 +390,7 @@ fun buildHomeContent(
         typeface = AppFonts.bold(context)
         includeFontPadding = false
     }
-    clockCol.addView(dateClock, LinearLayout.LayoutParams(wrap, wrap).apply { topMargin = dp(18) })
+    clockCol.addView(dateClock, LinearLayout.LayoutParams(wrap, wrap).apply { topMargin = dp(6) })
 
     // Date line (Phase 2.3 home widgets): hidden with the date widget off.
     if (!plan.showDate) dateClock.visibility = View.GONE
@@ -412,28 +424,38 @@ fun buildHomeContent(
 
     // Weather (v1.1.0): off by default, manual city only, keyless Open-Meteo.
     // Loads the disk cache first so it never flashes empty, then refreshes in
-    // the background at most every 30 min. Its own card stacked directly
-    // below the clock card (v1.5.4) so the clock hugs the top edge and the
-    // weather never floats beside it. The temperature keeps a minimum width
-    // and auto-shrinks so long values like "-12.5°C" or "104°F" never clip.
+    // the background at most every 30 min. Rows 2-3 of the unified info card
+    // (v1.5.7); the temperature auto-shrinks so long values never clip.
     if (plan.inlineWeather) {
-        val weatherPlace = label(13f, colors.textLo, bold = true).apply {
+        val weatherIcon = ImageView(context).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
+        val weatherTemp = label(30f, colors.text, bold = true).apply {
             maxLines = 1
-            ellipsize = TextUtils.TruncateAt.END
-        }
-        val weatherTemp = label(28f, colors.text, bold = true).apply {
-            maxLines = 1
-            setAutoSizeTextTypeUniformWithConfiguration(18, 28, 1, TypedValue.COMPLEX_UNIT_SP)
+            setAutoSizeTextTypeUniformWithConfiguration(18, 30, 1, TypedValue.COMPLEX_UNIT_SP)
             includeFontPadding = false
         }
-        val weatherCondition = label(14f, colors.textLo).apply {
+        val weatherCondition = label(13f, colors.textLo).apply {
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
         }
-        val weatherRange = label(13f, colors.textLo).apply {
+        val weatherPlace = label(12f, colors.textLo).apply {
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
         }
+        val weatherCol = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+            addView(weatherTemp, LinearLayout.LayoutParams(wrap, wrap))
+            addView(weatherCondition, LinearLayout.LayoutParams(wrap, wrap))
+            addView(weatherPlace, LinearLayout.LayoutParams(wrap, wrap))
+        }
+        val row2 = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            addView(clockCol, LinearLayout.LayoutParams(0, wrap, 1f))
+            addView(weatherIcon, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginStart = dp(10) })
+            addView(weatherCol, LinearLayout.LayoutParams(wrap, wrap).apply { marginStart = dp(6) })
+        }
+        infoCardView.addView(row2, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(4) })
         val forecastRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -444,21 +466,19 @@ fun buildHomeContent(
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
         }
-        fun forecastChip(day: WeatherCard.ForecastDay, accent: Int): LinearLayout {
+        fun forecastChip(day: WeatherCard.ForecastDay): LinearLayout {
             val title = label(12f, colors.text, bold = true).apply {
                 text = day.dayLabel(context)
                 gravity = Gravity.CENTER_HORIZONTAL
                 maxLines = 1
                 ellipsize = TextUtils.TruncateAt.END
             }
-            val cond = label(11f, colors.textLo).apply {
-                text = WeatherCard.describeWeatherCode(context, day.weatherCode)
-                gravity = Gravity.CENTER_HORIZONTAL
-                maxLines = 1
-                ellipsize = TextUtils.TruncateAt.END
+            val icon = ImageView(context).apply {
+                setImageResource(WeatherCard.iconForWeatherCode(day.weatherCode, day.isDay))
+                scaleType = ImageView.ScaleType.FIT_CENTER
             }
-            val range = label(11f, colors.textLo).apply {
-                text = day.summary(context)
+            val temp = label(12f, colors.text, bold = true).apply {
+                text = day.maxTemperature
                 gravity = Gravity.CENTER_HORIZONTAL
                 maxLines = 1
                 ellipsize = TextUtils.TruncateAt.END
@@ -469,18 +489,19 @@ fun buildHomeContent(
                 background = GradientDrawable().apply {
                     cornerRadius = dp(14).toFloat()
                     setColor(colors.cardHi)
-                    setStroke(dp(1), accent)
+                    setStroke(dp(1), colors.cardEdge)
                 }
-                setPadding(dp(10), dp(8), dp(10), dp(8))
+                setPadding(dp(8), dp(6), dp(8), dp(6))
                 addView(title, LinearLayout.LayoutParams(match, wrap))
-                addView(cond, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(2) })
-                addView(range, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(2) })
+                addView(icon, LinearLayout.LayoutParams(dp(28), dp(28)).apply { topMargin = dp(2) })
+                addView(temp, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(2) })
             }
         }
         fun refreshWeather() {
             val city = WeatherCard.city(context)
             val snapshot = WeatherCard.snapshot()
-            val accent = if (snapshot?.isDay == false) mix(colors.accent, colors.textLo, 0.45f) else mix(colors.accent, colors.positive, 0.3f)
+            weatherTemp.text = snapshot?.temperature.orEmpty()
+            weatherCondition.text = snapshot?.condition.orEmpty()
             weatherPlace.text = when {
                 city.isBlank() -> context.getString(R.string.car_weather_need_city)
                 snapshot == null -> context.getString(R.string.car_weather_enable_hint)
@@ -488,16 +509,12 @@ fun buildHomeContent(
                 snapshot.stale -> context.getString(R.string.car_weather_stale)
                 else -> snapshot.label
             }
-            weatherTemp.text = snapshot?.temperature.orEmpty()
-            weatherCondition.text = snapshot?.condition.orEmpty()
-            weatherRange.text = if (snapshot == null || snapshot.todayHigh.isBlank() || snapshot.todayLow.isBlank()) {
-                ""
-            } else {
-                context.getString(R.string.car_weather_forecast_format, snapshot.todayHigh, snapshot.todayLow)
-            }
+            weatherIcon.setImageResource(
+                WeatherCard.iconForWeatherCode(snapshot?.weatherCode ?: -1, snapshot?.isDay ?: true)
+            )
             forecastRow.removeAllViews()
-            snapshot?.forecast?.forEachIndexed { index, day ->
-                forecastRow.addView(forecastChip(day, accent), LinearLayout.LayoutParams(0, wrap, 1f).apply {
+            snapshot?.forecast?.take(3)?.forEachIndexed { index, day ->
+                forecastRow.addView(forecastChip(day), LinearLayout.LayoutParams(0, wrap, 1f).apply {
                     if (index > 0) marginStart = dp(8)
                 })
             }
@@ -505,24 +522,13 @@ fun buildHomeContent(
         WeatherCard.loadCache(context)
         refreshWeather()
         WeatherCard.refresh(context) { refreshWeather() }
-        val weatherCard = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            background = compactCard()
-            setPadding(dp(12), dp(10), dp(12), dp(10))
-            addView(weatherPlace, LinearLayout.LayoutParams(match, wrap))
-            addView(weatherTemp, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(4) })
-            addView(weatherCondition, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(2) })
-            addView(weatherRange, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(2) })
-            addView(forecastRow, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(10) })
-            addView(attribution, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(6) })
-        }
-        clockStack.addView(weatherCard, LinearLayout.LayoutParams(match, wrap).apply {
-            topMargin = dp(12)
-        })
+        infoCardView.addView(forecastRow, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
+        infoCardView.addView(attribution, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(4) })
+    } else {
+        // No weather widget: clock column alone forms row 2.
+        infoCardView.addView(clockCol, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(4) })
     }
-    clockCard.addView(clockCol, LinearLayout.LayoutParams(match, wrap))
-    clockStack.addView(clockCard, LinearLayout.LayoutParams(match, wrap))
-    hero.addView(clockStack, LinearLayout.LayoutParams(0, wrap, plan.clockWeight))
+    hero.addView(infoCardView, LinearLayout.LayoutParams(0, wrap, plan.clockWeight))
 
     // Notification card (v1.4.1): only when opted in. Hidden entirely when
     // the feed is empty; parked shows up to three rows with app icon, unread
@@ -904,18 +910,11 @@ fun buildHomeContent(
             }, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
         }.apply { layoutParams = wSpec }
 
-    // Top row: clock (and gauge) on the start side, media/du'a card beside it
-    // when the middle widget is on. The row takes the leftover vertical space
-    // (weight 1) so strips and tiles are never pushed off the 540dp canvas;
-    // HomeLayout.plan shrinks the clock when both weather and notifications
-    // are enabled.
-    val media: LinearLayout? = middle
-    if (plan.mediaBesideClock && media != null) {
-        topRow.addView(hero, LinearLayout.LayoutParams(0, wrap, plan.clockWeight))
-        topRow.addView(media, LinearLayout.LayoutParams(0, wrap, plan.mediaWeight).apply { marginStart = dp(16) })
-    } else {
-        topRow.addView(hero, LinearLayout.LayoutParams(match, wrap))
-    }
+    // Top row: the unified info card (and gauge) on the start side. The row
+    // takes the leftover vertical space (weight 1) so strips and tiles are
+    // never pushed off the 540dp canvas; HomeLayout.plan shrinks the clock
+    // when both weather and notifications are enabled.
+    topRow.addView(hero, LinearLayout.LayoutParams(match, wrap))
 
     root.addView(topRow, LinearLayout.LayoutParams(match, 0, 1f))
     speedWarningView?.let {
@@ -926,6 +925,15 @@ fun buildHomeContent(
     }
     notifCard?.let {
         root.addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
+    }
+    // Du'a / now-playing card: bottom-right, immediately above the menu,
+    // right-aligned at half width so it stays compact. In RTL the "end"
+    // flips automatically via layoutDirection.
+    middle?.let {
+        root.addView(it, LinearLayout.LayoutParams(0, wrap, 1f).apply {
+            topMargin = dp(10)
+            gravity = Gravity.END
+        })
     }
     val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
     tiles.forEachIndexed { i, tile ->
@@ -940,22 +948,18 @@ fun buildHomeContent(
     // show the same proportions instead of squeezing the hero away.
     frame.addView(FitHeightCanvas(context, dp(HOME_DESIGN_HEIGHT_DP)).apply { addView(root) }, FrameLayout.LayoutParams(match, match))
 
-    // Live bits: battery + now playing every 3 s. One owner per process:
-    // the content below is rebuilt on every reconnect/settings change, and
-    // a rebuild that only replaces the old root (never detach-callbacks it)
-    // used to leave its tick handler ticking forever against detached views.
+    // Live bits: trip, now playing, notifications every 3 s. Battery is
+    // event-driven via ACTION_BATTERY_CHANGED (below), not polled here.
+    // One owner per process: the content below is rebuilt on every
+    // reconnect/settings change, and a rebuild that only replaces the old
+    // root (never detach-callbacks it) used to leave its tick handler ticking
+    // forever against detached views.
     if (liveTickHandler != null) liveTickHandler!!.removeCallbacksAndMessages(null)
     liveTickHandler = Handler(Looper.getMainLooper())
     val tick = object : Runnable {
         override fun run() {
             if (!root.isAttachedToWindow) return // torn down without a detach callback
-            val battery = context.getSystemService(BatteryManager::class.java)
-                ?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)?.takeIf { it in 0..100 }
-            batteryView.text = if (battery != null) context.getString(R.string.car_home_battery, battery) else ""
-            val perf = app.x3pro.diagnostics.PerfStats.summary()
-            perfView.text = if (perf.contains("fps")) perf else ""
-            val trip = app.x3pro.diagnostics.TripLogger.summary()
-            tripView.text = if (trip.hasData) context.getString(R.string.car_home_trip, trip.distanceM / 1000.0, trip.avgKmh.toInt()) else ""
+            refreshTrip()
             refreshDashboardState()
             refreshMiddle()
             refreshNotif?.invoke()
@@ -967,6 +971,46 @@ fun buildHomeContent(
         override fun onViewAttachedToWindow(v: View) { liveTickHandler?.removeCallbacks(tick); liveTickHandler?.post(tick) }
         override fun onViewDetachedFromWindow(v: View) { liveTickHandler?.removeCallbacks(tick) }
     })
+    // Battery: event-driven. Seed from the sticky broadcast, then listen for
+    // changes; the receiver is scoped to this build and unregistered on detach.
+    batteryIcon = ImageView(context).apply {
+        setImageResource(R.drawable.ic_battery)
+        scaleType = ImageView.ScaleType.FIT_CENTER
+    }
+    batteryPct = label(15f, colors.text, bold = true).apply { maxLines = 1 }
+    batteryCharging = ImageView(context).apply {
+        setImageResource(R.drawable.ic_battery_charging)
+        setColorFilter(colors.accent)
+        scaleType = ImageView.ScaleType.FIT_CENTER
+        visibility = View.GONE
+    }
+    batteryRow.addView(batteryIcon!!, LinearLayout.LayoutParams(dp(30), dp(30)))
+    batteryRow.addView(batteryPct!!, LinearLayout.LayoutParams(wrap, wrap).apply { marginStart = dp(4) })
+    batteryRow.addView(batteryCharging!!, LinearLayout.LayoutParams(dp(20), dp(20)).apply { marginStart = dp(4) })
+    val batteryReceiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(c: android.content.Context, intent: android.content.Intent) {
+            if (intent.action != android.content.Intent.ACTION_BATTERY_CHANGED) return
+            val level = intent.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1)
+            val scale = intent.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, -1).takeIf { it > 0 } ?: 100
+            val pct = if (level >= 0) (level * 100 / scale).coerceIn(0, 100) else -1
+            val status = intent.getIntExtra(android.os.BatteryManager.EXTRA_STATUS, -1)
+            val charging = status == android.os.BatteryManager.BATTERY_STATUS_CHARGING ||
+                status == android.os.BatteryManager.BATTERY_STATUS_FULL
+            batteryPct?.text = if (pct >= 0) "$pct%" else ""
+            batteryIcon?.setColorFilter(BatteryState.levelColor(pct))
+            batteryCharging?.visibility = if (charging) View.VISIBLE else View.GONE
+        }
+    }
+    runCatching {
+        context.registerReceiver(batteryReceiver, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED))
+    }
+    root.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+        override fun onViewAttachedToWindow(v: View) {}
+        override fun onViewDetachedFromWindow(v: View) {
+            runCatching { context.unregisterReceiver(batteryReceiver) }
+        }
+    })
+    refreshTrip()
 
     return CarHomeContent(frame, statusView)
 }

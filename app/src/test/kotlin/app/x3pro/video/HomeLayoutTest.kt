@@ -40,6 +40,15 @@ class HomeLayoutTest {
     }
 
     @Test
+    fun mediaWeightRetainedForBottomPlacement() {
+        // Du'a card now sits above the tiles (not beside the clock), but
+        // HomeLayout still reports the enabled middle widget so the view
+        // layer can render it there.
+        assertTrue(HomeLayout.plan(widgets(middle = true)).showMiddle)
+        assertEquals(4f, HomeLayout.plan(widgets(middle = true)).mediaWeight, 0f)
+    }
+
+    @Test
     fun mediaCardSitsBesideClockOnlyWhenEnabled() {
         assertTrue(HomeLayout.plan(widgets(middle = true)).mediaBesideClock)
         val off = HomeLayout.plan(widgets(middle = false))

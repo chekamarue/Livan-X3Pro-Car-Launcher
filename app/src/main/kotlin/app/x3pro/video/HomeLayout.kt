@@ -27,11 +27,11 @@ object HomeLayout {
     )
 
     data class Plan(
-        /** The media/du'a card shares the top row with the clock instead of stacking below it. */
+    /** The media/du'a card renders above the tile row (bottom of the home). */
         val mediaBesideClock: Boolean,
         val clockWeight: Float,
         val mediaWeight: Float,
-        /** Weather is an inline strip inside the clock column, not a full-width card. */
+        /** Weather renders as rows 2-3 inside the unified info card. */
         val inlineWeather: Boolean,
         /** Maximum notification rows rendered on the home card. */
         val maxNotifRows: Int,

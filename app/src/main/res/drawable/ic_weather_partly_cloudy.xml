@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Partly cloudy: small sun behind a cloud, Meteocons-inspired (CC BY 4.0). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#F7B500" android:pathData="M8,3a3.5,3.5 0,1,0,0.001,7.001A3.5,3.5 0,0,0,8,3z"/>
+    <path android:strokeColor="#F7B500" android:strokeWidth="1.8" android:strokeLineCap="round"
+        android:fillColor="#00000000" android:pathData="M8,0.8V2M8,9.2v1.2M2.2,5.4l0.9,0.9M2.7,2.6l-0.9,0.9M4.9,1.1l-0.9,0.9"/>
+    <path android:fillColor="#C9D6E3" android:pathData="M7.5,19h9a3.8,3.8 0,0,0,0.5,-7.56A5.2,5.2 0,0,0,7.2,13.2,3.4,3.4 0,0,0,7.5,19z"/>
+</vector>

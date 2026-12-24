@@ -76,6 +76,11 @@ jobs:
         run: |
           tag="${GITHUB_REF#refs/tags/}"
           cp app/build/outputs/apk/release/app-release.apk "X3Pro-${tag}.apk"
-          gh release create "$tag" "X3Pro-${tag}.apk" \
-            --title "X3Pro ${tag#v}" \
-            --notes "Release build $tag (debug-signed; installs over existing debug builds)."
+          if gh release view "$tag" >/dev/null 2>&1; then
+            # Release notes were published by hand; just attach the APK.
+            gh release upload "$tag" "X3Pro-${tag}.apk" --clobber
+          else
+            gh release create "$tag" "X3Pro-${tag}.apk" \
+              --title "X3Pro ${tag#v}" \
+              --notes "Release build $tag (debug-signed; installs over existing debug builds)."
+          fi

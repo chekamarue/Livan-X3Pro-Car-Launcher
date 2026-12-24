@@ -1,6 +1,7 @@
 package app.x3pro.video
 
 import android.graphics.Color
+import app.x3pro.R
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

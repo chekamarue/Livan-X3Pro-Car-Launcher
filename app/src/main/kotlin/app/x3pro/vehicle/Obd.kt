@@ -89,5 +89,50 @@ object Obd {
 
     data class Decoded(val pid: Pid, val value: Int)
 
+    /**
+     * Decodes a mode-03 stored-DTC response ("43" + 2-byte codes, plus a
+     * leading count byte in "43 01 ..."). Returns every parseable code
+     * handed to [DtcParser]; a count of 0 or a malformed tail yields what
+     * decoded so far. Read-only: never mode-04 (clear).
+     */
+    fun decodeMode03Dtc(payload: String): List<DtcParser.DtcResult.Code> {
+        val bytes = payload.replace(" ", "").uppercase()
+        if (bytes.length < 4 || bytes.substring(0, 2) != "43") return emptyList()
+        var offset = 2
+        // SAE J1979: first byte is the DTC count; 0 means none stored.
+        val count = bytes.substring(offset, offset + 2).toIntOrNull(16) ?: return emptyList()
+        if (count == 0) return emptyList()
+        offset += 2
+        val codes = mutableListOf<DtcParser.DtcResult.Code>()
+        while (offset + 3 < bytes.length && codes.size < count) {
+            val hi = bytes.substring(offset, offset + 2).toIntOrNull(16) ?: break
+            val lo = bytes.substring(offset + 2, offset + 4).toIntOrNull(16) ?: break
+            val letter = when (hi shr 6) { 0 -> 'P'; 1 -> 'C'; 2 -> 'B'; else -> 'U' }
+            val code = letter + ((hi and 0x30) shr 4).toString() +
+                (hi and 0x0F).toString(16).uppercase().padStart(1, '0') +
+                lo.toString(16).uppercase().padStart(2, '0')
+            (DtcParser.parse(code) as? DtcParser.DtcResult.Code)?.let { codes += it }
+            offset += 4
+        }
+        return codes
+    }
+
+    /**
+     * Decodes a mode-09 PID 0x02 VIN response ("49 02 01 <17 ASCII bytes>"
+     * -- the 0x01 is the message number of the first fragment; multi-fragment
+     * answers are joined by the caller). Returns null for anything else.
+     */
+    fun decodeVin(payload: String): String? {
+        val bytes = payload.replace(" ", "").uppercase()
+        if (bytes.length < 4 || bytes.substring(0, 2) != "49") return null
+        if (bytes.substring(2, 4) != "02") return null
+        val data = bytes.substring(4)
+        if (data.length % 2 != 0 || data.length / 2 < 17) return null
+        val chars = CharArray(data.length / 2) { i ->
+            data.substring(i * 2, i * 2 + 2).toIntOrNull(16)?.toChar() ?: return null
+        }
+        return String(chars).take(17).takeIf { it.all { c -> c.isLetterOrDigit() } }
+    }
+
     private const val MAX_LINES = 200
 }

@@ -532,6 +532,42 @@ fun buildHomeContent(
 
     // Notification card (v1.4.1): only when opted in. Hidden entirely when
     // the feed is empty; parked shows up to three rows with app icon, unread
+    var refreshPrayer: (() -> Unit)? = null
+    val prayerCard = if (app.x3pro.prayer.PrayerPrefs.enabled(context)) {
+        val nextPrayer = label(15f, colors.accent, bold = true).apply { maxLines = 1 }
+        val allTimes = label(14f, colors.text).apply {
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+        }
+        val card = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = cardBg(colors.card)
+            setPadding(dp(18), dp(10), dp(18), dp(10))
+            addView(nextPrayer, LinearLayout.LayoutParams(wrap, wrap))
+            addView(allTimes, LinearLayout.LayoutParams(0, wrap, 1f).apply { marginStart = dp(16) })
+        }
+        refreshPrayer = {
+            val loc = LocationProvider.lastLocation(context)
+            if (loc == null) {
+                nextPrayer.text = context.getString(R.string.car_prayer_no_location)
+                allTimes.text = ""
+            } else {
+                val r = app.x3pro.prayer.PrayerPrefs.today(context, loc.latitude, loc.longitude)
+                val nowMin = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) * 60 +
+                    java.util.Calendar.getInstance().get(java.util.Calendar.MINUTE)
+                val names = listOf("fajr" to r.fajr, "sunrise" to r.sunrise, "dhuhr" to r.dhuhr,
+                    "asr" to r.asr, "maghrib" to r.maghrib, "isha" to r.isha)
+                val next = names.firstOrNull { (r.minutes[it.first] ?: -1) > nowMin }
+                    ?: names.first()
+                nextPrayer.text = context.getString(R.string.car_prayer_next, next.first.replaceFirstChar { it.uppercase() }, next.second)
+                allTimes.text = names.joinToString("  ·  ") { "${it.first.replaceFirstChar { c -> c.uppercase() }} ${it.second}" }
+            }
+        }
+        refreshPrayer?.invoke()
+        card
+    } else null
+
     // count in the title, and tapping a row opens its app on the phone;
     // driving collapses it to a single "N messages" pill (no message content
     // on screen). Rows come from the in-memory feed in MediaListenerService;
@@ -923,6 +959,9 @@ fun buildHomeContent(
     navCard?.let {
         root.addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
     }
+    prayerCard?.let {
+        root.addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
+    }
     notifCard?.let {
         root.addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
     }
@@ -964,6 +1003,7 @@ fun buildHomeContent(
             refreshMiddle()
             refreshNotif?.invoke()
             refreshNavCard?.invoke()
+            refreshPrayer?.invoke()
             liveTickHandler?.postDelayed(this, 3000)
         }
     }

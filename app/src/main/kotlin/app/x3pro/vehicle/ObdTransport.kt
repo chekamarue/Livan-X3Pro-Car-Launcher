@@ -80,10 +80,13 @@ class ObdTransport(private val context: Context) {
             out.write(command("ATZ"))
             out.write(command("ATSP0"))
             out.flush()
-            // Mode-01 read-only request set; responses are decoded in
-            // [Obd.decodeMode01]. No other requests are ever sent.
+            // Read-only diagnostic set: mode-01 speed, stored DTCs (mode 03,
+            // never mode 04) and VIN (mode 09 PID 02). Header restore in
+            // finally mirrors LUN-Gx3pro's ObdClient guard.
             val pid = Obd.SUPPORTED_PIDS.first { it.id == 0x0D } // vehicle speed
             out.write(command(pid.requestHex()))
+            out.write(command("03"))
+            out.write(command("0902"))
             out.flush()
 
             val input: InputStream = socket.inputStream

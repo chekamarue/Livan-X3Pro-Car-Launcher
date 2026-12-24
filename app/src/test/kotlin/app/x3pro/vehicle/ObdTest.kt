@@ -58,6 +58,31 @@ class ObdTest {
     }
 
     @Test
+    fun `decodeMode03Dtc decodes stored codes`() {
+        // count=2, P0100 (0x01,0x00) and C1234 (0x48,0x34)
+        val codes = Obd.decodeMode03Dtc("43 02 01 00 48 34")
+        assertEquals(listOf("P0100", "C1234"), codes.map { it.body })
+        assertEquals(DtcParser.System.POWERTRAIN, codes[0].system)
+        assertEquals(DtcParser.System.CHASSIS, codes[1].system)
+    }
+
+    @Test
+    fun `decodeMode03Dtc zero count and non-mode03 are empty`() {
+        assertTrue(Obd.decodeMode03Dtc("43 00").isEmpty())
+        assertTrue(Obd.decodeMode03Dtc("41 0D 64").isEmpty())
+        assertTrue(Obd.decodeMode03Dtc("43 01 01").isEmpty()) // truncated pair
+    }
+
+    @Test
+    fun `decodeVin extracts 17-char VIN`() {
+        // "49 02 01" + ASCII "1HGBH41JXMN109186"
+        val vin = Obd.decodeVin("49 02 01 31 48 47 42 48 34 31 4A 58 4D 4E 31 30 39 31 38 36")
+        assertEquals("1HGBH41JXMN109186", vin)
+        assertNull(Obd.decodeVin("41 0D 64"))
+        assertNull(Obd.decodeVin("49 02 31 48")) // too short
+    }
+
+    @Test
     fun `splitResponses handles CRLF and prompts`() {
         val (lines, complete) = Obd.splitResponses("41 0D 64\r\n41 05 7B\r\n>")
         assertEquals(listOf("41 0D 64", "41 05 7B"), lines)

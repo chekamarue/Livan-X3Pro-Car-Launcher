@@ -12,6 +12,8 @@
     <string name="car_home_now_playing">En cours de lecture</string>
     <string name="car_home_paused">En pause</string>
     <string name="car_home_battery">Batterie %1$d %%</string>
+    <string name="car_prayer_next">Prochaine : %1$s %2$s</string>
+    <string name="car_prayer_no_location">Les horaires de prière nécessitent la localisation</string>
     <string name="car_speed_limit">Limite %1$d km/h</string>
     <string name="car_speed_over">Limite dépassée ! %1$d km/h — vous roulez à %2$d km/h</string>
     <string name="car_home_trip">Trajet %1$.1f km · moy. %2$d km/h</string>

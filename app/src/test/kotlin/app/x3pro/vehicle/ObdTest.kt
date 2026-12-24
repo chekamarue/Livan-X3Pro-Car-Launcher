@@ -59,9 +59,10 @@ class ObdTest {
 
     @Test
     fun `decodeMode03Dtc decodes stored codes`() {
-        // count=2, P0100 (0x01,0x00) and C1234 (0x48,0x34)
+        // count=2, P0100 (0x01,0x00) and C0834 (0x48,0x34):
+        // 0x48 >> 6 == 1 => C-system, so the digits are 0834, not 1234.
         val codes = Obd.decodeMode03Dtc("43 02 01 00 48 34")
-        assertEquals(listOf("P0100", "C1234"), codes.map { it.body })
+        assertEquals(listOf("P0100", "C0834"), codes.map { it.body })
         assertEquals(DtcParser.System.POWERTRAIN, codes[0].system)
         assertEquals(DtcParser.System.CHASSIS, codes[1].system)
     }
@@ -70,7 +71,7 @@ class ObdTest {
     fun `decodeMode03Dtc zero count and non-mode03 are empty`() {
         assertTrue(Obd.decodeMode03Dtc("43 00").isEmpty())
         assertTrue(Obd.decodeMode03Dtc("41 0D 64").isEmpty())
-        assertTrue(Obd.decodeMode03Dtc("43 01 01").isEmpty()) // truncated pair
+        assertTrue(Obd.decodeMode03Dtc("43 01 03").isEmpty()) // truncated pair
     }
 
     @Test

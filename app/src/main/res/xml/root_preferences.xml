@@ -32,14 +32,6 @@
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/set_cat_appearance">
-        <ListPreference
-            android:key="app_theme"
-            android:title="@string/set_theme_title"
-            android:summary="@string/set_theme_summary"
-            android:entries="@array/app_theme_entries"
-            android:entryValues="@array/app_theme_values"
-            android:defaultValue="auto"
-            app:useSimpleSummaryProvider="true" />
         <Preference
             android:key="car_background"
             android:title="@string/set_background_title"
@@ -55,15 +47,6 @@
             android:key="car_app_shortcuts"
             android:title="@string/set_app_shortcuts_title"
             android:summary="@string/set_app_shortcuts_summary" />
-        <SwitchPreferenceCompat
-            android:key="car_quick_strip"
-            android:title="@string/set_quick_controls_title"
-            android:summary="@string/set_quick_controls_summary"
-            android:defaultValue="true" />
-        <SwitchPreferenceCompat
-            android:key="car_widget_date"
-            android:title="@string/set_widget_date_title"
-            android:defaultValue="true" />
         <SwitchPreferenceCompat
             android:key="car_widget_gauge"
             android:title="@string/set_widget_gauge_title"
@@ -94,11 +77,6 @@
             android:key="car_notifications"
             android:title="@string/set_notif_title"
             android:summary="@string/set_notif_summary"
-            android:defaultValue="false" />
-        <SwitchPreferenceCompat
-            android:key="car_mode_aware"
-            android:title="@string/set_mode_aware_title"
-            android:summary="@string/set_mode_aware_summary"
             android:defaultValue="false" />
         <SwitchPreferenceCompat
             android:key="car_nav_card"

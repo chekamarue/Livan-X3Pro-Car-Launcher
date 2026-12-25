@@ -18,16 +18,6 @@
     <string name="set_cat_connection">Connexion</string>
     <string name="set_cat_debug">Débogage</string>
 
-    <!-- Theme -->
-    <string name="set_theme_title">Thème</string>
-    <string name="set_theme_summary">Couleurs jour/crépuscule/nuit pour le téléphone et l\'écran de la voiture</string>
-    <string name="set_theme_auto">Auto (jour et nuit)</string>
-    <string name="set_theme_day">Jour (clair)</string>
-    <string name="set_theme_dusk">Crépuscule (chaud)</string>
-    <string name="set_theme_night">Nuit (sombre)</string>
-    <string name="set_theme_contrast">Contraste élevé</string>
-    <string name="set_theme_applied">Thème appliqué</string>
-
     <!-- Video -->
     <string name="set_car_orientation_title">Forme de l\'écran de la voiture</string>
     <string name="set_car_orientation_summary">Détectée automatiquement depuis l\'autoradio ; à modifier seulement si elle est incorrecte</string>
@@ -102,12 +92,7 @@
     <string name="set_tiles_reset">Rétablir les valeurs par défaut</string>
     <string name="set_tiles_done">Terminé</string>
 
-    <!-- Quick controls (Phase 2.2) -->
-    <string name="set_quick_controls_title">Contrôles rapides sur l\'écran de la voiture</string>
-    <string name="set_quick_controls_summary">Une petite barre flottante avec Retour, Accueil, l\'assistant vocal et le volume sur chaque écran de la voiture</string>
-
-    <!-- Home widgets (Phase 2.3) -->
-    <string name="set_widget_date_title">Date sur l\'accueil de la voiture</string>
+    <!-- Widgets d\'accueil (Phase 2.3) -->
     <string name="set_widget_gauge_title">Compteur de vitesse sur l\'accueil</string>
     <string name="set_widget_gauge_summary">Vitesse GPS en direct à côté de l\'heure ; alimente aussi l\'alerte de dépassement de limite</string>
     <string name="set_widget_middle_title">Carte du\'a / lecture en cours sur l\'accueil</string>
@@ -118,11 +103,9 @@
     <string name="set_weather_city_summary">Exemple : Paris, Rabat ou New York</string>
     <string name="set_weather_units_title">Unités météo</string>
 
-    <!-- Notifications + accueil sensible à la conduite (Phase 3) -->
+    <!-- Notifications + carte de navigation (Phase 3) -->
     <string name="set_notif_title">Messages sur l\'accueil voiture</string>
     <string name="set_notif_summary">Affiche les notifications des applis de messagerie sur l\'accueil voiture, uniquement à l\'arrêt. Le contenu reste sur le téléphone : jamais enregistré, jamais dans le bundle de diagnostic. Nécessite l\'accès aux notifications déjà utilisé par le widget En lecture.</string>
-    <string name="set_mode_aware_title">Accueil adapté à la conduite</string>
-    <string name="set_mode_aware_summary">En roulant, masque la météo, le détail des messages et la carte du\'a ; garde une disposition compacte et peut afficher une carte de navigation. Désactivé par défaut.</string>
     <string name="set_nav_card_title">Carte de navigation sur l\'accueil</string>
     <string name="set_nav_card_summary">Affiche le prochain guidage de Google Maps ou Waze sur l\'accueil pendant la conduite. Lit seulement la notification de navigation déjà visible sur le téléphone et la garde en mémoire seulement. Désactivé par défaut.</string>
     <string name="set_notif_read_aloud_title">Lire les messages à voix haute</string>

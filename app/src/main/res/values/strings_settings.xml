@@ -18,16 +18,6 @@
     <string name="set_cat_connection">Connection</string>
     <string name="set_cat_debug">Debug</string>
 
-    <!-- Theme -->
-    <string name="set_theme_title">Theme</string>
-    <string name="set_theme_summary">Day/dusk/night colors for the phone and the car screen</string>
-    <string name="set_theme_auto">Auto (day and night)</string>
-    <string name="set_theme_day">Day (light)</string>
-    <string name="set_theme_dusk">Dusk (warm)</string>
-    <string name="set_theme_night">Night (dark)</string>
-    <string name="set_theme_contrast">High contrast</string>
-    <string name="set_theme_applied">Theme applied</string>
-
     <!-- Video -->
     <string name="set_car_orientation_title">Car screen shape</string>
     <string name="set_car_orientation_summary">Detected from your head unit automatically; override only if it\'s wrong</string>
@@ -102,12 +92,7 @@
     <string name="set_tiles_reset">Restore defaults</string>
     <string name="set_tiles_done">Done</string>
 
-    <!-- Quick controls (Phase 2.2) -->
-    <string name="set_quick_controls_title">Quick controls on car screen</string>
-    <string name="set_quick_controls_summary">A small floating strip with Back, Home, voice assistant and volume on every car screen</string>
-
     <!-- Home widgets (Phase 2.3) -->
-    <string name="set_widget_date_title">Date on car home</string>
     <string name="set_widget_gauge_title">Speed gauge on car home</string>
     <string name="set_widget_gauge_summary">Live GPS speed next to the clock; also feeds the over-limit warning</string>
     <string name="set_widget_middle_title">Du\'a / now-playing card on car home</string>
@@ -118,11 +103,9 @@
     <string name="set_weather_city_summary">Example: Paris, Rabat or New York</string>
     <string name="set_weather_units_title">Weather units</string>
 
-    <!-- Notifications + mode-aware layout (Phase 3) -->
+    <!-- Notifications + nav card (Phase 3) -->
     <string name="set_notif_title">Messages on car home</string>
     <string name="set_notif_summary">Shows messaging-app notifications on the car home, only while parked. Content stays on the phone: never logged, never in the diagnostic bundle. Needs the notification-access permission the now-playing widget already uses.</string>
-    <string name="set_mode_aware_title">Driving mode-aware home</string>
-    <string name="set_mode_aware_summary">While driving, hide weather, message details and the du\'a card; keep the compact clock layout and allow a navigation card instead. Off by default.</string>
     <string name="set_nav_card_title">Navigation card on car home</string>
     <string name="set_nav_card_summary">Shows the current Google Maps or Waze turn hint on the car home while driving. Reads only the live navigation notification already visible on the phone and keeps it in memory only. Off by default.</string>
     <string name="set_notif_read_aloud_title">Read messages aloud</string>

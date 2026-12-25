@@ -67,14 +67,6 @@
     <string name="car_radio_next">Next  ››</string>
     <string name="car_radio_stop">■  Stop</string>
 
-    <!-- Floating quick controls (Phase 2.2) -->
-    <string name="car_qs_expand">Show quick controls</string>
-    <string name="car_qs_collapse">Hide quick controls</string>
-    <string name="car_qs_back">Back</string>
-    <string name="car_qs_home">Home</string>
-    <string name="car_qs_mic">Voice assistant</string>
-    <string name="car_qs_vol_down">Volume down</string>
-    <string name="car_qs_vol_up">Volume up</string>
     <string name="car_loading">Loading %1$s…</string>
     <string name="car_load_failed">Couldn\'t load %1$s. %2$s</string>
     <string name="car_what_channels">channels</string>

@@ -2,13 +2,11 @@ package app.x3pro.ui.theme
 
 import android.content.Context
 import androidx.preference.PreferenceManager
-import app.x3pro.aa.NightMode
 
 /**
- * Curated palettes (Phase 1 of docs/FEATURE_ROADMAP.md): four hand-picked
- * looks for both the car screen (a plain View tree) and the phone UI
- * (Compose). "auto" follows the same sun-position signal AA's night-mode
- * sensor uses ([NightMode]); manual picks override it until changed.
+ * Curated palettes: the picker was removed in v1.6.2 and the app ships the
+ * night/dark palette by default. [current] still honours a theme stored by an
+ * older version, so upgrades keep their pick; fresh installs get NIGHT.
  * Nothing here reads the network and no transport code is touched.
  */
 enum class AppTheme(val value: String) {
@@ -25,10 +23,7 @@ enum class AppTheme(val value: String) {
         fun current(context: Context): AppTheme =
             PreferenceManager.getDefaultSharedPreferences(context).getString(PREF_KEY, null)
                 ?.let { v -> entries.firstOrNull { it.value == v } }
-                ?: AUTO
-
-        /** True when the palette should follow night/day, not the stored pick. */
-        fun isAuto(context: Context): Boolean = current(context) == AUTO
+                ?: NIGHT
 
         fun set(context: Context, theme: AppTheme) =
             PreferenceManager.getDefaultSharedPreferences(context).edit().putString(PREF_KEY, theme.value).apply()
@@ -157,6 +152,6 @@ data class ThemeColors(
         }
 
         /** Night per the existing sun-position signal (no location -> day). */
-        fun isNight(context: Context): Boolean = NightMode.current(context) ?: false
+        fun isNight(context: Context): Boolean = app.x3pro.aa.NightMode.current(context) ?: false
     }
 }

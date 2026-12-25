@@ -141,24 +141,9 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 }
             }
 
-            // Theme picker (Phase 1.3): manual pick or auto day/night. Writing
-            // the value here is enough -- both the car home (rebuilt per
-            // session) and the Compose screens read AppTheme.current() at
-            // (re)composition, so no extra plumbing is needed.
-            findPreference<androidx.preference.ListPreference>(app.x3pro.ui.theme.AppTheme.PREF_KEY)?.apply {
-                value = app.x3pro.ui.theme.AppTheme.current(requireContext()).value
-                setOnPreferenceChangeListener { _, newValue ->
-                    val theme = app.x3pro.ui.theme.AppTheme.entries.firstOrNull { it.value == newValue }
-                        ?: app.x3pro.ui.theme.AppTheme.AUTO
-                    app.x3pro.ui.theme.AppTheme.set(requireContext(), theme)
-                    Toast.makeText(
-                        requireContext(),
-                        R.string.set_theme_applied,
-                        Toast.LENGTH_SHORT,
-                    ).show()
-                    true
-                }
-            }
+            // Theme picker removed in v1.6.2: the app ships one fixed
+            // night/dark palette (AppTheme.current still reads any stored
+            // value, which simply stays ignored now that no UI writes it).
 
             // Tools that used to live on the home screen.
             findPreference<Preference>("tool_start_server")?.setOnPreferenceClickListener {
@@ -250,10 +235,6 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
             // Notification + mode-aware widgets: rebuild the car home when the
             // feature is switched, so cards appear/disappear at once.
             findPreference<Preference>("car_notifications")?.setOnPreferenceChangeListener { _, _ ->
-                app.x3pro.video.CarHomePresentation.notifyTilesChanged()
-                true
-            }
-            findPreference<Preference>("car_mode_aware")?.setOnPreferenceChangeListener { _, _ ->
                 app.x3pro.video.CarHomePresentation.notifyTilesChanged()
                 true
             }

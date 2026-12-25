@@ -18,16 +18,6 @@
     <string name="set_cat_connection">الاتصال</string>
     <string name="set_cat_debug">تصحيح الأخطاء</string>
 
-    <!-- Theme -->
-    <string name="set_theme_title">السمة</string>
-    <string name="set_theme_summary">ألوان النهار/الغسق/الليل للهاتف وشاشة السيارة</string>
-    <string name="set_theme_auto">تلقائي (نهار وليل)</string>
-    <string name="set_theme_day">نهار (فاتح)</string>
-    <string name="set_theme_dusk">غسق (دافئ)</string>
-    <string name="set_theme_night">ليل (داكن)</string>
-    <string name="set_theme_contrast">تباين عالٍ</string>
-    <string name="set_theme_applied">تم تطبيق السمة</string>
-
     <!-- Video -->
     <string name="set_car_orientation_title">شكل شاشة السيارة</string>
     <string name="set_car_orientation_summary">يُكتشف تلقائيًا من شاشة السيارة؛ غيّره فقط إذا كان غير صحيح</string>
@@ -102,12 +92,7 @@
     <string name="set_tiles_reset">استعادة الإعدادات الافتراضية</string>
     <string name="set_tiles_done">تم</string>
 
-    <!-- Quick controls (Phase 2.2) -->
-    <string name="set_quick_controls_title">عناصر التحكم السريعة على شاشة السيارة</string>
-    <string name="set_quick_controls_summary">شريط عائم صغير يحتوي على رجوع ورئيسي والمساعد الصوتي ومستوى الصوت على كل شاشة في السيارة</string>
-
-    <!-- Home widgets (Phase 2.3) -->
-    <string name="set_widget_date_title">إظهار التاريخ على الشاشة الرئيسية</string>
+    <!-- ودجات الشاشة الرئيسية (المرحلة 2.3) -->
     <string name="set_widget_gauge_title">إظهار عداد السرعة على الشاشة الرئيسية</string>
     <string name="set_widget_gauge_summary">السرعة الفعلية من GPS بجانب الساعة؛ ويغذي أيضًا تحذير تجاوز السرعة</string>
     <string name="set_widget_middle_title">بطاقة الدعاء / ما يتم تشغيله على الشاشة الرئيسية</string>
@@ -118,11 +103,9 @@
     <string name="set_weather_city_summary">مثال: باريس، الرباط أو نيويورك</string>
     <string name="set_weather_units_title">وحدات الطقس</string>
 
-    <!-- الإشعارات + الشاشة الرئيسية الواعية بالقيادة (المرحلة 3) -->
+    <!-- الإشعارات + بطاقة الملاحة (المرحلة 3) -->
     <string name="set_notif_title">الرسائل على شاشة السيارة</string>
     <string name="set_notif_summary">يعرض إشعارات تطبيقات المراسلة على شاشة السيارة فقط أثناء التوقف. يبقى المحتوى على الهاتف: لا يُسجَّل أبدًا ولا يدخل حزمة التشخيص. يحتاج إلى إذن الوصول إلى الإشعارات الذي يستخدمه قسم "قيد التشغيل" أصلًا.</string>
-    <string name="set_mode_aware_title">شاشة رئيسية تراعي القيادة</string>
-    <string name="set_mode_aware_summary">أثناء القيادة تُخفى بطاقة الطقس وتفاصيل الرسائل وبطاقة الدعاء، وتبقى الواجهة المدمجة مع إمكانية إظهار بطاقة الملاحة. مغلقة افتراضيًا.</string>
     <string name="set_nav_card_title">بطاقة الملاحة على الشاشة الرئيسية</string>
     <string name="set_nav_card_summary">تعرض التوجيه الحالي من خرائط Google أو Waze على الشاشة الرئيسية أثناء القيادة. تقرأ فقط إشعار الملاحة الظاهر على الهاتف وتحفظه في الذاكرة فقط. مغلقة افتراضيًا.</string>
     <string name="set_notif_read_aloud_title">قراءة الرسائل بصوت عالٍ</string>

@@ -16,20 +16,4 @@
         <item>fr</item>
         <item>en</item>
     </string-array>
-
-    <!-- Theme picker (Settings -> Appearance). Labels are localized strings; only values are fixed. -->
-    <string-array name="app_theme_entries" translatable="false">
-        <item>@string/set_theme_auto</item>
-        <item>@string/set_theme_day</item>
-        <item>@string/set_theme_dusk</item>
-        <item>@string/set_theme_night</item>
-        <item>@string/set_theme_contrast</item>
-    </string-array>
-    <string-array name="app_theme_values" translatable="false">
-        <item>auto</item>
-        <item>day</item>
-        <item>dusk</item>
-        <item>night</item>
-        <item>contrast</item>
-    </string-array>
 </resources>

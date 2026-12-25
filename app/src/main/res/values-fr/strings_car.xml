@@ -67,15 +67,6 @@
     <string name="car_radio_next">Suivante  ››</string>
     <string name="car_radio_stop">■  Arrêter</string>
 
-    <!-- Floating quick controls (Phase 2.2) -->
-    <string name="car_qs_expand">Afficher les contrôles rapides</string>
-    <string name="car_qs_collapse">Masquer les contrôles rapides</string>
-    <string name="car_qs_back">Retour</string>
-    <string name="car_qs_home">Accueil</string>
-    <string name="car_qs_mic">Assistant vocal</string>
-    <string name="car_qs_vol_down">Baisser le volume</string>
-    <string name="car_qs_vol_up">Augmenter le volume</string>
-
     <string name="car_loading">Chargement : %1$s…</string>
     <string name="car_load_failed">Impossible de charger %1$s. %2$s</string>
     <string name="car_what_channels">chaînes</string>

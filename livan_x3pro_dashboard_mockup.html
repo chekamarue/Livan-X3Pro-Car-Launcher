@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Livan X3 Pro — Professional Dashboard</title>
+<style>
+  :root {
+    --canvas-w: 1920;
+    --canvas-h: 720;
+    --fg: #f5f7fa;
+    --muted: rgba(245,247,250,.6);
+    --accent: #65dfa0;
+    --glass: rgba(15, 24, 31, 0.7);
+    --line: rgba(255,255,255,.1);
+    --text-main: #f5f7fa;
+    --text-dim: rgba(245,247,250,.6);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin:0; min-height:100%; background:#0a0f14; color:var(--fg); font-family:Inter, "Segoe UI", Arial, sans-serif; }
+  body { display:grid; place-items:center; padding:20px; }
+  .stage {
+    width:min(100%, 1920px);
+    aspect-ratio: 8 / 3;
+    position:relative;
+    overflow:hidden;
+    isolation:isolate;
+    border-radius:24px;
+    container-type: inline-size;
+    background:
+      linear-gradient(90deg, rgba(8,13,18,.42), rgba(8,13,18,.08) 58%, rgba(8,13,18,.20)),
+      radial-gradient(ellipse at 72% 34%, rgba(122,151,163,.3), transparent 33%),
+      radial-gradient(ellipse at 54% 78%, rgba(70,95,105,.4), transparent 38%),
+      linear-gradient(135deg, #4a5b61 0%, #25343c 42%, #18242b 100%);
+    box-shadow:0 40px 100px rgba(0,0,0,.7);
+  }
+  .wallpaper {
+    position:absolute; inset:0; z-index:-1;
+    background:
+      linear-gradient(145deg, transparent 0 35%, rgba(255,255,255,.04) 35.2% 35.8%, transparent 36%),
+      radial-gradient(ellipse at 78% 25%, rgba(191,205,208,.15), transparent 25%),
+      radial-gradient(ellipse at 70% 75%, rgba(4,11,15,.2), transparent 38%);
+    opacity:.8;
+  }
+  .wallpaper-label {
+    position:absolute; right:3.2%; top:4%; color:rgba(255,255,255,.2);
+    font-size:clamp(9px,.72vw,14px); letter-spacing:.12em; text-transform:uppercase;
+  }
+
+  /* --- THE MASTER VERTICAL CARD (Fixed Order & Width) --- */
+  .master-card {
+    position:absolute; left:4.1%; top:6%;
+    display:flex; flex-direction:column; gap:16px;
+    padding: 24px;
+    background: var(--glass);
+    backdrop-filter: blur(25px);
+    border-radius: 32px;
+    border: 1px solid var(--line);
+    width: 286px; /* Increased by 10% (260px -> 286px) */
+    z-index: 10;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+  }
+
+  .card-row {
+    display:flex; align-items:center; justify-content:space-between;
+    width: 100%;
+  }
+
+  /* Row 1: Speed & Battery (Moved to Top) */
+  .utility-row {
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .util-item { display:flex; align-items:center; gap:8px; font-size: 13px; color: var(--text-main); }
+  .util-icon { width: 18px; height: 18px; color: var(--accent); }
+  .battery-pct { color: var(--accent); font-weight: 700; }
+
+  /* Row 2: Clock & Date */
+  .clock-block { display:flex; flex-direction:column; padding: 8px 0; }
+  .clock { 
+    font-size: 42px; 
+    line-height:1; font-weight:800; 
+    color: #fff;
+    letter-spacing:-0.04em;
+  }
+  .date { 
+    font-size: 14px; 
+    color: var(--text-dim); 
+    font-weight:400; 
+    margin-top: 4px;
+  }
+
+  /* Row 3: Today's Weather */
+  .weather-today {
+    display:flex; align-items:center; gap:12px;
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .weather-icon { width: 32px; height: 32px; color: #ffd15d; }
+  .weather-info { display:flex; flex-direction:column; }
+  .temp-main { font-size: 22px; font-weight:700; line-height:1; }
+  .cond-main { font-size: 12px; color: var(--text-dim); }
+
+  /* Row 4: 3-Day Forecast */
+  .forecast-list {
+    display:flex; flex-direction:column; gap:8px;
+    padding-top: 4px;
+  }
+  .forecast-item {
+    display:flex; align-items:center; justify-content:space-between;
+    font-size: 12px;
+  }
+  .day-info { display:flex; align-items:center; gap:6px; color: var(--text-dim); }
+  .day-icon { width: 14px; height: 14px; color: #ffd15d; }
+  .day-temp { color: var(--text-main); font-weight: 500; }
+
+  /* --- AUTHENTIC DUA CARD --- */
+  .dua-card {
+    position:absolute; right:4.1%; bottom:22%; 
+    max-width:70%; text-align:right;
+    width: fit-content;
+    padding: 12px 20px;
+    border-radius: 32px;
+    background: var(--glass);
+    backdrop-filter: blur(25px);
+    border: 1px solid var(--line);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    color: #fff;
+  }
+  .dua-tag {
+    display:inline-block; margin-bottom:12px; padding:4px 14px;
+    border-radius:100px; background: var(--accent); color:#0a0f14;
+    font-size: 12px; font-weight:800; text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .dua-ar {
+    direction:rtl; font-family:"Noto Naskh Arabic", serif;
+    font-size:clamp(24px, 2.2cqw, 42px); line-height:1.4; font-weight:600;
+    color: #fff; margin-bottom: 10px;
+  }
+  .dua-en { 
+    font-size:clamp(13px, .8cqw, 16px); line-height:1.5; 
+    color: var(--text-dim); 
+    max-width: 80%; margin: 0 auto;
+  }
+  .dua-source { color: var(--accent); font-weight: 500; opacity: 0.8; }
+
+  /* --- TRANSPARENT MENU --- */
+  .menu {
+    position:absolute; left:4.4%; right:4.4%; bottom:8.2%;
+    display:flex; align-items:flex-end; justify-content:space-between; gap:2.1%;
+    z-index: 20; /* Ensure menu stays on top */
+  }
+  .menu-item {
+    flex:1; display:flex; flex-direction:column; align-items:center;
+    gap:8px; text-align:center; color:#fff; 
+    transition: transform 0.2s ease;
+  }
+  .menu-item:hover { transform: translateY(-5px); }
+  .menu-item svg { width:32px; height:32px; filter:drop-shadow(0 4px 8px rgba(0,0,0,0.5)); }
+  .menu-item span { font-size:clamp(11px, .8vw, 15px); font-weight:600; line-height:1.1; opacity: 0.9; }
+  .c-blue{color:#57c9ed}.c-cyan{color:#46d8d1}.c-orange{color:#ff875d}
+  .c-purple{color:#b5a2ff}.c-green{color:#51d99a}.c-yellow{color:#ffd05b}
+  .c-pink{color:#ff8fb5}
+  .hint {
+    position:absolute; right:2.2%; bottom:2%; font-size:10px; color:rgba(255,255,255,.3);
+    letter-spacing:.04em;
+  }
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="wallpaper"></div>
+  <div class="wallpaper-label">Digital Cockpit Reference</div>
+
+  <!-- MASTER VERTICAL CARD -->
+  <div class="master-card">
+    <!-- Row 1: Speed & Battery (Top) -->
+    <div class="utility-row">
+      <div class="util-item">
+        <svg class="util-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.3-.4-1-1-1H5c-.6 0-1 .4-1 1v3c0 .6.4 1 1 1h2"/>
+          <circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>
+          <path d="M16 7h-4l-2-3H8l-2 3H4v4h16V7z"/>
+        </svg>
+        <span class="trip-stats">12.4 km · 32 km/h</span>
+      </div>
+      <div class="util-item">
+        <svg class="util-icon" viewBox="0 0 24 14" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="1" y="2" width="20" height="10" rx="2"/>
+          <path d="M22 6h2v2h-2z"/>
+        </svg>
+        <span class="battery-pct">85%</span>
+      </div>
+    </div>
+
+    <!-- Row 2: Clock & Date -->
+    <div class="card-row">
+      <div class="clock-block">
+        <div class="clock">19:34</div>
+        <div class="date">Friday, December 25</div>
+      </div>
+    </div>
+
+    <!-- Row 3: Today's Weather -->
+    <div class="card-row">
+      <div class="weather-today">
+        <svg class="weather-icon" viewBox="0 0 48 48" fill="currentColor">
+          <path d="M34 31A16 16 0 0 1 17 8a17 17 0 1 0 23 21 15 15 0 0 1-6 2z"/>
+        </svg>
+        <div class="weather-info">
+          <div class="temp-main">16°</div>
+          <div class="cond-main">Clear</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 4: 3-Day Forecast -->
+    <div class="card-row">
+      <div class="forecast-list">
+        <div class="forecast-item">
+          <div class="day-info">
+            <span class="day-name">Sat</span>
+            <svg class="day-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M1 12h2m18 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+          </div>
+          <span class="day-temp">17° / 8°</span>
+        </div>
+        <div class="forecast-item">
+          <div class="day-info">
+            <span class="day-name">Sun</span>
+            <svg class="day-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v2m0 18v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M1 12h2m18 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+          </div>
+          <span class="day-temp">16° / 6°</span>
+        </div>
+        <div class="forecast-item">
+          <div class="day-info">
+            <span class="day-name">Mon</span>
+            <svg class="day-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0z"/><path d="M12 13v6m-5-3l3 3 3-3"/></svg>
+          </div>
+          <span class="day-temp">14° / 10°</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Authentic Glass Du'a Card -->
+  <section class="dua-card">
+    <p class="dua-ar">اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ</p>
+    <div class="dua-en">O Allah, I ask You for well-being in this world and in the Hereafter. <span class="dua-source">· Abu Dawud 5074</span></div>
+  </section>
+
+  <nav class="menu">
+    <div class="menu-item">
+      <svg class="c-blue" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="32" height="25" rx="5"/><path d="M16 39h16M24 33v6M15 17h18M15 23h11"/></svg>
+      <span>Android Auto</span>
+    </div>
+    <div class="menu-item">
+      <svg class="c-green" viewBox="0 0 48 48" fill="currentColor"><rect x="11" y="5" width="26" height="38" rx="6"/><rect x="15" y="10" width="18" height="25" rx="2" fill="#17372e" opacity=".32"/><circle cx="24" cy="39" r="1.5" fill="#17372e"/></svg>
+      <span>Phone screen</span>
+    </div>
+    <div class="menu-item">
+      <svg class="c-orange" viewBox="0 0 48 48" fill="currentColor"><rect x="5" y="9" width="38" height="30" rx="8"/><path d="m20 16 13 8-13 8z" fill="#fff"/></svg>
+      <span>YouTube</span>
+    </div>
+    <div class="menu-item">
+      <svg class="c-cyan" viewBox="0 0 48 48" fill="currentColor"><circle cx="24" cy="15" r="8"/><path d="M8 39c1-9 7-14 16-14s15 5 16 14z"/></svg>
+      <span>Contacts</span>
+    </div>
+    <div class="menu-item">
+      <svg class="c-blue" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="11" width="34" height="25" rx="4"/><path d="M15 17h18M15 23h18M19 36v5m10-5v5"/></svg>
+      <span>Radio</span>
+    </div>
+    <div class="menu-item">
+      <svg class="c-green" viewBox="0 0 48 48" fill="currentColor"><path d="M24 5 8 11v11c0 10 7 17 16 21 9-4 16-11 16-21V11z"/><path d="M18 16c7 0 13 6 13 13-7 0-13-6-13-13zm-3 2c0 9 7 16 16 16" fill="none" stroke="#163b2d" stroke-width="2.4"/></svg>
+      <span>Quran</span>
+    </div>
+    <div class="menu-item">
+      <svg class="c-yellow" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><rect x="7" y="7" width="13" height="13" rx="3"/><rect x="28" y="7" width="13" height="13" rx="3"/><rect x="7" y="28" width="13" height="13" rx="3"/><rect x="28" y="28" width="13" height="13" rx="3"/></svg>
+      <span>All apps</span>
+    </div>
+  </nav>
+  <div class="hint">UNSLOPPED DESIGN REFERENCE · 1920 × 720</div>
+</main>
+</body>
+</html>

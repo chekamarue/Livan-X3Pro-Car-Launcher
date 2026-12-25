@@ -118,12 +118,7 @@ class CarDisplay(
         mirrorDisplay?.release()
         mirrorDisplay = null
         projection = p
-        // Show the mirror in the same main-thread step the projection lands, so
-        // the user's "Phone screen" tap takes effect without a second tap.
-        if (showMirrorNow) {
-            mode = Mode.MIRROR
-            showCurrent()
-        }
+        // Android 14+ requires a callback before the mirror creates its virtual display.
         p.registerCallback(object : MediaProjection.Callback() {
             override fun onStop() {
                 main.post {
@@ -136,6 +131,10 @@ class CarDisplay(
                 }
             }
         }, main)
+        if (showMirrorNow) {
+            mode = Mode.MIRROR
+            showCurrent()
+        }
     }
 
     fun showHome() = main.post {

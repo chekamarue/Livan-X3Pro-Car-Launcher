@@ -2,7 +2,9 @@ package app.x3pro.service
 
 import android.app.Activity
 import android.content.Intent
+import android.media.projection.MediaProjectionConfig
 import android.media.projection.MediaProjectionManager
+import android.os.Build
 import android.os.Bundle
 
 /**
@@ -19,7 +21,12 @@ class ProjectionRequestActivity : Activity() {
         super.onCreate(savedInstanceState)
         if (savedInstanceState != null) return
         val mpm = getSystemService(MediaProjectionManager::class.java)
-        startActivityForResult(mpm.createScreenCaptureIntent(), REQUEST_CODE)
+        val captureIntent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            mpm.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())
+        } else {
+            mpm.createScreenCaptureIntent()
+        }
+        startActivityForResult(captureIntent, REQUEST_CODE)
     }
 
     @Deprecated("Activity result API not used in this plain Activity")

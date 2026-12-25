@@ -16,6 +16,7 @@ class CarHomeTilesTest {
         CarHomeTiles.Entry("contacts", "Contacts", 0),
         CarHomeTiles.Entry("radio", "Radio", 0),
         CarHomeTiles.Entry("quran", "Quran", 0),
+        CarHomeTiles.Entry("app_drawer", "All apps", 0),
     )
 
     private fun idsOf(list: List<CarHomeTiles.Entry>) = list.map { it.id }
@@ -23,7 +24,7 @@ class CarHomeTilesTest {
     @Test
     fun `default order is factory order`() {
         assertEquals(
-            listOf("android_auto", "phone_screen", "youtube", "contacts", "radio", "quran"),
+            listOf("android_auto", "phone_screen", "youtube", "contacts", "radio", "quran", "app_drawer"),
             idsOf(CarHomeTiles.applyOrder(catalog, CarHomeTiles.defaultIds)),
         )
     }
@@ -50,7 +51,7 @@ class CarHomeTilesTest {
     @Test
     fun `empty stored order appends the whole catalog`() {
         assertEquals(
-            listOf("android_auto", "phone_screen", "youtube", "contacts", "radio", "quran"),
+            listOf("android_auto", "phone_screen", "youtube", "contacts", "radio", "quran", "app_drawer"),
             idsOf(CarHomeTiles.applyOrder(catalog, emptyList())),
         )
     }

@@ -25,10 +25,11 @@ object CarHomeTiles {
         Entry("contacts", ui.getString(R.string.car_tile_contacts), R.drawable.ic_tile_contacts),
         Entry("radio", ui.getString(R.string.car_tile_radio), R.drawable.ic_tile_radio),
         Entry("quran", ui.getString(R.string.car_tile_quran), R.drawable.ic_tile_quran),
+        Entry("app_drawer", ui.getString(R.string.car_tile_app_drawer), R.drawable.ic_tile_apps),
     )
 
     /** Factory order of the shipped tiles. */
-    val defaultIds = listOf("android_auto", "phone_screen", "youtube", "contacts", "radio", "quran")
+    val defaultIds = listOf("android_auto", "phone_screen", "youtube", "contacts", "radio", "quran", "app_drawer")
 
     /** Pref key for the stored order/composition (CSV of ids). */
     const val PREF_KEY = "car_home_tiles"

@@ -120,6 +120,10 @@
 
     <!-- القرآن -->
     <string name="car_tile_quran">القرآن</string>
+    <string name="car_tile_app_drawer">كل التطبيقات</string>
+    <string name="car_drawer_empty">لا توجد تطبيقات قابلة للتشغيل على هذا الهاتف</string>
+    <string name="car_drawer_add">إضافة</string>
+    <string name="car_drawer_added">مُضاف</string>
     <string name="car_quran_title">القرآن الكريم</string>
     <string name="car_quran_tab_featured">أشهر القراء</string>
     <string name="car_quran_tab_all">جميع القراء</string>

@@ -36,7 +36,7 @@ class CarDisplay(
     /** Strings in the app language (see AppLanguage.uiContext); re-read so a language switch applies. */
     private val ui: Context get() = app.x3pro.i18n.AppLanguage.uiContext(context)
 
-    enum class Mode { HOME, MIRROR, AA, WEB, RADIO, QURAN }
+    enum class Mode { HOME, MIRROR, AA, WEB, RADIO, QURAN, DRAWER }
 
     private val main = Handler(Looper.getMainLooper())
     private var carDisplay: VirtualDisplay? = null
@@ -203,6 +203,12 @@ class CarDisplay(
         showCurrent()
     }
 
+    /** Shows the app drawer (v1.6.1): every launchable app, real icons. */
+    fun showAppDrawer() = main.post {
+        mode = Mode.DRAWER
+        showCurrent()
+    }
+
     /** Shows the Quran player (reciters -> surahs) on the car. */
     fun showQuran() = main.post {
         mode = Mode.QURAN
@@ -225,6 +231,7 @@ class CarDisplay(
                 mode == Mode.WEB && webUrl != null -> WebCarPresentation(context, display, webUrl!!, onExit = onExit)
                 mode == Mode.RADIO -> RadioCarPresentation(context, display, onExit = onExit)
                 mode == Mode.QURAN -> QuranCarPresentation(context, display, onExit = onExit)
+                mode == Mode.DRAWER -> AppDrawerPresentation(context, display, onExit = onExit)
                 else -> {
                     mode = Mode.HOME
                     mirrorDisplay?.surface = null

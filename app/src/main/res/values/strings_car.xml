@@ -115,6 +115,10 @@
 
     <!-- Quran -->
     <string name="car_tile_quran">Quran</string>
+    <string name="car_tile_app_drawer">All apps</string>
+    <string name="car_drawer_empty">No launchable apps found on this phone</string>
+    <string name="car_drawer_add">Add</string>
+    <string name="car_drawer_added">Added</string>
     <string name="car_quran_title">The Holy Quran</string>
     <string name="car_quran_tab_featured">Famous</string>
     <string name="car_quran_tab_all">All reciters</string>

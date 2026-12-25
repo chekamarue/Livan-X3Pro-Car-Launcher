@@ -81,6 +81,7 @@ class CarSession(
             "contacts" to { openContacts() },
             "radio" to { openRadio() },
             "quran" to { openQuran() },
+            "app_drawer" to { display.showAppDrawer() },
         )
         // Tile state badges (v1.4.1): AA running / car link up, mirroring,
         // YouTube signed in. Recomputed on every rebuild; CarDisplay listens

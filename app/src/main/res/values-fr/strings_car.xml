@@ -117,6 +117,10 @@
 
     <!-- Coran -->
     <string name="car_tile_quran">Coran</string>
+    <string name="car_tile_app_drawer">Toutes les apps</string>
+    <string name="car_drawer_empty">Aucune app lançable trouvée sur ce téléphone</string>
+    <string name="car_drawer_add">Ajouter</string>
+    <string name="car_drawer_added">Ajoutée</string>
     <string name="car_quran_title">Le Saint Coran</string>
     <string name="car_quran_tab_featured">Célèbres</string>
     <string name="car_quran_tab_all">Tous les récitateurs</string>

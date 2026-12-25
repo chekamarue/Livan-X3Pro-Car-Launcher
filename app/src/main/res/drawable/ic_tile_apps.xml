@@ -1,0 +1,7 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <!-- App drawer: 3x3 grid of dots (apps grid). -->
+    <path android:fillColor="@android:color/white"
+        android:pathData="M5,4.5 a1.7,1.7 0,1 1,0 3.4 a1.7,1.7 0,0 1,0 -3.4 Z M12,4.5 a1.7,1.7 0,1 1,0 3.4 a1.7,1.7 0,0 1,0 -3.4 Z M19,4.5 a1.7,1.7 0,1 1,0 3.4 a1.7,1.7 0,0 1,0 -3.4 Z M5,10.3 a1.7,1.7 0,1 1,0 3.4 a1.7,1.7 0,0 1,0 -3.4 Z M12,10.3 a1.7,1.7 0,1 1,0 3.4 a1.7,1.7 0,0 1,0 -3.4 Z M19,10.3 a1.7,1.7 0,1 1,0 3.4 a1.7,1.7 0,0 1,0 -3.4 Z M5,16.1 a1.7,1.7 0,1 1,0 3.4 a1.7,1.7 0,0 1,0 -3.4 Z M12,16.1 a1.7,1.7 0,1 1,0 3.4 a1.7,1.7 0,0 1,0 -3.4 Z M19,16.1 a1.7,1.7 0,1 1,0 3.4 a1.7,1.7 0,0 1,0 -3.4 Z" />
+</vector>

@@ -59,14 +59,14 @@ class CarHomePresentation(
         val iconRes: Int,
         /** Optional state pill (v1.4.1): "Running", "Signed in", etc. */
         val badge: String? = null,
-        val onTap: () -> Unit,
         /**
          * App shortcut icon (v1.6.0): the installed app's own launcher icon.
-         * Trailing so positional Tile("label", iconRes) { ... } call sites keep
-         * working -- this parameter was briefly placed before onTap and broke
-         * every positional caller (CI run 51782165184).
+         * MUST stay before onTap: Kotlin binds a trailing lambda to the LAST
+         * parameter, so Tile("label", iconRes) { ... } only compiles while
+         * onTap is last. CI runs 51782165184/51783366546 broke on this twice.
          */
         val icon: android.graphics.drawable.Drawable? = null,
+        val onTap: () -> Unit,
     ) {
         fun iconTint(default: Int): Int = when (label) {
             "YouTube" -> Color.parseColor("#FF3B30")

@@ -106,6 +106,9 @@ class UsbLinkForegroundService : Service() {
     private var connectingTo: String? = null
     private var carHost: Pair<String, InetAddress?>? = null
     private var reconnectUntil = 0L
+    // Mid-session reconnect backoff (v1.5.9): attempts so far; the next-scan
+    // delay is derived from it. See SESSION_RECONNECT_* constants.
+    private var reconnectAttempt = 0
     private var wirelessStreamed = false
     private var wirelessAutoReconnect = false
     private var wirelessLaunchAutostart = false
@@ -530,6 +533,7 @@ class UsbLinkForegroundService : Service() {
         closeWireless(disconnect = false)
         wirelessTarget = target
         wirelessStreamed = false
+        reconnectAttempt = 0
         ConnectionStateHolder.update {
             it.copy(link = CarLink.WIRELESS, wireless = WirelessPhase.SEARCHING, phase = ConnectionPhase.DISCONNECTED,
                 carName = target.name, lastError = null)
@@ -593,12 +597,14 @@ class UsbLinkForegroundService : Service() {
             connectingTo = null
             if (stopping || wirelessTarget == null) return
             if (!wirelessStreamed) { wirelessLink?.scan(); return }
-            wirelessLog.log("link lost -- reconnecting for up to ${RECONNECT_WINDOW_MS / 1000}s")
-            reconnectUntil = android.os.SystemClock.elapsedRealtime() + RECONNECT_WINDOW_MS
+            // Mid-session loss: retry with backoff for up to 30 minutes
+            // (v1.5.9) instead of the old flat 2-minute window.
+            reconnectAttempt = 0
+            reconnectUntil = android.os.SystemClock.elapsedRealtime() + SESSION_RECONNECT_WINDOW_MS
+            wirelessLog.log("link lost -- retrying with backoff for up to ${SESSION_RECONNECT_WINDOW_MS / 60_000}min")
             ConnectionStateHolder.update { it.copy(wireless = WirelessPhase.RECONNECTING) }
             startWirelessSession()
-            wirelessLink?.scan()
-            armWirelessTimeout(RECONNECT_WINDOW_MS) { endWireless(WirelessPhase.IDLE) }
+            armWirelessTimeout(SESSION_RECONNECT_BASE_DELAY_MS) { scheduleReconnectScan() }
         }
 
         override fun onWifiOff() = endWireless(WirelessPhase.WIFI_OFF)
@@ -627,19 +633,57 @@ class UsbLinkForegroundService : Service() {
     }
 
     private fun onAttemptFailed() {
-        val phase = afterFailedAttempt(reconnectUntil, android.os.SystemClock.elapsedRealtime())
+        val now = android.os.SystemClock.elapsedRealtime()
+        val phase = afterFailedAttempt(reconnectUntil, now)
         if (phase != null) { endWireless(phase); return }
-        wirelessLog.log("attempt failed -- scanning again inside the reconnect window")
-        connectingTo = null
-        carHost = null
-        wirelessLink?.disconnect()
-        wirelessLink?.scan()
+        // A fresh (non-backoff) attempt failed: fall back to the old flat
+        // window behaviour only when no session window is armed.
+        if (reconnectUntil == 0L) {
+            wirelessLog.log("attempt failed -- scanning again")
+            connectingTo = null
+            carHost = null
+            wirelessLink?.disconnect()
+            wirelessLink?.scan()
+            return
+        }
+        scheduleReconnectScan()
+    }
+
+    /**
+     * Backoff reconnect scan (v1.5.9): waits 10s, 20s, 40s, then caps at 60s
+     * between scans, for up to 30 minutes after a mid-session link loss.
+     * [onWirelessStreaming] cancels the chain; Wi-Fi off / user stop ends it.
+     */
+    private fun scheduleReconnectScan() {
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (stopping || wirelessTarget == null) return
+        if (now >= reconnectUntil) {
+            wirelessLog.log("reconnect window expired -- giving up")
+            endWireless(WirelessPhase.FAILED)
+            return
+        }
+        reconnectAttempt++
+        val delay = reconnectDelayMs(reconnectAttempt)
+        wirelessLog.log("reconnect attempt $reconnectAttempt -- next scan in ${delay / 1000}s")
+        ConnectionStateHolder.update { it.copy(wireless = WirelessPhase.RECONNECTING) }
+        armWirelessTimeout(delay) {
+            if (stopping || wirelessTarget == null) return@armWirelessTimeout
+            if (android.os.SystemClock.elapsedRealtime() >= reconnectUntil) {
+                endWireless(WirelessPhase.FAILED)
+                return@armWirelessTimeout
+            }
+            connectingTo = null
+            carHost = null
+            wirelessLink?.disconnect()
+            wirelessLink?.scan()
+        }
     }
 
     private fun onWirelessStreaming() {
         val target = wirelessTarget ?: return
         cancelWirelessTimeout()
         reconnectUntil = 0L
+        reconnectAttempt = 0
         wirelessStreamed = true
         AppSettings.setWirelessCar(this, target)
         ConnectionStateHolder.update { it.copy(wireless = WirelessPhase.IDLE, phase = ConnectionPhase.STREAMING) }
@@ -683,6 +727,7 @@ class UsbLinkForegroundService : Service() {
         connectingTo = null
         carHost = null
         reconnectUntil = 0L
+        reconnectAttempt = 0
     }
 
     private fun armWirelessTimeout(ms: Long, onTimeout: () -> Unit) {
@@ -715,6 +760,13 @@ class UsbLinkForegroundService : Service() {
         private const val SEARCH_TIMEOUT_MS = 30_000L
         private const val CONNECT_TIMEOUT_MS = 30_000L
         private const val RECONNECT_WINDOW_MS = 120_000L
+        // Mid-session link loss retries for up to 30 minutes with backoff
+        // (v1.5.9): a drop usually means Wi-Fi interference or a brief group
+        // loss with the car still nearby, so keep trying instead of giving up
+        // after 2 minutes. Wi-Fi off / BT drop still stop it immediately.
+        const val SESSION_RECONNECT_WINDOW_MS = 1_800_000L
+        private const val SESSION_RECONNECT_BASE_DELAY_MS = 10_000L
+        private const val SESSION_RECONNECT_MAX_DELAY_MS = 60_000L
         private const val HELLO_WAIT_MS = 3_000L
         const val ACTION_START_WIRELESS = "app.x3pro.service.action.START_WIRELESS"
         const val EXTRA_CAR_ADDRESS = "car_address"
@@ -726,6 +778,14 @@ class UsbLinkForegroundService : Service() {
         /** Inside the reconnect window a failed attempt retries; otherwise it ends as FAILED. */
         internal fun afterFailedAttempt(reconnectUntil: Long, now: Long): WirelessPhase? =
             if (now < reconnectUntil) null else WirelessPhase.FAILED
+
+        /**
+         * Backoff delay before reconnect scan [attempt] (1-based): 10s, 20s,
+         * 40s, then capped at 60s. Pure so it is unit-testable.
+         */
+        internal fun reconnectDelayMs(attempt: Int): Long =
+            (SESSION_RECONNECT_BASE_DELAY_MS shl (attempt - 1).coerceAtMost(3))
+                .coerceAtMost(SESSION_RECONNECT_MAX_DELAY_MS)
 
         const val EXTRA_RESULT_CODE = "result_code"
         const val EXTRA_RESULT_DATA = "result_data"

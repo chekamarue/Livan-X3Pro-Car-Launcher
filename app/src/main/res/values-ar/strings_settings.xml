@@ -89,6 +89,16 @@
     <string name="set_tiles_down">تحريك لأسفل</string>
     <string name="set_tiles_hide">إخفاء</string>
     <string name="set_tiles_show">إظهار</string>
+    <!-- اختصارات التطبيقات (v1.6.0) -->
+    <string name="set_app_shortcuts_title">اختصارات التطبيقات</string>
+    <string name="set_app_shortcuts_summary">أضف تطبيقات مثبتة إلى الشاشة الرئيسية للسيارة (حتى 8)</string>
+    <string name="set_app_shortcuts_empty">لا توجد تطبيقات بعد. اضغط «إضافة تطبيق» للاختيار.</string>
+    <string name="set_app_shortcuts_add">إضافة تطبيق</string>
+    <string name="set_app_shortcuts_remove">إزالة</string>
+    <string name="set_app_shortcuts_done">تم</string>
+    <string name="set_app_shortcuts_full">وصلت إلى الحد الأقصى (8 تطبيقات). أزل أحدها أولاً.</string>
+    <string name="set_app_shortcuts_added">تمت إضافة «%1$s» إلى الشاشة الرئيسية للسيارة</string>
+    <string name="set_app_shortcuts_reorder">تظهر اختصارات التطبيقات بعد البلاطات المدمجة. استخدم الأسهم لإعادة الترتيب.</string>
     <string name="set_tiles_reset">استعادة الإعدادات الافتراضية</string>
     <string name="set_tiles_done">تم</string>
 

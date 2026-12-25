@@ -89,6 +89,31 @@ class CarSession(
         val aaRunning = app.x3pro.aa.AaSessionProbe.active != null
         val mirrorActive = display.mode == CarDisplay.Mode.MIRROR || display.hasProjection()
         val ytSignedIn = runCatching { app.x3pro.settings.YouTubeAccountActivity.isSignedIn() }.getOrDefault(false)
+        // App shortcuts (v1.6.0): installed apps the owner picked in Settings,
+        // rendered after the catalog tiles with the app's real icon + name.
+        // Uninstalled/no-launcher packages are skipped, never crash the home.
+        val shortcutPkgs = app.x3pro.video.AppShortcuts.availablePackages(
+            app.x3pro.video.AppShortcuts.storedPackages(context),
+        ) { pkg -> app.x3pro.video.AppShortcuts.isLaunchable(context, pkg) }
+        val shortcutTiles = shortcutPkgs.map { pkg ->
+            CarHomePresentation.Tile(
+                label = app.x3pro.video.AppShortcuts.loadLabel(context, pkg),
+                iconRes = 0,
+                icon = app.x3pro.video.AppShortcuts.loadIcon(context, pkg),
+                onTap = {
+                    val intent = app.x3pro.video.AppShortcuts.launchIntent(context, pkg)
+                    if (intent == null) {
+                        logger.log("app shortcut '$pkg' no longer launchable -- ignored")
+                    } else {
+                        runCatching { context.startActivity(intent) }
+                            .onFailure { ex ->
+                                logger.log("app shortcut '$pkg' failed: ${ex.javaClass.simpleName}: ${ex.message}")
+                                android.util.Log.e("CarSession", "app shortcut $pkg failed", ex)
+                            }
+                    }
+                },
+            )
+        }
         return app.x3pro.video.CarHomeTiles.applyOrder(catalog, order)
             .map { tile ->
                 val badgeRes = app.x3pro.video.TileBadges.labelRes(
@@ -101,7 +126,7 @@ class CarSession(
                             android.util.Log.e("CarSession", "tile ${tile.id} failed", ex)
                         }
                 }
-            }
+            } + shortcutTiles
     }
 
     private fun exitToHome(): Unit { display.showHome(); setVideoMode(false) }

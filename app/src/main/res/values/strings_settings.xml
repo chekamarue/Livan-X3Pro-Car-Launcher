@@ -89,6 +89,16 @@
     <string name="set_tiles_down">Move down</string>
     <string name="set_tiles_hide">Hide</string>
     <string name="set_tiles_show">Show</string>
+    <!-- App shortcuts (v1.6.0) -->
+    <string name="set_app_shortcuts_title">App shortcuts</string>
+    <string name="set_app_shortcuts_summary">Add installed apps to the car home screen (up to 8)</string>
+    <string name="set_app_shortcuts_empty">No apps yet. Tap “Add app” to pick one.</string>
+    <string name="set_app_shortcuts_add">Add app</string>
+    <string name="set_app_shortcuts_remove">Remove</string>
+    <string name="set_app_shortcuts_done">Done</string>
+    <string name="set_app_shortcuts_full">Shortcut limit reached (8 apps). Remove one first.</string>
+    <string name="set_app_shortcuts_added">“%1$s” added to the car home screen</string>
+    <string name="set_app_shortcuts_reorder">App shortcuts appear after the built-in tiles. Use the arrows to reorder.</string>
     <string name="set_tiles_reset">Restore defaults</string>
     <string name="set_tiles_done">Done</string>
 

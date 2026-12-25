@@ -22,6 +22,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextClock
@@ -59,6 +60,8 @@ class CarHomePresentation(
         /** Optional state pill (v1.4.1): "Running", "Signed in", etc. */
         val badge: String? = null,
         val onTap: () -> Unit,
+        /** App shortcut icon (v1.6.0): the installed app's own launcher icon. */
+        val icon: android.graphics.drawable.Drawable? = null,
     ) {
         fun iconTint(default: Int): Int = when (label) {
             "YouTube" -> Color.parseColor("#FF3B30")
@@ -969,8 +972,9 @@ fun buildHomeContent(
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
                 addView(ImageView(context).apply {
-                    setImageResource(tile.iconRes)
-                    setColorFilter(tile.iconTint(colors.accent))
+                    if (tile.icon != null) setImageDrawable(tile.icon) else setImageResource(tile.iconRes)
+                    // App shortcuts keep the app's own icon colors (v1.6.0).
+                    if (tile.icon == null) setColorFilter(tile.iconTint(colors.accent))
                 }, LinearLayout.LayoutParams(dp(34), dp(34)))
                 tile.badge?.let { badge ->
                     addView(label(10f, colors.textLo, bold = true).apply {
@@ -1028,12 +1032,18 @@ fun buildHomeContent(
     middle?.let {
         root.addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(10) })
     }
-    val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+    // Menu: one horizontally-scrollable row. Built-in tiles + up to 8 app
+    // shortcuts (v1.6.0) can overflow the screen width, so each tile keeps a
+    // fixed width instead of sharing it 1/N; the row scrolls when needed.
+    val row = HorizontalScrollView(context).apply { isHorizontalScrollBarEnabled = false }
+    val rowInner = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+    val tileWidth = dp(92)
     tiles.forEachIndexed { i, tile ->
-        row.addView(tileCard(tile, LinearLayout.LayoutParams(0, match, 1f).apply {
+        rowInner.addView(tileCard(tile, LinearLayout.LayoutParams(tileWidth, match).apply {
             if (i > 0) marginStart = dp(6)
         }))
     }
+    row.addView(rowInner)
     root.addView(row, LinearLayout.LayoutParams(match, dp(96)).apply { topMargin = dp(12) })
 
     // Lay the screen out on a fixed-height design canvas and scale it to fit,

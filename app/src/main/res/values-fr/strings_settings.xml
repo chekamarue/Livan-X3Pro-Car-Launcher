@@ -84,6 +84,16 @@
     <!-- Home tile editor (Phase 2.1) -->
     <string name="set_tiles_title">Tuiles de l\'écran d\'accueil</string>
     <string name="set_tiles_summary">Réordonner ou masquer les tuiles de l\'accueil de la voiture</string>
+    <!-- Raccourcis d\'app (v1.6.0) -->
+    <string name="set_app_shortcuts_title">Raccourcis d\'app</string>
+    <string name="set_app_shortcuts_summary">Ajouter des apps installées à l\'accueil de la voiture (jusqu\'à 8)</string>
+    <string name="set_app_shortcuts_empty">Aucune app pour l\'instant. Appuyez sur « Ajouter une app » pour en choisir une.</string>
+    <string name="set_app_shortcuts_add">Ajouter une app</string>
+    <string name="set_app_shortcuts_remove">Retirer</string>
+    <string name="set_app_shortcuts_done">Terminé</string>
+    <string name="set_app_shortcuts_full">Limite atteinte (8 apps). Retirez-en une d\'abord.</string>
+    <string name="set_app_shortcuts_added">« %1$s » ajoutée à l\'accueil de la voiture</string>
+    <string name="set_app_shortcuts_reorder">Les raccourcis d\'app s\'affichent après les tuiles intégrées. Utilisez les flèches pour réordonner.</string>
     <string name="set_tiles_hint">Touchez une tuile pour la déplacer vers le haut ou le bas. Les tuiles masquées restent masquées jusqu\'à ce que vous les montriez à nouveau.</string>
     <string name="set_tiles_up">Monter</string>
     <string name="set_tiles_down">Descendre</string>

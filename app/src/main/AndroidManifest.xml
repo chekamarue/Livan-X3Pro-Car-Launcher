@@ -36,6 +36,12 @@
          one-click head-unit-server start. -->
     <queries>
         <package android:name="com.google.android.projection.gearhead" />
+        <!-- App shortcuts + app drawer (v1.6.0): enumerating launchable apps
+             without QUERY_ALL_PACKAGES stays within the least-privilege rule. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
     </queries>
 
     <application

@@ -225,6 +225,10 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 showTileEditorDialog()
                 true
             }
+            findPreference<Preference>("car_app_shortcuts")?.setOnPreferenceClickListener {
+                showAppShortcutEditorDialog()
+                true
+            }
 
             // Weather card (v1.1.0): rebuild the car home when the feature is
             // switched on/off, and drop the cache whenever city or units change
@@ -483,6 +487,127 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                     CarHomeTiles.saveOrder(context, visible + hiddenIds)
                     CarHomePresentation.notifyTilesChanged()
                     Toast.makeText(context, R.string.set_tiles_done, Toast.LENGTH_SHORT).show()
+                }
+                .setNegativeButton(R.string.set_close, null)
+                .show()
+        }
+
+        /**
+         * App shortcuts (v1.6.0): add/remove/reorder installed apps shown on
+         * the car home after the built-in tiles. Edits the CSV of package
+         * names in pref car_app_shortcuts and rebuilds the car home live.
+         */
+        private fun showAppShortcutEditorDialog() {
+            val context = requireContext()
+            val pad = (resources.displayMetrics.density * 12).toInt()
+            val dp6 = (resources.displayMetrics.density * 6).toInt()
+            val selected = app.x3pro.video.AppShortcuts.storedPackages(context).toMutableList()
+
+            class Editor {
+                val listLayout = android.widget.LinearLayout(context).apply {
+                    orientation = android.widget.LinearLayout.VERTICAL
+                }
+
+                fun rebuildRows() {
+                    listLayout.removeAllViews()
+                    if (selected.isEmpty()) {
+                        listLayout.addView(android.widget.TextView(context).apply {
+                            setText(R.string.set_app_shortcuts_empty)
+                            setPadding(pad, pad / 2, pad, pad / 2)
+                        })
+                        return
+                    }
+                    selected.forEachIndexed { i, pkg ->
+                        val row = android.widget.LinearLayout(context).apply {
+                            orientation = android.widget.LinearLayout.HORIZONTAL
+                            gravity = android.view.Gravity.CENTER_VERTICAL
+                            setPadding(0, pad / 2, 0, pad / 2)
+                        }
+                        row.addView(android.widget.ImageView(context).apply {
+                            app.x3pro.video.AppShortcuts.loadIcon(context, pkg)?.let { setImageDrawable(it) }
+                        }, android.widget.LinearLayout.LayoutParams(pad + dp6, pad + dp6))
+                        row.addView(android.widget.TextView(context).apply {
+                            text = app.x3pro.video.AppShortcuts.loadLabel(context, pkg)
+                            maxLines = 1
+                            setPadding(pad / 2, 0, pad / 2, 0)
+                        }, android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+                        val up = android.widget.Button(context).apply {
+                            setText(R.string.set_tiles_up)
+                            isEnabled = i > 0
+                            contentDescription = getString(R.string.set_tiles_up)
+                        }
+                        val down = android.widget.Button(context).apply {
+                            setText(R.string.set_tiles_down)
+                            isEnabled = i < selected.lastIndex
+                            contentDescription = getString(R.string.set_tiles_down)
+                        }
+                        val remove = android.widget.Button(context).apply {
+                            setText(R.string.set_app_shortcuts_remove)
+                        }
+                        row.addView(up); row.addView(down); row.addView(remove)
+                        listLayout.addView(row)
+                        up.setOnClickListener {
+                            if (i > 0) { selected.removeAt(i); selected.add(i - 1, pkg); rebuildRows() }
+                        }
+                        down.setOnClickListener {
+                            if (i < selected.lastIndex) { selected.removeAt(i); selected.add(i + 1, pkg); rebuildRows() }
+                        }
+                        remove.setOnClickListener {
+                            selected.remove(pkg)
+                            app.x3pro.video.AppShortcuts.savePackages(context, selected)
+                            rebuildRows()
+                        }
+                    }
+                }
+            }
+
+            val editor = Editor()
+            editor.rebuildRows()
+            val scroll = android.widget.ScrollView(context).apply { addView(editor.listLayout) }
+
+            fun save() {
+                app.x3pro.video.AppShortcuts.savePackages(context, selected)
+                app.x3pro.video.CarHomePresentation.notifyTilesChanged()
+                Toast.makeText(context, R.string.set_app_shortcuts_done, Toast.LENGTH_SHORT).show()
+            }
+
+            android.app.AlertDialog.Builder(context)
+                .setTitle(R.string.set_app_shortcuts_title)
+                .setView(scroll)
+                .setNeutralButton(R.string.set_app_shortcuts_add) { _, _ ->
+                    if (selected.size >= app.x3pro.video.AppShortcuts.MAX_SHORTCUTS) {
+                        Toast.makeText(context, R.string.set_app_shortcuts_full, Toast.LENGTH_LONG).show()
+                        return@setNeutralButton
+                    }
+                    showAppPickerDialog(selected, editor::rebuildRows)
+                }
+                .setPositiveButton(R.string.set_app_shortcuts_done) { _, _ -> save() }
+                .setNegativeButton(R.string.set_close, null)
+                .show()
+        }
+
+        /** Second-level picker: installed launchable apps not already chosen. */
+        private fun showAppPickerDialog(selected: List<String>, onChanged: () -> Unit) {
+            val context = requireContext()
+            val apps = app.x3pro.video.AppShortcuts.launchableApps(context)
+                .filter { (pkg, _) -> pkg !in selected }
+            if (apps.isEmpty()) {
+                Toast.makeText(context, R.string.set_app_shortcuts_full, Toast.LENGTH_LONG).show()
+                return
+            }
+            android.app.AlertDialog.Builder(context)
+                .setTitle(R.string.set_app_shortcuts_add)
+                .setItems(apps.map { (_, name) -> name }.toTypedArray()) { _, which ->
+                    val pkg = apps[which].first
+                    selected.add(pkg)
+                    app.x3pro.video.AppShortcuts.savePackages(context, selected)
+                    app.x3pro.video.CarHomePresentation.notifyTilesChanged()
+                    Toast.makeText(
+                        context,
+                        getString(R.string.set_app_shortcuts_added, apps[which].second),
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                    onChanged()
                 }
                 .setNegativeButton(R.string.set_close, null)
                 .show()

@@ -32,20 +32,21 @@ class CarHomeTilesTest {
     @Test
     fun `stored order reorders known ids`() {
         val stored = listOf("radio", "youtube", "contacts", "phone_screen", "android_auto", "quran")
-        assertEquals(stored, idsOf(CarHomeTiles.applyOrder(catalog, stored)))
+        // app_drawer is missing from stored, so applyOrder appends it last.
+        assertEquals(stored + "app_drawer", idsOf(CarHomeTiles.applyOrder(catalog, stored)))
     }
 
     @Test
     fun `unknown stored ids are ignored`() {
         val stored = listOf("radio", "deleted_tile", "youtube", "contacts", "phone_screen", "android_auto", "quran")
-        assertEquals(listOf("radio", "youtube", "contacts", "phone_screen", "android_auto", "quran"), idsOf(CarHomeTiles.applyOrder(catalog, stored)))
+        assertEquals(listOf("radio", "youtube", "contacts", "phone_screen", "android_auto", "quran", "app_drawer"), idsOf(CarHomeTiles.applyOrder(catalog, stored)))
     }
 
     @Test
     fun `missing catalog tiles are appended in catalog order`() {
         // Stored omits radio and quran (hidden or removed): they still show.
         val stored = listOf("youtube", "android_auto")
-        assertEquals(listOf("youtube", "android_auto", "phone_screen", "contacts", "radio", "quran"), idsOf(CarHomeTiles.applyOrder(catalog, stored)))
+        assertEquals(listOf("youtube", "android_auto", "phone_screen", "contacts", "radio", "quran", "app_drawer"), idsOf(CarHomeTiles.applyOrder(catalog, stored)))
     }
 
     @Test

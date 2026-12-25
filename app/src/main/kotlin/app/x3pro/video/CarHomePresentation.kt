@@ -234,8 +234,11 @@ fun buildHomeContent(
         setPadding(dp(24), dp(24), dp(24), dp(24))
         elevation = dp(10).toFloat() // mockup: box-shadow 0 20px 40px rgba(0,0,0,.4)
     }
+    // marginStart/end are absolute-ish; startMargin/endMargin (API 31+) don't
+    // exist, but resolveLayoutDirection maps START/END onto them per the
+    // root's RTL/LTR direction set via directed().
     root.addView(masterCard, FrameLayout.LayoutParams(dp(286), wrap).apply {
-        startMargin = dp(78) // 4.1% of 1920; start/end so it mirrors in RTL
+        marginStart = dp(78) // 4.1% of 1920; start/end so it mirrors in RTL
         topMargin = dp(32) // 6% of the 540dp design height
     })
 
@@ -368,7 +371,7 @@ fun buildHomeContent(
     }
     duaStrip.addView(duaCard, FrameLayout.LayoutParams(wrap, wrap).apply {
         gravity = Gravity.BOTTOM or Gravity.END
-        endMargin = dp(78) // 4.1% of 1920; start/end so it mirrors in RTL
+        marginEnd = dp(78) // 4.1% of 1920; start/end so it mirrors in RTL
     })
     val duaAr = TextView(context).apply {
         textDirection = View.TEXT_DIRECTION_RTL
@@ -396,8 +399,8 @@ fun buildHomeContent(
     }
     root.addView(menu, FrameLayout.LayoutParams(match, dp(96)).apply {
         gravity = Gravity.BOTTOM
-        startMargin = dp(84) // 4.4% of 1920; start/end so it mirrors in RTL
-        endMargin = dp(84)
+        marginStart = dp(84) // 4.4% of 1920; start/end so it mirrors in RTL
+        marginEnd = dp(84)
         bottomMargin = dp(44) // 8.2% of the 540dp design height
     })
     val menuInner = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }

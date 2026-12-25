@@ -59,7 +59,17 @@ class CarHomePresentation(
         /** Optional state pill (v1.4.1): "Running", "Signed in", etc. */
         val badge: String? = null,
         val onTap: () -> Unit,
-    )
+    ) {
+        fun iconTint(default: Int): Int = when (label) {
+            "YouTube" -> Color.parseColor("#FF3B30")
+            "Android Auto" -> Color.parseColor("#7A8CFF")
+            "Radio" -> Color.parseColor("#55C2FF")
+            "Quran" -> Color.parseColor("#2FC38A")
+            "Phone screen" -> Color.parseColor("#37C978")
+            "Contacts" -> Color.parseColor("#3EC7B8")
+            else -> default
+        }
+    }
 
     private lateinit var statusView: TextView
 
@@ -186,15 +196,16 @@ fun buildHomeContent(
     fun mediaButton(text: String, onTap: () -> Unit) = label(18f, colors.text, bold = true).apply {
         this.text = text
         gravity = Gravity.CENTER
-        setPadding(dp(18), dp(8), dp(18), dp(8))
+        setPadding(dp(16), dp(8), dp(16), dp(8))
         background = StateListDrawable().apply {
             addState(intArrayOf(android.R.attr.state_pressed), GradientDrawable().apply {
-                cornerRadius = dp(999).toFloat()
+                cornerRadius = dp(12).toFloat()
                 setColor(colors.cardPressed)
             })
             addState(intArrayOf(), GradientDrawable().apply {
-                cornerRadius = dp(999).toFloat()
+                cornerRadius = dp(12).toFloat()
                 setColor(colors.cardHi)
+                setStroke(dp(1), colors.cardEdge)
             })
         }
         setOnClickListener { onTap() }
@@ -246,7 +257,7 @@ fun buildHomeContent(
     val root = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         // No top padding: the clock card hugs the top of the design canvas.
-        setPadding(dp(24), dp(0), dp(24), dp(12))
+        setPadding(dp(24), dp(0), dp(24), dp(16))
     }
 
     // Zone sizing is pure and unit-tested in HomeLayout: media sits beside
@@ -300,8 +311,6 @@ fun buildHomeContent(
     )
     val topRow = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
-        // Top-aligned so the info card hugs the top edge instead of floating in
-        // the middle of the leftover vertical space.
         gravity = Gravity.TOP
     }
 
@@ -311,11 +320,12 @@ fun buildHomeContent(
     // Row 3: three-day forecast chips. Weather rows only when enabled.
     val hero = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.TOP
     }
     val infoCardView = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         background = compactCard()
-        setPadding(dp(14), dp(10), dp(14), dp(12))
+        setPadding(dp(18), dp(14), dp(18), dp(16))
     }
     // Battery state is read on ACTION_BATTERY_CHANGED (event-driven), not
     // polled; the level-color thresholds live in BatteryState.levelColor.
@@ -344,9 +354,9 @@ fun buildHomeContent(
         gravity = Gravity.CENTER_VERTICAL
         addView(ImageView(context).apply {
             setImageResource(R.drawable.ic_car)
-            setColorFilter(colors.text)
-        }, LinearLayout.LayoutParams(dp(30), dp(30)))
-        addView(tripView, LinearLayout.LayoutParams(0, wrap, 1f).apply { marginStart = dp(8) })
+            setColorFilter(colors.textLo)
+        }, LinearLayout.LayoutParams(dp(26), dp(26)))
+        addView(tripView, LinearLayout.LayoutParams(0, wrap, 1f).apply { marginStart = dp(10) })
         addView(batteryRow, LinearLayout.LayoutParams(wrap, wrap))
     }
     infoCardView.addView(row1, LinearLayout.LayoutParams(match, wrap))
@@ -407,12 +417,12 @@ fun buildHomeContent(
         )
         val gaugeCard = FrameLayout(context).apply {
             background = compactCard()
-            setPadding(dp(10), dp(10), dp(10), dp(10))
+            setPadding(dp(12), dp(12), dp(12), dp(12))
             isClickable = false
             isFocusable = false
             addView(gauge, FrameLayout.LayoutParams(match, match))
         }
-        hero.addView(gaugeCard, LinearLayout.LayoutParams(dp(150), dp(150)).apply {
+        hero.addView(gaugeCard, LinearLayout.LayoutParams(dp(144), dp(144)).apply {
             gravity = Gravity.TOP
             marginStart = dp(12)
         })
@@ -441,28 +451,45 @@ fun buildHomeContent(
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
         }
+        val weatherStatus = label(11f, colors.textLo).apply {
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            visibility = View.GONE
+        }
         val weatherCol = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
             addView(weatherTemp, LinearLayout.LayoutParams(wrap, wrap))
-            addView(weatherCondition, LinearLayout.LayoutParams(wrap, wrap))
-            addView(weatherPlace, LinearLayout.LayoutParams(wrap, wrap))
+            addView(weatherCondition, LinearLayout.LayoutParams(wrap, wrap).apply { topMargin = dp(2) })
+            addView(weatherPlace, LinearLayout.LayoutParams(wrap, wrap).apply { topMargin = dp(2) })
+            addView(weatherStatus, LinearLayout.LayoutParams(wrap, wrap).apply { topMargin = dp(2) })
+        }
+        val weatherBlock = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = GradientDrawable().apply {
+                cornerRadius = dp(14).toFloat()
+                setColor(colors.card)
+                setStroke(dp(1), colors.cardEdge)
+            }
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            addView(weatherIcon, LinearLayout.LayoutParams(dp(40), dp(40)))
+            addView(weatherCol, LinearLayout.LayoutParams(wrap, wrap).apply { marginStart = dp(10) })
         }
         val row2 = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             addView(clockCol, LinearLayout.LayoutParams(0, wrap, 1f))
-            addView(weatherIcon, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginStart = dp(10) })
-            addView(weatherCol, LinearLayout.LayoutParams(wrap, wrap).apply { marginStart = dp(6) })
+            addView(weatherBlock, LinearLayout.LayoutParams(wrap, wrap).apply { marginStart = dp(12) })
         }
-        infoCardView.addView(row2, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(4) })
+        infoCardView.addView(row2, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
         val forecastRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
         val attribution = label(9f, colors.textLo).apply {
             text = WeatherCard.ATTRIBUTION
-            alpha = 0.7f
+            alpha = 0.45f
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
         }
@@ -477,10 +504,10 @@ fun buildHomeContent(
                 setImageResource(WeatherCard.iconForWeatherCode(day.weatherCode, day.isDay))
                 scaleType = ImageView.ScaleType.FIT_CENTER
             }
-            val temp = label(12f, colors.text, bold = true).apply {
-                text = day.maxTemperature
+            val temp = label(11f, colors.text, bold = true).apply {
+                text = day.summary(context)
                 gravity = Gravity.CENTER_HORIZONTAL
-                maxLines = 1
+                maxLines = 2
                 ellipsize = TextUtils.TruncateAt.END
             }
             return LinearLayout(context).apply {
@@ -503,12 +530,22 @@ fun buildHomeContent(
             weatherTemp.text = snapshot?.temperature.orEmpty()
             weatherCondition.text = snapshot?.condition.orEmpty()
             weatherPlace.text = when {
+                city.isBlank() -> ""
+                snapshot?.label?.isNotBlank() == true -> snapshot.label
+                else -> city
+            }
+            val status = when {
                 city.isBlank() -> context.getString(R.string.car_weather_need_city)
                 snapshot == null -> context.getString(R.string.car_weather_enable_hint)
                 snapshot.loading -> context.getString(R.string.car_weather_loading)
                 snapshot.stale -> context.getString(R.string.car_weather_stale)
-                else -> snapshot.label
+                else -> snapshot.updatedAt.takeIf { it > 0L }?.let {
+                    context.getString(R.string.car_weather_updated, android.text.format.DateFormat.format("HH:mm", it))
+                }.orEmpty()
             }
+            weatherStatus.text = status
+            weatherStatus.visibility = if (status.isBlank()) View.GONE else View.VISIBLE
+            weatherPlace.visibility = if (weatherPlace.text.isNullOrBlank()) View.GONE else View.VISIBLE
             weatherIcon.setImageResource(
                 WeatherCard.iconForWeatherCode(snapshot?.weatherCode ?: -1, snapshot?.isDay ?: true)
             )
@@ -518,15 +555,16 @@ fun buildHomeContent(
                     if (index > 0) marginStart = dp(8)
                 })
             }
+            forecastRow.visibility = if (snapshot?.forecast.isNullOrEmpty()) View.GONE else View.VISIBLE
         }
         WeatherCard.loadCache(context)
         refreshWeather()
         WeatherCard.refresh(context) { refreshWeather() }
-        infoCardView.addView(forecastRow, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
-        infoCardView.addView(attribution, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(4) })
+        infoCardView.addView(forecastRow, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(10) })
+        infoCardView.addView(attribution, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(6) })
     } else {
         // No weather widget: clock column alone forms row 2.
-        infoCardView.addView(clockCol, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(4) })
+        infoCardView.addView(clockCol, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
     }
     hero.addView(infoCardView, LinearLayout.LayoutParams(0, wrap, plan.clockWeight))
 
@@ -543,7 +581,7 @@ fun buildHomeContent(
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             background = cardBg(colors.card)
-            setPadding(dp(18), dp(10), dp(18), dp(10))
+            setPadding(dp(18), dp(12), dp(18), dp(12))
             addView(nextPrayer, LinearLayout.LayoutParams(wrap, wrap))
             addView(allTimes, LinearLayout.LayoutParams(0, wrap, 1f).apply { marginStart = dp(16) })
         }
@@ -587,11 +625,11 @@ fun buildHomeContent(
         val card = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             background = cardBg(colors.card)
-            setPadding(dp(18), dp(12), dp(18), dp(12))
+            setPadding(dp(18), dp(14), dp(18), dp(14))
             addView(title, LinearLayout.LayoutParams(match, wrap))
-            addView(rows, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(2) })
+            addView(rows, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(6) })
             addView(drivingPill, LinearLayout.LayoutParams(wrap, wrap).apply {
-                topMargin = dp(4)
+                topMargin = dp(8)
                 gravity = Gravity.CENTER_HORIZONTAL
             })
         }
@@ -690,10 +728,10 @@ fun buildHomeContent(
         val card = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             background = pressableCard()
-            setPadding(dp(18), dp(14), dp(18), dp(14))
+            setPadding(dp(20), dp(16), dp(20), dp(16))
             addView(title, LinearLayout.LayoutParams(match, wrap))
-            addView(headline, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(6) })
-            addView(detail, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(4) })
+            addView(headline, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
+            addView(detail, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(6) })
         }
         fun refreshNav() {
             val nav = NavHint.snapshot()
@@ -728,6 +766,7 @@ fun buildHomeContent(
         pill = label(13f, colors.onAccent, bold = true).apply {
             setPadding(dp(14), dp(5), dp(14), dp(5))
             background = gradientBg(GradientDrawable.Orientation.LEFT_RIGHT, dp(999).toFloat())
+            visibility = View.GONE
         }
         mainLine = TextView(context).apply {
             setTextColor(colors.text)
@@ -753,9 +792,9 @@ fun buildHomeContent(
             isSelected = true
             visibility = View.GONE
         }
-        subLine = label(14f, colors.textLo).apply {
+        subLine = label(13f, colors.textLo).apply {
             gravity = Gravity.CENTER
-            maxLines = 1
+            maxLines = 2
             ellipsize = TextUtils.TruncateAt.END
         }
         progressLine = label(13f, colors.textLo).apply {
@@ -786,14 +825,14 @@ fun buildHomeContent(
         middle = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(16), dp(10), dp(16), dp(10))
+            setPadding(dp(20), dp(14), dp(20), dp(14))
             background = pressableCard()
             addView(pill, LinearLayout.LayoutParams(wrap, wrap))
-            artworkView?.let { addView(it, LinearLayout.LayoutParams(dp(64), dp(64)).apply { topMargin = dp(8) }) }
-            addView(titleSlot, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
-            addView(subLine, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(4) })
-            progressLine?.let { addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(4) }) }
-            mediaControls?.let { addView(it, LinearLayout.LayoutParams(wrap, wrap).apply { topMargin = dp(8) }) }
+            artworkView?.let { addView(it, LinearLayout.LayoutParams(dp(64), dp(64)).apply { topMargin = dp(10) }) }
+            addView(titleSlot, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(10) })
+            addView(subLine, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(6) })
+            progressLine?.let { addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(6) }) }
+            mediaControls?.let { addView(it, LinearLayout.LayoutParams(wrap, wrap).apply { topMargin = dp(10) }) }
         }
     }
 
@@ -825,10 +864,9 @@ fun buildHomeContent(
         return android.graphics.drawable.LayerDrawable(arrayOf(rounded, overlay))
     }
 
-    // Du'a rotation: a new one every minute, or right away when the card is tapped
-    // (which also restarts the minute so the tapped one doesn't vanish at once).
+    // Du'a starts from the wall-clock-derived index, but only changes on tap so
+    // the card stays calm while driving.
     var duaIndex = initialSunnahDuaIndex()
-    var duaShownAt = System.currentTimeMillis()
 
     fun refreshMiddle() {
         val card = middle ?: return
@@ -861,25 +899,21 @@ fun buildHomeContent(
             mediaControls?.visibility = View.VISIBLE
             (mediaControls?.getChildAt(1) as? TextView)?.text = if (NowPlayingInfo.isPlaying) "Ⅱ" else "▶"
         } else {
-            // No badge over the du'a: the text speaks for itself and gets the room.
-            pill?.visibility = View.GONE
             mediaControls?.visibility = View.GONE
             progressLine?.visibility = View.GONE
             artworkView?.visibility = View.GONE
-            val now = System.currentTimeMillis()
-            if (now - duaShownAt >= SUNNAH_DUA_INTERVAL_MS) {
-                duaIndex = (duaIndex + 1) % SUNNAH_DUAS.size
-                duaShownAt = now
-            }
             mediaLine?.visibility = View.GONE
             mainLine?.visibility = View.VISIBLE
             val dua = SUNNAH_DUAS[duaIndex]
+            pill?.visibility = View.VISIBLE
+            pill?.text = context.getString(R.string.car_home_dua)
             mainLine?.text = dua.ar
             // The du'a is already Arabic; its translation line is only for French/English.
             if (AppLanguage.isArabic(context)) {
-                subLine?.visibility = View.GONE
+                subLine?.text = dua.source
+                subLine?.visibility = View.VISIBLE
             } else {
-                subLine?.text = dua.translation(context)
+                subLine?.text = context.getString(R.string.car_home_dua_source, dua.translation(context), dua.source)
                 subLine?.visibility = View.VISIBLE
             }
         }
@@ -900,7 +934,6 @@ fun buildHomeContent(
             }
         } else {
             duaIndex = (duaIndex + 1) % SUNNAH_DUAS.size
-            duaShownAt = System.currentTimeMillis()
             refreshMiddle()
         }
     }
@@ -908,31 +941,46 @@ fun buildHomeContent(
     // ===== tiles + assembly (v1.4.0): top row = clock | media card, then
     // strips (speed warning, notification card), then the tile row. =====
 
-    // One tile as a card; shared by both placements.
+    // One tile as a plain menu item: colored icon + title, no card chrome.
     fun tileCard(tile: CarHomePresentation.Tile, wSpec: LinearLayout.LayoutParams) =
         LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setPadding(dp(6), dp(12), dp(6), dp(12))
-            background = pressableCard(20)
             isClickable = true
+            isFocusable = true
+            background = StateListDrawable().apply {
+                addState(intArrayOf(android.R.attr.state_pressed), GradientDrawable().apply {
+                    cornerRadius = dp(16).toFloat()
+                    setColor(colors.cardPressed)
+                })
+                addState(intArrayOf(android.R.attr.state_focused), GradientDrawable().apply {
+                    cornerRadius = dp(16).toFloat()
+                    setColor(colors.cardHi)
+                    setStroke(dp(1), colors.cardEdge)
+                })
+                addState(intArrayOf(), GradientDrawable().apply {
+                    cornerRadius = dp(16).toFloat()
+                    setColor(Color.TRANSPARENT)
+                })
+            }
             setOnClickListener { tile.onTap() }
             val iconRow = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
                 addView(ImageView(context).apply {
                     setImageResource(tile.iconRes)
-                    setColorFilter(colors.accent)
-                }, LinearLayout.LayoutParams(dp(30), dp(30)))
-                // State pill (v1.4.1): accent pill beside the icon, e.g. "Running".
+                    setColorFilter(tile.iconTint(colors.accent))
+                }, LinearLayout.LayoutParams(dp(34), dp(34)))
                 tile.badge?.let { badge ->
-                    addView(label(10f, colors.onAccent, bold = true).apply {
+                    addView(label(10f, colors.textLo, bold = true).apply {
                         text = badge
                         maxLines = 1
-                        setPadding(dp(6), dp(1), dp(6), dp(1))
+                        setPadding(dp(6), dp(2), dp(6), dp(2))
                         background = GradientDrawable().apply {
-                            cornerRadius = dp(999).toFloat()
-                            setColor(colors.accent)
+                            cornerRadius = dp(8).toFloat()
+                            setColor(colors.cardHi)
+                            setStroke(dp(1), colors.cardEdge)
                         }
                     }, LinearLayout.LayoutParams(wrap, wrap).apply { marginStart = dp(6) })
                 }
@@ -943,7 +991,7 @@ fun buildHomeContent(
                 gravity = Gravity.CENTER
                 maxLines = 2
                 ellipsize = TextUtils.TruncateAt.END
-            }, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
+            }, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(6) })
         }.apply { layoutParams = wSpec }
 
     // Top row: the unified info card (and gauge) on the start side. The row
@@ -959,28 +1007,34 @@ fun buildHomeContent(
     navCard?.let {
         root.addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
     }
+    val strips = LinearLayout(context).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.TOP
+    }
+    val stripGap = dp(10)
     prayerCard?.let {
-        root.addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
+        strips.addView(it, LinearLayout.LayoutParams(0, wrap, 1f))
     }
     notifCard?.let {
-        root.addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(8) })
-    }
-    // Du'a / now-playing card: bottom-right, immediately above the menu,
-    // right-aligned at half width so it stays compact. In RTL the "end"
-    // flips automatically via layoutDirection.
-    middle?.let {
-        root.addView(it, LinearLayout.LayoutParams(0, wrap, 1f).apply {
-            topMargin = dp(10)
-            gravity = Gravity.END
+        strips.addView(it, LinearLayout.LayoutParams(0, wrap, 1f).apply {
+            if (strips.childCount > 0) marginStart = stripGap
         })
+    }
+    if (strips.childCount > 0) {
+        root.addView(strips, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(12) })
+    }
+    // Du'a / now-playing card: full width above the menu. It carries the media
+    // control row (64+72+64dp + gaps) which would clip in a narrow strip.
+    middle?.let {
+        root.addView(it, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(10) })
     }
     val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
     tiles.forEachIndexed { i, tile ->
         row.addView(tileCard(tile, LinearLayout.LayoutParams(0, match, 1f).apply {
-            if (i > 0) marginStart = dp(10)
+            if (i > 0) marginStart = dp(6)
         }))
     }
-    root.addView(row, LinearLayout.LayoutParams(match, dp(104)).apply { topMargin = dp(10) })
+    root.addView(row, LinearLayout.LayoutParams(match, dp(96)).apply { topMargin = dp(12) })
 
     // Lay the screen out on a fixed-height design canvas and scale it to fit,
     // so the car (any resolution/density) and the shorter on-phone preview

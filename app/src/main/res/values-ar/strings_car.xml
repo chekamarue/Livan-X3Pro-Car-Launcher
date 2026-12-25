@@ -11,6 +11,8 @@
     <string name="car_home_not_set">غير محدد</string>
     <string name="car_home_now_playing">قيد التشغيل</string>
     <string name="car_home_paused">متوقف مؤقتاً</string>
+    <string name="car_home_dua">دعاء</string>
+    <string name="car_home_dua_source">%1$s · %2$s</string>
     <string name="car_home_battery">البطارية %1$d%%</string>
     <string name="car_prayer_next">التالي: %1$s %2$s</string>
     <string name="car_prayer_no_location">أوقات الصلاة تحتاج إلى الموقع</string>
@@ -25,6 +27,7 @@
     <string name="car_weather_enable_hint">حدد مدينة الطقس في الإعدادات</string>
     <string name="car_weather_loading">جارٍ تحميل الطقس…</string>
     <string name="car_weather_stale">غير متصل — آخر بيانات</string>
+    <string name="car_weather_updated">آخر تحديث %1$s</string>
     <string name="car_weather_forecast_format">العظمى %1$s · الصغرى %2$s</string>
     <string name="car_weather_code_clear">صحو</string>
     <string name="car_weather_code_mostly_clear">صحو غالبًا</string>

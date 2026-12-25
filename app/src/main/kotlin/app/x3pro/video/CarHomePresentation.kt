@@ -405,6 +405,42 @@ fun buildHomeContent(
     })
     val menuInner = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
     val tileWidth = dp(92)
+    // One tile as a plain menu item: colored icon + title, no card chrome.
+    // Local fun so it sees dp/colors/label; defined before first use above.
+    fun tileCard(tile: CarHomePresentation.Tile, wSpec: LinearLayout.LayoutParams) =
+        LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(6), dp(12), dp(6), dp(12))
+            isClickable = true
+            isFocusable = true
+            background = StateListDrawable().apply {
+                addState(intArrayOf(android.R.attr.state_pressed), GradientDrawable().apply {
+                    cornerRadius = dp(16).toFloat()
+                    setColor(colors.cardPressed)
+                })
+                addState(intArrayOf(android.R.attr.state_focused), GradientDrawable().apply {
+                    cornerRadius = dp(16).toFloat()
+                    setColor(colors.cardHi)
+                    setStroke(dp(1), colors.cardEdge)
+                })
+                addState(intArrayOf(), GradientDrawable().apply {
+                    cornerRadius = dp(16).toFloat()
+                    setColor(Color.TRANSPARENT)
+                })
+            }
+            setOnClickListener { tile.onTap() }
+            addView(ImageView(context).apply {
+                if (tile.icon != null) setImageDrawable(tile.icon) else setImageResource(tile.iconRes)
+                if (tile.icon == null) setColorFilter(tile.iconTint(colors.accent))
+            }, LinearLayout.LayoutParams(dp(34), dp(34)))
+            addView(label(14f, colors.text, bold = true).apply {
+                text = tile.label
+                gravity = Gravity.CENTER
+                maxLines = 2
+                ellipsize = TextUtils.TruncateAt.END
+            }, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(6) })
+        }.apply { layoutParams = wSpec }
     tiles.forEachIndexed { i, tile ->
         menuInner.addView(tileCard(tile, LinearLayout.LayoutParams(tileWidth, match).apply {
             if (i > 0) marginStart = dp(6)
@@ -482,42 +518,6 @@ fun buildHomeContent(
         duaIndex = (duaIndex + 1) % SUNNAH_DUAS.size
         refreshDua()
     }
-
-    // One tile as a plain menu item: colored icon + title, no card chrome.
-    fun tileCard(tile: CarHomePresentation.Tile, wSpec: LinearLayout.LayoutParams) =
-        LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dp(6), dp(12), dp(6), dp(12))
-            isClickable = true
-            isFocusable = true
-            background = StateListDrawable().apply {
-                addState(intArrayOf(android.R.attr.state_pressed), GradientDrawable().apply {
-                    cornerRadius = dp(16).toFloat()
-                    setColor(colors.cardPressed)
-                })
-                addState(intArrayOf(android.R.attr.state_focused), GradientDrawable().apply {
-                    cornerRadius = dp(16).toFloat()
-                    setColor(colors.cardHi)
-                    setStroke(dp(1), colors.cardEdge)
-                })
-                addState(intArrayOf(), GradientDrawable().apply {
-                    cornerRadius = dp(16).toFloat()
-                    setColor(Color.TRANSPARENT)
-                })
-            }
-            setOnClickListener { tile.onTap() }
-            addView(ImageView(context).apply {
-                if (tile.icon != null) setImageDrawable(tile.icon) else setImageResource(tile.iconRes)
-                if (tile.icon == null) setColorFilter(tile.iconTint(colors.accent))
-            }, LinearLayout.LayoutParams(dp(34), dp(34)))
-            addView(label(14f, colors.text, bold = true).apply {
-                text = tile.label
-                gravity = Gravity.CENTER
-                maxLines = 2
-                ellipsize = TextUtils.TruncateAt.END
-            }, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(6) })
-        }.apply { layoutParams = wSpec }
 
     // Battery receiver
     val batteryReceiver = object : android.content.BroadcastReceiver() {

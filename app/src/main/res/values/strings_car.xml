@@ -11,7 +11,7 @@
     <string name="car_home_not_set">Not set</string>
     <string name="car_home_now_playing">Now playing</string>
     <string name="car_home_paused">Paused</string>
-    <string name="car_home_dua">Du'a</string>
+    <string name="car_home_dua">Du\'a</string>
     <string name="car_home_dua_source">%1$s · %2$s</string>
     <string name="car_home_battery">Battery %1$d%%</string>
     <string name="car_prayer_next">Next: %1$s %2$s</string>

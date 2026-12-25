@@ -587,7 +587,7 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
         }
 
         /** Second-level picker: installed launchable apps not already chosen. */
-        private fun showAppPickerDialog(selected: List<String>, onChanged: () -> Unit) {
+        private fun showAppPickerDialog(selected: MutableList<String>, onChanged: () -> Unit) {
             val context = requireContext()
             val apps = app.x3pro.video.AppShortcuts.launchableApps(context)
                 .filter { (pkg, _) -> pkg !in selected }

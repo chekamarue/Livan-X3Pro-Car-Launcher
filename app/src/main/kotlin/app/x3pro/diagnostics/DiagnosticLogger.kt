@@ -66,6 +66,8 @@ class DiagnosticLogger(private val context: Context, private val tag: String) {
      * tap. Returns the saved file's display name, or null on failure.
      */
     fun saveToDownloads(file: File): String? {
+        // Make sure the writer thread has created/flushed the file first.
+        if (!file.exists()) flushedCurrentFile(context)
         val name = "X3Pro-${file.name}"
         val resolver = context.contentResolver
         val values = android.content.ContentValues().apply {

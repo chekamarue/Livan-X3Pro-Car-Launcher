@@ -47,6 +47,16 @@ jobs:
           retry_wait_seconds: 60
           command: ./gradlew testDebugUnitTest --no-daemon
 
+      # Publish the JUnit XML reports so a failed test can be read from the
+      # run's Artifacts without admin rights to the raw job log.
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-reports
+          path: app/build/test-results/testDebugUnitTest/*.xml
+          retention-days: 7
+
       - name: Build Debug APK
         uses: nick-fields/retry@v3
         with:

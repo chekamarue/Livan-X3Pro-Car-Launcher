@@ -92,6 +92,10 @@
     <string name="set_tiles_reset">استعادة الإعدادات الافتراضية</string>
     <string name="set_tiles_done">تم</string>
 
+    <!-- عناصر الشاشة الرئيسية -->
+    <string name="set_widget_middle_title">بطاقة الدعاء في الشاشة الرئيسية</string>
+    <string name="set_widget_middle_summary">إظهار بطاقة الدعاء المتبدلة في لوحة القيادة</string>
+
     <!-- الطقس -->
     <string name="set_weather_title">الطقس على الشاشة الرئيسية</string>
     <string name="set_weather_summary">بيانات الطقس الحالية الاختيارية لمدينة تختارها يدويًا. بيانات الطقس من Open-Meteo.com (CC-BY 4.0)؛ بدون إذن موقع، وتحديث كل 30 دقيقة على الأكثر.</string>

@@ -92,6 +92,10 @@
     <string name="set_tiles_reset">Restore defaults</string>
     <string name="set_tiles_done">Done</string>
 
+    <!-- Car home widgets -->
+    <string name="set_widget_middle_title">Du'a card on car home</string>
+    <string name="set_widget_middle_summary">Show the rotating Sunnah du'a card on the dashboard</string>
+
     <!-- Weather -->
     <string name="set_weather_title">Weather on car home</string>
     <string name="set_weather_summary">Optional current weather for a city you choose manually. Weather data by Open-Meteo.com (CC-BY 4.0); no location permission, refreshed at most every 30 minutes.</string>

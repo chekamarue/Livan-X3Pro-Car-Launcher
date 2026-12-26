@@ -358,9 +358,12 @@ fun buildHomeContent(
     }
     masterCard.addView(forecastList, LinearLayout.LayoutParams(match, wrap))
 
+    val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+    val showDuaCard = prefs.getBoolean("car_widget_middle", true)
+
     // ===== AUTHENTIC DUA CARD (bottom-right, fit-content, max 70% wide) =====
-    // Full-width zero-height strip anchored at bottom:22% (of the design
-    // height, like the mockup); the card sits inside it, bottom-right.
+    // This toggle existed before the home cleanup and users relied on it.
+    // Default true restores the old behavior for existing installs.
     val duaStrip = FrameLayout(context)
     root.addView(duaStrip, FrameLayout.LayoutParams(match, 0).apply {
         gravity = Gravity.BOTTOM
@@ -373,7 +376,9 @@ fun buildHomeContent(
         elevation = dp(10).toFloat()
         isClickable = true
         isFocusable = true
+        visibility = if (showDuaCard) View.VISIBLE else View.GONE
     }
+    duaStrip.visibility = if (showDuaCard) View.VISIBLE else View.GONE
     duaStrip.addView(duaCard, FrameLayout.LayoutParams(wrap, wrap).apply {
         gravity = Gravity.BOTTOM or Gravity.END
         marginEnd = dp(78) // 4.1% of 1920; start/end so it mirrors in RTL
@@ -552,7 +557,7 @@ fun buildHomeContent(
     // Initial refreshes
     refreshTrip()
     refreshWeather()
-    refreshDua()
+    if (showDuaCard) refreshDua()
 
     WeatherCard.loadCache(context)
     WeatherCard.refresh(context) { refreshWeather() }

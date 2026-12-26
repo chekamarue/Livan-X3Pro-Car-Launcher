@@ -92,6 +92,10 @@
     <string name="set_tiles_reset">Rétablir les valeurs par défaut</string>
     <string name="set_tiles_done">Terminé</string>
 
+    <!-- Widgets de l'accueil voiture -->
+    <string name="set_widget_middle_title">Carte du\'a sur l\'accueil voiture</string>
+    <string name="set_widget_middle_summary">Afficher la carte de du\'a tournante sur le tableau de bord</string>
+
     <!-- Météo -->
     <string name="set_weather_title">Météo sur l\'accueil voiture</string>
     <string name="set_weather_summary">Météo actuelle facultative pour une ville choisie manuellement. Données météo par Open-Meteo.com (CC-BY 4.0) ; aucune autorisation de localisation, actualisation au maximum toutes les 30 minutes.</string>

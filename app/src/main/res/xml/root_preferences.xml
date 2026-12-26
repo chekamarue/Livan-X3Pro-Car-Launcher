@@ -48,6 +48,11 @@
             android:title="@string/set_app_shortcuts_title"
             android:summary="@string/set_app_shortcuts_summary" />
         <SwitchPreferenceCompat
+            android:key="car_widget_middle"
+            android:title="@string/set_widget_middle_title"
+            android:summary="@string/set_widget_middle_summary"
+            android:defaultValue="true" />
+        <SwitchPreferenceCompat
             android:key="car_weather_enabled"
             android:title="@string/set_weather_title"
             android:summary="@string/set_weather_summary"

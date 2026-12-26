@@ -16,8 +16,6 @@
     <string name="car_home_battery">البطارية %1$d%%</string>
     <string name="car_prayer_next">التالي: %1$s %2$s</string>
     <string name="car_prayer_no_location">أوقات الصلاة تحتاج إلى الموقع</string>
-    <string name="car_speed_limit">الحد %1$d كم/س</string>
-    <string name="car_speed_over">تجاوزت الحد! %1$d كم/س — سرعتك %2$d كم/س</string>
     <string name="car_home_trip">الرحلة %1$.1f كم · المتوسط %2$d كم/س</string>
     <string name="car_home_navigate_with">الملاحة عبر %1$s</string>
     <string name="car_date_pattern">EEEE، d MMMM yyyy</string>
@@ -172,10 +170,6 @@
     <string name="car_badge_connected">متصل</string>
     <string name="car_badge_mirroring">المرآة نشطة</string>
     <string name="car_badge_signed_in">تم تسجيل الدخول</string>
-
-    <!-- Message read-aloud (Phase 3.2) -->
-    <string name="car_read_aloud">قراءة بصوت عالٍ</string>
-    <string name="car_read_aloud_off">القراءة الصوتية مغلقة</string>
 
     <!-- Dialer (Phase 3.3) -->
     <string name="car_dial_title">اتصال</string>

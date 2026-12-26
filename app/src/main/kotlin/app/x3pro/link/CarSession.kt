@@ -45,18 +45,7 @@ class CarSession(
     private var encoder: VideoEncoder? = null
     private var pxc: PxcChannel? = null
     private val features = CarFeatures(context)
-    private val display = CarDisplay(context, { homeTiles() }, onBack = { phone.back() }, onExit = ::exitToHome, openApp = ::openApp)
-
-    /** Opens a phone app on notification row taps (v1.4.1); best effort, logged. */
-    private fun openApp(pkg: String) {
-        runCatching {
-            val launch = context.packageManager.getLaunchIntentForPackage(pkg) ?: return
-            launch.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-            context.startActivity(launch)
-        }.onFailure { ex ->
-            logger.log("openApp '$pkg' failed: ${ex.javaClass.simpleName}: ${ex.message}")
-        }
-    }
+    private val display = CarDisplay(context, { homeTiles() }, onBack = { phone.back() }, onExit = ::exitToHome)
 
     /**
      * Home tiles in the stored (or factory) order, with this session's

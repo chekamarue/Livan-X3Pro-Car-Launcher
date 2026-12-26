@@ -92,24 +92,12 @@
     <string name="set_tiles_reset">استعادة الإعدادات الافتراضية</string>
     <string name="set_tiles_done">تم</string>
 
-    <!-- ودجات الشاشة الرئيسية (المرحلة 2.3) -->
-    <string name="set_widget_gauge_title">إظهار عداد السرعة على الشاشة الرئيسية</string>
-    <string name="set_widget_gauge_summary">السرعة الفعلية من GPS بجانب الساعة؛ ويغذي أيضًا تحذير تجاوز السرعة</string>
-    <string name="set_widget_middle_title">بطاقة الدعاء / ما يتم تشغيله على الشاشة الرئيسية</string>
-    <string name="set_widget_middle_summary">الدعاء النبوي المتداول، أو ما يتم تشغيله عند وجود مقطع نشط</string>
+    <!-- الطقس -->
     <string name="set_weather_title">الطقس على الشاشة الرئيسية</string>
     <string name="set_weather_summary">بيانات الطقس الحالية الاختيارية لمدينة تختارها يدويًا. بيانات الطقس من Open-Meteo.com (CC-BY 4.0)؛ بدون إذن موقع، وتحديث كل 30 دقيقة على الأكثر.</string>
     <string name="set_weather_city_title">مدينة الطقس</string>
     <string name="set_weather_city_summary">مثال: باريس، الرباط أو نيويورك</string>
     <string name="set_weather_units_title">وحدات الطقس</string>
-
-    <!-- الإشعارات + بطاقة الملاحة (المرحلة 3) -->
-    <string name="set_notif_title">الرسائل على شاشة السيارة</string>
-    <string name="set_notif_summary">يعرض إشعارات تطبيقات المراسلة على شاشة السيارة فقط أثناء التوقف. يبقى المحتوى على الهاتف: لا يُسجَّل أبدًا ولا يدخل حزمة التشخيص. يحتاج إلى إذن الوصول إلى الإشعارات الذي يستخدمه قسم "قيد التشغيل" أصلًا.</string>
-    <string name="set_nav_card_title">بطاقة الملاحة على الشاشة الرئيسية</string>
-    <string name="set_nav_card_summary">تعرض التوجيه الحالي من خرائط Google أو Waze على الشاشة الرئيسية أثناء القيادة. تقرأ فقط إشعار الملاحة الظاهر على الهاتف وتحفظه في الذاكرة فقط. مغلقة افتراضيًا.</string>
-    <string name="set_notif_read_aloud_title">قراءة الرسائل بصوت عالٍ</string>
-    <string name="set_notif_read_aloud_summary">ينطق نص الرسائل الجديدة بصوت الهاتف أثناء التوقف. لا رد تلقائي أبدًا.</string>
 
     <!-- Updates -->
     <string name="set_update_title">التحقق من وجود تحديثات</string>
@@ -122,8 +110,6 @@
     <string name="set_update_download">تنزيل</string>
 
     <!-- Driving safety -->
-    <string name="set_speed_limit_title">حد السرعة (كم/س)</string>
-    <string name="set_speed_limit_summary">0 يعطّل تحذير تجاوز الحد على شاشة السيارة</string>
     <string name="set_auto_start_boot_title">بدء الجلسة تلقائياً عند التشغيل</string>
     <string name="set_auto_start_boot_summary">إعادة الاتصال بالسيارة المحفوظة لاسلكياً عند بدء التشغيل (USB يتصل تلقائياً)</string>
 
@@ -180,8 +166,6 @@
     <string name="set_dyn_toast_refresh_failed">فشل التحديث — الاحتفاظ بالخلفيات الحالية</string>
     <string name="set_dyn_toast_refresh_failed_reason">فشل التحديث: %1$s</string>
     <string name="set_dyn_save_key_title">حفظ مفتاح API</string>
-    <string name="set_now_playing_title">قيد التشغيل على شاشة السيارة</string>
-    <string name="set_now_playing_summary">امنح إذن الوصول إلى الإشعارات لتعرض الشاشة الرئيسية للسيارة ما يُشغَّل الآن</string>
 
     <string name="set_network_error">خطأ في الشبكة</string>
 

@@ -92,24 +92,12 @@
     <string name="set_tiles_reset">Restore defaults</string>
     <string name="set_tiles_done">Done</string>
 
-    <!-- Home widgets (Phase 2.3) -->
-    <string name="set_widget_gauge_title">Speed gauge on car home</string>
-    <string name="set_widget_gauge_summary">Live GPS speed next to the clock; also feeds the over-limit warning</string>
-    <string name="set_widget_middle_title">Du\'a / now-playing card on car home</string>
-    <string name="set_widget_middle_summary">The rotating Sunnah du\'a, or what\'s playing when a track is active</string>
+    <!-- Weather -->
     <string name="set_weather_title">Weather on car home</string>
     <string name="set_weather_summary">Optional current weather for a city you choose manually. Weather data by Open-Meteo.com (CC-BY 4.0); no location permission, refreshed at most every 30 minutes.</string>
     <string name="set_weather_city_title">Weather city</string>
     <string name="set_weather_city_summary">Example: Paris, Rabat or New York</string>
     <string name="set_weather_units_title">Weather units</string>
-
-    <!-- Notifications + nav card (Phase 3) -->
-    <string name="set_notif_title">Messages on car home</string>
-    <string name="set_notif_summary">Shows messaging-app notifications on the car home, only while parked. Content stays on the phone: never logged, never in the diagnostic bundle. Needs the notification-access permission the now-playing widget already uses.</string>
-    <string name="set_nav_card_title">Navigation card on car home</string>
-    <string name="set_nav_card_summary">Shows the current Google Maps or Waze turn hint on the car home while driving. Reads only the live navigation notification already visible on the phone and keeps it in memory only. Off by default.</string>
-    <string name="set_notif_read_aloud_title">Read messages aloud</string>
-    <string name="set_notif_read_aloud_summary">Speaks new message text with the phone\'s voice while parked. No auto-reply, ever.</string>
 
     <!-- Updates -->
     <string name="set_update_title">Check for updates</string>
@@ -122,8 +110,6 @@
     <string name="set_update_download">Download</string>
 
     <!-- Driving safety -->
-    <string name="set_speed_limit_title">Speed limit (km/h)</string>
-    <string name="set_speed_limit_summary">0 disables the over-limit warning on the car screen</string>
     <string name="set_auto_start_boot_title">Auto-start session on boot</string>
     <string name="set_auto_start_boot_summary">Reconnect the remembered car wirelessly at boot (USB reconnects on its own)</string>
 
@@ -180,8 +166,6 @@
     <string name="set_dyn_toast_refresh_failed">Refresh failed — keeping the current wallpapers</string>
     <string name="set_dyn_toast_refresh_failed_reason">Refresh failed: %1$s</string>
     <string name="set_dyn_save_key_title">Save API Key</string>
-    <string name="set_now_playing_title">Now playing on car home</string>
-    <string name="set_now_playing_summary">Grant notification access so the car home screen can show what\'s playing</string>
 
     <string name="set_network_error">network error</string>
 

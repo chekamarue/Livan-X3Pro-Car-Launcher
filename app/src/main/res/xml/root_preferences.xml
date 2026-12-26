@@ -48,16 +48,6 @@
             android:title="@string/set_app_shortcuts_title"
             android:summary="@string/set_app_shortcuts_summary" />
         <SwitchPreferenceCompat
-            android:key="car_widget_gauge"
-            android:title="@string/set_widget_gauge_title"
-            android:summary="@string/set_widget_gauge_summary"
-            android:defaultValue="true" />
-        <SwitchPreferenceCompat
-            android:key="car_widget_middle"
-            android:title="@string/set_widget_middle_title"
-            android:summary="@string/set_widget_middle_summary"
-            android:defaultValue="true" />
-        <SwitchPreferenceCompat
             android:key="car_weather_enabled"
             android:title="@string/set_weather_title"
             android:summary="@string/set_weather_summary"
@@ -73,21 +63,6 @@
             android:entryValues="@array/weather_units_values"
             android:defaultValue="metric"
             app:useSimpleSummaryProvider="true" />
-        <SwitchPreferenceCompat
-            android:key="car_notifications"
-            android:title="@string/set_notif_title"
-            android:summary="@string/set_notif_summary"
-            android:defaultValue="false" />
-        <SwitchPreferenceCompat
-            android:key="car_nav_card"
-            android:title="@string/set_nav_card_title"
-            android:summary="@string/set_nav_card_summary"
-            android:defaultValue="false" />
-        <SwitchPreferenceCompat
-            android:key="car_read_aloud"
-            android:title="@string/set_notif_read_aloud_title"
-            android:summary="@string/set_notif_read_aloud_summary"
-            android:defaultValue="false" />
     </PreferenceCategory>
 
     <!-- Dynamic wallpapers (v1.3.3): separate from the custom photo above;
@@ -178,10 +153,6 @@
             <Preference
                 android:key="tool_diagnostics"
                 android:title="@string/ui_home_tool_diagnostics" />
-            <Preference
-                android:key="notification_access"
-                android:title="@string/set_now_playing_title"
-                android:summary="@string/set_now_playing_summary" />
         </PreferenceCategory>
 
         <PreferenceCategory android:title="@string/set_cat_video">
@@ -290,12 +261,6 @@
         </PreferenceCategory>
 
         <PreferenceCategory android:title="@string/set_cat_connection">
-            <EditTextPreference
-                android:key="speed_limit_kmh"
-                android:title="@string/set_speed_limit_title"
-                android:summary="@string/set_speed_limit_summary"
-                android:inputType="number"
-                android:defaultValue="0" />
             <SwitchPreferenceCompat
                 android:key="auto_start_head_unit_server"
                 android:title="@string/set_auto_start_hus_title"

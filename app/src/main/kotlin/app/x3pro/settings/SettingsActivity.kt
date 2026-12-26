@@ -232,16 +232,6 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 app.x3pro.video.CarHomePresentation.notifyTilesChanged()
                 true
             }
-            // Notification + mode-aware widgets: rebuild the car home when the
-            // feature is switched, so cards appear/disappear at once.
-            findPreference<Preference>("car_notifications")?.setOnPreferenceChangeListener { _, _ ->
-                app.x3pro.video.CarHomePresentation.notifyTilesChanged()
-                true
-            }
-            findPreference<Preference>("car_nav_card")?.setOnPreferenceChangeListener { _, _ ->
-                app.x3pro.video.CarHomePresentation.notifyTilesChanged()
-                true
-            }
             findPreference<Preference>("developer_tools")?.setOnPreferenceClickListener {
                 startActivity(Intent(requireContext(), app.x3pro.diagnostics.DeveloperToolsActivity::class.java))
                 true
@@ -250,10 +240,6 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
             // link in settings satisfies the attribution requirement.
             findPreference<Preference>("weather_licence")?.setOnPreferenceClickListener {
                 startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://open-meteo.com/en/licence")))
-                true
-            }
-            findPreference<Preference>("notification_access")?.setOnPreferenceClickListener {
-                startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                 true
             }
             findPreference<Preference>("car_profiles")?.setOnPreferenceClickListener {

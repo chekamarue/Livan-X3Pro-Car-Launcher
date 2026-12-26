@@ -37,7 +37,7 @@ object TripLogger {
         if (prev != null && prev.distanceTo(loc) < 1000 && loc.time > prev.time) {
             distanceM += prev.distanceTo(loc).toLong()
         }
-        // Location.speed is m/s; treat stationary noise as zero (see SpeedGauge).
+        // Location.speed is m/s; treat stationary noise as zero.
         val kmh = if (loc.hasSpeed()) loc.speed * 3.6f else 0f
         if (kmh < 1.5f) return
         if (kmh > maxKmh) maxKmh = kmh

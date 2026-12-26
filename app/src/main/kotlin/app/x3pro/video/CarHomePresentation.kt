@@ -33,11 +33,10 @@ import app.x3pro.i18n.AppLanguage
 import java.io.File
 
 /**
- * The screen the car shows when nothing is being mirrored: a big clock, the
- * a Sunnah du'a rotating every minute (or what's playing) and large tiles for a
- * touchscreen in a moving car. Rendered on
- * our own private virtual display, so it needs no screen-capture permission
- * and Samsung DeX never sees it.
+ * The screen the car shows when nothing is being mirrored: the master card
+ * (trip/battery, clock/date, weather), the Sunnah du'a card and the tile
+ * menu. Rendered on our own private virtual display, so it needs no
+ * screen-capture permission and Samsung DeX never sees it.
  */
 class CarHomePresentation(
     context: Context,
@@ -45,8 +44,6 @@ class CarHomePresentation(
     private val tiles: List<Tile>,
     /** The nav bar's Home: rebuilds this screen (also recovers it if ever stuck). */
     onHome: () -> Unit = {},
-    /** Opens a phone app (notification row tap); best effort, wired by CarSession. */
-    private val openApp: (String) -> Unit = {},
 ) : CarScreenPresentation(context, display, onHome) {
 
     data class Tile(
@@ -87,7 +84,7 @@ class CarHomePresentation(
             context, app.x3pro.ui.theme.AppTheme.current(context),
         )
         val frame = FrameLayout(context).apply { setBackgroundColor(colors.bg) }
-        val built = buildHomeContent(context, tiles, openApp)
+        val built = buildHomeContent(context, tiles)
         statusView = built.statusView
         frame.addView(built.root, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         addFrameTicker(frame, colors.bg)
@@ -182,7 +179,6 @@ private var liveTickHandler: Handler? = null
 fun buildHomeContent(
     context: Context,
     tiles: List<CarHomePresentation.Tile>,
-    openApp: (String) -> Unit = {},
     designHeightDp: Int = HOME_DESIGN_HEIGHT_DP,
 ): CarHomeContent {
     val colors = homeColors(context)

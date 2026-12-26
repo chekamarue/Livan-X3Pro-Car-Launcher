@@ -16,8 +16,6 @@
     <string name="car_home_battery">Batterie %1$d %%</string>
     <string name="car_prayer_next">Prochaine : %1$s %2$s</string>
     <string name="car_prayer_no_location">Les horaires de prière nécessitent la localisation</string>
-    <string name="car_speed_limit">Limite %1$d km/h</string>
-    <string name="car_speed_over">Limite dépassée ! %1$d km/h — vous roulez à %2$d km/h</string>
     <string name="car_home_trip">Trajet %1$.1f km · moy. %2$d km/h</string>
     <string name="car_home_navigate_with">Navigation avec %1$s</string>
     <string name="car_date_pattern">EEEE d MMMM yyyy</string>
@@ -157,10 +155,6 @@
     <string name="car_badge_connected">Connecté</string>
     <string name="car_badge_mirroring">Miroir actif</string>
     <string name="car_badge_signed_in">Compte lié</string>
-
-    <!-- Message read-aloud (Phase 3.2) -->
-    <string name="car_read_aloud">Lire à voix haute</string>
-    <string name="car_read_aloud_off">Lecture vocale désactivée</string>
 
     <!-- Dialer (Phase 3.3) -->
     <string name="car_dial_title">Composer</string>

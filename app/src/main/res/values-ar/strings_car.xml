@@ -14,8 +14,6 @@
     <string name="car_home_dua">دعاء</string>
     <string name="car_home_dua_source">%1$s · %2$s</string>
     <string name="car_home_battery">البطارية %1$d%%</string>
-    <string name="car_prayer_next">التالي: %1$s %2$s</string>
-    <string name="car_prayer_no_location">أوقات الصلاة تحتاج إلى الموقع</string>
     <string name="car_home_trip">الرحلة %1$.1f كم · المتوسط %2$d كم/س</string>
     <string name="car_home_navigate_with">الملاحة عبر %1$s</string>
     <string name="car_date_pattern">EEEE، d MMMM yyyy</string>

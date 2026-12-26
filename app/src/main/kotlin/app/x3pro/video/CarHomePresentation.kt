@@ -130,12 +130,18 @@ fun addFrameTicker(parent: FrameLayout, base: Int) {
     val ticker = View(parent.context)
     parent.addView(ticker, FrameLayout.LayoutParams(1, 1))
     val alt = (base and 0xFFFFFF00.toInt()) or (((base and 0xFF) + 1).coerceAtMost(0xFF))
-    android.animation.ValueAnimator.ofInt(0, 1).apply {
-        duration = 1000L / 30
-        repeatCount = android.animation.ValueAnimator.INFINITE
-        addUpdateListener { ticker.setBackgroundColor(if (it.animatedValue == 0) base else alt) }
-        start()
-    }
+    val animator = android.animation.ValueAnimator.ofInt(0, 1)
+    animator.duration = 1000L / 30
+    animator.repeatCount = android.animation.ValueAnimator.INFINITE
+    animator.addUpdateListener { ticker.setBackgroundColor(if (it.animatedValue == 0) base else alt) }
+    // Detached views keep ticking forever (the AnimationHandler doesn't care
+    // about attachment), so every dismissed screen's rebuild leaked one 30 fps
+    // animator pinning the whole view tree. Stop on detach, resume on re-attach.
+    parent.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+        override fun onViewAttachedToWindow(v: View) { if (!animator.isRunning) animator.start() }
+        override fun onViewDetachedFromWindow(v: View) { animator.cancel() }
+    })
+    if (parent.isAttachedToWindow) animator.start()
 }
 
 /** What [buildHomeContent] returns: the full view plus its live-updatable pieces. */
@@ -204,7 +210,10 @@ fun buildHomeContent(
     // Custom photo wins; dynamic Pixabay collection is the fallback (v1.3.3).
     val bgFile = app.x3pro.video.DynamicWallpaper.activeBackgroundFile(context)
     bgFile?.takeIf { it.exists() }?.let { file ->
-        val bmp = BitmapFactory.decodeFile(file.path)
+        // inSampleSize 2: the stored file is at most 2560px wide (see
+        // SettingsActivity), the car panel is at most 1920 -- a full 14 MB
+        // main-thread decode on every rebuild is 4x the pixels actually shown.
+        val bmp = BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = 2 })
         if (bmp == null) {
             Log.w("CarHomePresentation", "Ignoring unreadable car background: ${file.path}")
         } else {

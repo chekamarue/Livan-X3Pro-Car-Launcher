@@ -34,8 +34,6 @@
     <string name="ui_status_connected_usb">Android Auto يعمل · USB</string>
     <string name="ui_status_cable_attached">الكابل موصول</string>
     <string name="ui_status_starting_session">جارٍ بدء الجلسة…</string>
-    <string name="ui_status_reconnecting">جارٍ إعادة الاتصال…</string>
-    <string name="ui_status_attempt">المحاولة %1$d</string>
     <string name="ui_status_diagnostic">التشخيص قيد التشغيل</string>
     <string name="ui_status_bytes">%1$d بايت</string>
     <string name="ui_status_not_connected">غير متصل</string>
@@ -86,7 +84,6 @@
     <string name="ui_svc_status_attached">USB موصول</string>
     <string name="ui_svc_status_sniffing">أداة التشخيص تعمل (%1$d بايت)</string>
     <string name="ui_svc_status_streaming">البث جارٍ</string>
-    <string name="ui_svc_status_reconnecting">جارٍ إعادة الاتصال (المحاولة %1$d)…</string>
     <string name="ui_svc_status_error">خطأ: %1$s</string>
     <string name="ui_svc_status_error_unknown">غير معروف</string>
     <string name="ui_svc_stop">إيقاف</string>

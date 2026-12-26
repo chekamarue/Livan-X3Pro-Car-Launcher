@@ -3,9 +3,9 @@ package app.x3pro.vehicle
 /**
  * Phase 4 of docs/NEXT_VERSION_ROADMAP.md (v1.3.0): a pure, offline SAE J2012
  * diagnostic trouble code (DTC) parser and explainer. No Android imports, no
- * permissions, no Bluetooth -- deterministic text in, structured result out,
- * exactly like [app.x3pro.voice.CommandParser]. Wiring to a real OBD-II
- * adapter (read-only ELM327 mode 01) happens later, behind explicit opt-in.
+ * permissions, no Bluetooth -- deterministic text in, structured result out.
+ * Wiring to a real OBD-II adapter (read-only ELM327 mode 01) happens later,
+ * behind explicit opt-in.
  *
  * Design rules:
  * - Only accept well-formed DTCs: a 22-escaped base letter from [PBCUM]

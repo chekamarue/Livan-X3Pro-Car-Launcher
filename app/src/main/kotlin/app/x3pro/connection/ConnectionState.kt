@@ -10,7 +10,6 @@ enum class ConnectionPhase {
     ATTACHED,
     SNIFFING,
     STREAMING,
-    RECONNECTING,
     ERROR,
 }
 
@@ -27,7 +26,8 @@ data class ConnectionSnapshot(
     val bytesRead: Long = 0,
     val bytesWritten: Long = 0,
     val lastError: String? = null,
-    val reconnectAttempts: Int = 0,
+    // USB transport retries are counted as a private field in
+    // UsbLinkForegroundService and never mirrored into this snapshot.
     val link: CarLink = CarLink.NONE,
     val wireless: WirelessPhase = WirelessPhase.IDLE,
     val carName: String? = null,

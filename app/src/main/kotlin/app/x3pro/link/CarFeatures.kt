@@ -21,7 +21,7 @@ import org.json.JSONObject
 class CarFeatures(private val context: Context) {
 
     @Volatile private var last: Location? = null
-    private var started = false
+    @Volatile private var started = false
 
     // Trip accumulation rides along on the GPS fixes this class already
     // collects, so there is no second listener.
@@ -30,7 +30,10 @@ class CarFeatures(private val context: Context) {
         app.x3pro.diagnostics.TripLogger.onLocation(loc)
     }
 
-    fun start() {
+    // start/stop are called from transport threads (openAccessory, release)
+    // and the main looper; serialize so a start racing a stop can't leave a
+    // listener registered with started=false (phantom GPS battery drain).
+    @Synchronized fun start() {
         if (started || !hasLocation()) return
         val lm = context.getSystemService(LocationManager::class.java)
         try {
@@ -43,7 +46,7 @@ class CarFeatures(private val context: Context) {
         }
     }
 
-    fun stop() {
+    @Synchronized fun stop() {
         if (!started) return
         runCatching { context.getSystemService(LocationManager::class.java).removeUpdates(listener) }
         started = false

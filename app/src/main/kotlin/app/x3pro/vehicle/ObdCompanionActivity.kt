@@ -96,8 +96,10 @@ class ObdCompanionActivity : Activity() {
     }
 
     override fun onDestroy() {
-        // No background service: dropping the reference is enough, the pump
-        // thread stops when the socket does.
+        // Close the socket: the pump thread is blocked in read(), so it only
+        // ends when the socket does -- dropping the reference alone leaked the
+        // thread, the socket and this Activity.
+        transport?.disconnect()
         transport = null
         super.onDestroy()
     }

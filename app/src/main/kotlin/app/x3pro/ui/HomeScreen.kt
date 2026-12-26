@@ -385,7 +385,6 @@ private fun statusUi(s: ConnectionSnapshot): StatusUi {
     return when (s.phase) {
         ConnectionPhase.STREAMING -> StatusUi(stringResource(R.string.ui_status_connected), stringResource(R.string.ui_status_connected_usb), MaterialTheme.colorScheme.primary, IconCheckCircle, false)
         ConnectionPhase.ATTACHED -> StatusUi(stringResource(R.string.ui_status_cable_attached), stringResource(R.string.ui_status_starting_session), MaterialTheme.colorScheme.onSurface, IconCar, true)
-        ConnectionPhase.RECONNECTING -> StatusUi(stringResource(R.string.ui_status_reconnecting), stringResource(R.string.ui_status_attempt, s.reconnectAttempts), MaterialTheme.colorScheme.secondary, IconCar, true)
         ConnectionPhase.SNIFFING -> StatusUi(stringResource(R.string.ui_status_diagnostic), stringResource(R.string.ui_status_bytes, s.bytesRead), MaterialTheme.colorScheme.onSurface, IconDiagnostics, true)
         ConnectionPhase.ERROR -> StatusUi(stringResource(R.string.ui_status_not_connected), s.lastError ?: stringResource(R.string.ui_status_error_generic), MaterialTheme.colorScheme.error, IconError, false)
         ConnectionPhase.DISCONNECTED -> StatusUi(stringResource(R.string.ui_status_not_connected), stringResource(R.string.ui_status_disconnected_sub), MaterialTheme.colorScheme.onSurfaceVariant, IconPowerOff, false)

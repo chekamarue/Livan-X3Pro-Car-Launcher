@@ -14,8 +14,6 @@
     <string name="car_home_dua">Du\'a</string>
     <string name="car_home_dua_source">%1$s · %2$s</string>
     <string name="car_home_battery">Battery %1$d%%</string>
-    <string name="car_prayer_next">Next: %1$s %2$s</string>
-    <string name="car_prayer_no_location">Prayer times need location</string>
     <string name="car_home_trip">Trip %1$.1f km · avg %2$d km/h</string>
     <string name="car_home_navigate_with">Navigate with %1$s</string>
     <string name="car_date_pattern">EEEE, d MMMM yyyy</string>

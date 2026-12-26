@@ -34,8 +34,6 @@
     <string name="ui_status_connected_usb">Android Auto est actif · USB</string>
     <string name="ui_status_cable_attached">Câble branché</string>
     <string name="ui_status_starting_session">Démarrage de la session…</string>
-    <string name="ui_status_reconnecting">Reconnexion…</string>
-    <string name="ui_status_attempt">Tentative %1$d</string>
     <string name="ui_status_diagnostic">Diagnostic en cours</string>
     <string name="ui_status_bytes">%1$d octets</string>
     <string name="ui_status_not_connected">Non connecté</string>
@@ -86,7 +84,6 @@
     <string name="ui_svc_status_attached">USB branché</string>
     <string name="ui_svc_status_sniffing">Analyseur de diagnostic actif (%1$d octets)</string>
     <string name="ui_svc_status_streaming">Diffusion en cours</string>
-    <string name="ui_svc_status_reconnecting">Reconnexion (tentative %1$d)…</string>
     <string name="ui_svc_status_error">Erreur : %1$s</string>
     <string name="ui_svc_status_error_unknown">inconnue</string>
     <string name="ui_svc_stop">Arrêter</string>

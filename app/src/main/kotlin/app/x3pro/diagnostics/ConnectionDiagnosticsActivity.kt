@@ -221,7 +221,6 @@ class ConnectionDiagnosticsActivity : Activity() {
             appendLine("Accessory: ${snapshot.accessoryManufacturer ?: "-"} / ${snapshot.accessoryModel ?: "-"}")
             appendLine("Bytes received: ${snapshot.bytesRead}")
             appendLine("Bytes sent: ${snapshot.bytesWritten}")
-            appendLine("Reconnect attempts: ${snapshot.reconnectAttempts}")
             append("Last error: ${snapshot.lastError ?: "-"}")
         }
     }

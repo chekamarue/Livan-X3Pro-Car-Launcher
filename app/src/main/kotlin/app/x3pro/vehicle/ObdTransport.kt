@@ -36,6 +36,8 @@ class ObdTransport(private val context: Context) {
         fun onError(message: String)
     }
 
+    @Volatile private var socket: BluetoothSocket? = null
+
     @SuppressLint("MissingPermission") // the caller checks BLUETOOTH_CONNECT before connect()
     fun connect(address: String, listener: Listener): Boolean {
         if (!AppSettings.obdCompanionEnabled(context)) {
@@ -61,6 +63,7 @@ class ObdTransport(private val context: Context) {
             // Never run discovery concurrently -- it makes connection fail.
             runCatching { adapter.cancelDiscovery() }
             socket.connect()
+            this.socket = socket
             Thread { pump(socket, listener) }.apply {
                 isDaemon = true
                 name = "obd-read"
@@ -70,6 +73,12 @@ class ObdTransport(private val context: Context) {
         } catch (e: IOException) {
             fail(listener, "Connect failed: ${e.message}")
         }
+    }
+
+    /** Closes the socket so the blocked [pump] read throws and its thread ends; safe to call repeatedly. */
+    fun disconnect() {
+        runCatching { socket?.close() }
+        socket = null
     }
 
     private fun pump(socket: BluetoothSocket, listener: Listener) {

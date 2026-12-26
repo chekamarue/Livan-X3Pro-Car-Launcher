@@ -160,6 +160,10 @@ class UsbLinkForegroundService : Service() {
                 // only accepted as a legacy service restart fallback.
                 wirelessAutoReconnect = intent.getBooleanExtra(EXTRA_AUTO_RECONNECT, address == null && AppSettings.wirelessCar(this) != null)
                 wirelessLaunchAutostart = intent.getBooleanExtra(EXTRA_LAUNCH_AUTOSTART, false)
+                // The USB detach timer is USB-only: leaving it armed here let
+                // it fire ~30s into a wireless session and stop the service.
+                detachStopRunnable?.let { handler.removeCallbacks(it) }
+                detachStopRunnable = null
                 beginWireless(if (address != null) RememberedCar(name ?: address, address) else AppSettings.wirelessCar(this))
             }
             ACTION_PROJECTION_GRANTED -> onProjectionGranted(intent)
@@ -497,7 +501,6 @@ class UsbLinkForegroundService : Service() {
             ConnectionPhase.ATTACHED -> getString(R.string.ui_svc_status_attached)
             ConnectionPhase.SNIFFING -> getString(R.string.ui_svc_status_sniffing, snapshot.bytesRead)
             ConnectionPhase.STREAMING -> getString(R.string.ui_svc_status_streaming)
-            ConnectionPhase.RECONNECTING -> getString(R.string.ui_svc_status_reconnecting, snapshot.reconnectAttempts)
             ConnectionPhase.ERROR -> getString(R.string.ui_svc_status_error, snapshot.lastError ?: getString(R.string.ui_svc_status_error_unknown))
         }
 

@@ -85,6 +85,7 @@ class DiagnosticLogger(private val context: Context, private val tag: String) {
             if (fileName.endsWith(".zip", ignoreCase = true)) "application/zip" else "text/plain"
 
         private const val MAX_BYTES_PER_FILE = 4L * 1024 * 1024 // 4 MiB, then roll over
+        private const val MAX_LOG_FILES = 10 // keep the newest 10 rolled files; older ones are deleted
         private val TIMESTAMP_FORMAT = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS", Locale.US)
 
         // One thread owns the file and callers only enqueue, so the AA receive loop
@@ -101,12 +102,19 @@ class DiagnosticLogger(private val context: Context, private val tag: String) {
         private fun logDir(context: Context): File =
             File(context.getExternalFilesDir(null), "logs").apply { mkdirs() }
 
+        // The active file is renamed instead of deleted so the writer keeps
+        // appending to it; the rename itself is the rotation point.
         private fun currentFile(context: Context): File {
             val existing = currentFileRef
             if (existing != null && out != null && bytesWritten <= MAX_BYTES_PER_FILE) return existing
             out?.close()
+            out = null
             val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
             val file = File(logDir(context), "x3pro-$stamp.log")
+        // Bound storage: keep only the newest 10 rolled files. Without
+        // this the logs directory grows without limit on a long-lived
+        // install.
+        logDir(context).listFiles()?.sortedByDescending { it.name }?.drop(MAX_LOG_FILES)?.forEach { it.delete() }
             out = BufferedWriter(FileWriter(file, true))
             bytesWritten = file.length()
             return file.also { currentFileRef = it }
@@ -129,13 +137,19 @@ class DiagnosticLogger(private val context: Context, private val tag: String) {
             runCatching { writer.submit<File> { currentFile(context).also { out?.flush() } }.get(2, TimeUnit.SECONDS) }
                 .getOrElse { currentFileRef ?: File(logDir(context), "x3pro.log") }
 
-        /** Deletes every rolled-over log file and starts fresh on the next write. */
+        /**
+         * Deletes every log file and starts fresh on the next write. The
+         * writer thread closes and forgets the current file first, so the
+         * delete can't race an open handle and the next write can't reopen a
+         * deleted file (which used to defeat the size cap).
+         */
         fun clearAll(context: Context) {
             runCatching {
                 writer.submit {
                     runCatching { out?.close() }
                     out = null
                     currentFileRef = null
+                    bytesWritten = 0L
                     logDir(context).listFiles()?.forEach { it.delete() }
                 }.get(2, TimeUnit.SECONDS)
             }

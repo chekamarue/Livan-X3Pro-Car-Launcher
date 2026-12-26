@@ -259,10 +259,17 @@ object DynamicWallpaper {
         val active = File(baseDir, "pixabay_active")
         val backup = File(baseDir, "pixabay_backup")
         backup.deleteRecursively()
-        // Swap only after every image validated; on any failure the old
-        // collection is still in place and the home keeps its background.
+        // Crash-safe promotion (the old version deleted `active` before the
+        // backup was in place, so a kill in that window lost both). The
+        // incoming set becomes `backup` via one rename; the old active dir is
+        // moved aside and deleted, and a failed activation restores `backup`.
         require(staging.renameTo(backup)) { "Could not stage Pixabay collection" }
-        require(active.deleteRecursively() || !active.exists()) { "Could not remove old Pixabay collection" }
+        if (!active.renameTo(File(baseDir, "pixabay_old")) ||
+            !File(baseDir, "pixabay_old").deleteRecursively()
+        ) {
+            backup.renameTo(active)
+            error("Could not activate Pixabay collection")
+        }
         require(backup.renameTo(active)) { "Could not activate Pixabay collection" }
         val activeFiles = active.listFiles().orEmpty().filter { it.name.startsWith("wallpaper_") && it.name.endsWith(".jpg") }
             .sortedBy { it.name }

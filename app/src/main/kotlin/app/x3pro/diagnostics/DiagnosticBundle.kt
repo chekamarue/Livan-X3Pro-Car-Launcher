@@ -68,7 +68,6 @@ object DiagnosticBundle {
             appendLine("carName: ${s.carName ?: "?"}")
             appendLine("screen: ${s.carScreenWidth}x${s.carScreenHeight}")
             appendLine("bytes: read ${s.bytesRead} written ${s.bytesWritten}")
-            appendLine("reconnectAttempts: ${s.reconnectAttempts}")
             appendLine("lastError: ${s.lastError ?: "none"}")
         }
         val t = TripLogger.summary()

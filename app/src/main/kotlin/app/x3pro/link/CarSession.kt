@@ -1112,7 +1112,6 @@ class CarSession(
         // momentary stall doesn't overflow into a dropped-frame glitch. Home/AA
         // keep MAX_PULL_QUEUE so touch stays low-latency.
         private const val VIDEO_PULL_QUEUE = 30
-        private const val APPSTATUS_BACKGROUND = 0x20030
         private const val MAX_PULL_QUEUE = 8
         // Direct video: AA's frames can't be re-encoded, so a dropped one
         // freezes the picture until AA's next IDR -- a little more headroom

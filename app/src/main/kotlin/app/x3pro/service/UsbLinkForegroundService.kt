@@ -109,6 +109,7 @@ class UsbLinkForegroundService : Service() {
     // Mid-session reconnect backoff (v1.5.9): attempts so far; the next-scan
     // delay is derived from it. See SESSION_RECONNECT_* constants.
     private var reconnectAttempt = 0
+    private var wirelessSessionFailures = 0
     private var wirelessStreamed = false
     private var wirelessAutoReconnect = false
     private var wirelessLaunchAutostart = false
@@ -537,6 +538,7 @@ class UsbLinkForegroundService : Service() {
         wirelessTarget = target
         wirelessStreamed = false
         reconnectAttempt = 0
+        wirelessSessionFailures = 0
         ConnectionStateHolder.update {
             it.copy(link = CarLink.WIRELESS, wireless = WirelessPhase.SEARCHING, phase = ConnectionPhase.DISCONNECTED,
                 carName = target.name, lastError = null)
@@ -600,27 +602,33 @@ class UsbLinkForegroundService : Service() {
             connectingTo = null
             if (stopping || wirelessTarget == null) return
             if (!wirelessStreamed) { wirelessLink?.scan(); return }
-            // Mid-session loss: retry with backoff for up to 30 minutes
-            // (v1.5.9) instead of the old flat 2-minute window.
+            // Keep the current long backoff window, but start from the sister
+            // repo's immediate session restart so flaky cars recover faster.
             reconnectAttempt = 0
             reconnectUntil = android.os.SystemClock.elapsedRealtime() + SESSION_RECONNECT_WINDOW_MS
             wirelessLog.log("link lost -- retrying with backoff for up to ${SESSION_RECONNECT_WINDOW_MS / 60_000}min")
             ConnectionStateHolder.update { it.copy(wireless = WirelessPhase.RECONNECTING) }
             startWirelessSession()
+            wirelessLink?.scan()
             armWirelessTimeout(SESSION_RECONNECT_BASE_DELAY_MS) { scheduleReconnectScan() }
         }
 
         override fun onWifiOff() = endWireless(WirelessPhase.WIFI_OFF)
     }
 
-    /** Our own package first; CarbitLink's only if the car hasn't connected back within 3s. */
-    private fun sendHello(host: String, local: InetAddress?) {
+    /** CarbitLink first like the sister repo; our package stays as fallback. */
+    private fun sendHello(host: String, local: InetAddress?, preferCarbitLink: Boolean = true) {
         // A raw thread per attempt used to pile up when the link flapped
         // (each cycle respawned one). One shared executor caps it; a busy
         // executor is fine because each run ends when its wait window ends.
         helloExecutor.execute {
             val before = SocketTransport.accepted
-            for ((label, pkg) in listOf("own" to packageName, "carbitlink" to CarHello.CARBITLINK_PACKAGE)) {
+            val order = if (preferCarbitLink) {
+                listOf("carbitlink" to CarHello.CARBITLINK_PACKAGE, "own" to packageName)
+            } else {
+                listOf("own" to packageName, "carbitlink" to CarHello.CARBITLINK_PACKAGE)
+            }
+            for ((label, pkg) in order) {
                 val answered = CarHello.send(host, local, pkg)
                 val until = android.os.SystemClock.elapsedRealtime() + HELLO_WAIT_MS
                 while (SocketTransport.accepted == before && android.os.SystemClock.elapsedRealtime() < until) Thread.sleep(100)
@@ -687,6 +695,7 @@ class UsbLinkForegroundService : Service() {
         cancelWirelessTimeout()
         reconnectUntil = 0L
         reconnectAttempt = 0
+        wirelessSessionFailures = 0
         wirelessStreamed = true
         AppSettings.setWirelessCar(this, target)
         ConnectionStateHolder.update { it.copy(wireless = WirelessPhase.IDLE, phase = ConnectionPhase.STREAMING) }
@@ -696,13 +705,27 @@ class UsbLinkForegroundService : Service() {
     private fun onWirelessSessionEnded(reason: String) {
         session = null
         if (stopping || wirelessLink == null) return
-        wirelessLog.log("wireless session ended: $reason")
+        wirelessSessionFailures++
+        wirelessLog.log("wireless session ended (#$wirelessSessionFailures): $reason")
         if (reason.equals("stopped by user", ignoreCase = true)) {
             wirelessLog.log("wireless session ended with a generic stop reason while the link was still active")
         }
+        if (reconnectUntil == 0L) {
+            reconnectUntil = android.os.SystemClock.elapsedRealtime() + SESSION_RECONNECT_WINDOW_MS
+        }
         val host = carHost ?: return
-        startWirelessSession()
-        sendHello(host.first, host.second)
+        if (wirelessSessionFailures >= WIRELESS_SESSION_FAILURE_RESET_COUNT) {
+            wirelessLog.log("too many session drops -- resetting Wi-Fi Direct group")
+            wirelessSessionFailures = 0
+            reconnectAttempt = 0
+            onAttemptFailed()
+            return
+        }
+        handler.postDelayed({
+            if (stopping || wirelessLink == null) return@postDelayed
+            startWirelessSession()
+            sendHello(host.first, host.second, preferCarbitLink = true)
+        }, WIRELESS_SESSION_RETRY_DELAY_MS)
     }
 
     private fun endWireless(phase: WirelessPhase) {
@@ -731,6 +754,7 @@ class UsbLinkForegroundService : Service() {
         carHost = null
         reconnectUntil = 0L
         reconnectAttempt = 0
+        wirelessSessionFailures = 0
     }
 
     private fun armWirelessTimeout(ms: Long, onTimeout: () -> Unit) {
@@ -770,6 +794,8 @@ class UsbLinkForegroundService : Service() {
         const val SESSION_RECONNECT_WINDOW_MS = 1_800_000L
         private const val SESSION_RECONNECT_BASE_DELAY_MS = 10_000L
         private const val SESSION_RECONNECT_MAX_DELAY_MS = 60_000L
+        private const val WIRELESS_SESSION_RETRY_DELAY_MS = 1_500L
+        private const val WIRELESS_SESSION_FAILURE_RESET_COUNT = 4
         private const val HELLO_WAIT_MS = 3_000L
         const val ACTION_START_WIRELESS = "app.x3pro.service.action.START_WIRELESS"
         const val EXTRA_CAR_ADDRESS = "car_address"
@@ -789,6 +815,8 @@ class UsbLinkForegroundService : Service() {
         internal fun reconnectDelayMs(attempt: Int): Long =
             (SESSION_RECONNECT_BASE_DELAY_MS shl (attempt - 1).coerceAtMost(3))
                 .coerceAtMost(SESSION_RECONNECT_MAX_DELAY_MS)
+
+        internal fun wirelessSessionFailureResetCount(): Int = WIRELESS_SESSION_FAILURE_RESET_COUNT
 
         const val EXTRA_RESULT_CODE = "result_code"
         const val EXTRA_RESULT_DATA = "result_data"

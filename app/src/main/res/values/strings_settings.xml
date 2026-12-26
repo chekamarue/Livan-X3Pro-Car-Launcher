@@ -93,8 +93,8 @@
     <string name="set_tiles_done">Done</string>
 
     <!-- Car home widgets -->
-    <string name="set_widget_middle_title">Du'a card on car home</string>
-    <string name="set_widget_middle_summary">Show the rotating Sunnah du'a card on the dashboard</string>
+    <string name="set_widget_middle_title">Du\'a card on car home</string>
+    <string name="set_widget_middle_summary">Show the rotating Sunnah du\'a card on the dashboard</string>
 
     <!-- Weather -->
     <string name="set_weather_title">Weather on car home</string>

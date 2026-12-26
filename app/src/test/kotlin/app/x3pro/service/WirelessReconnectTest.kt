@@ -26,4 +26,9 @@ class WirelessReconnectTest {
         assertEquals(WirelessPhase.FAILED, UsbLinkForegroundService.afterFailedAttempt(windowEnd, windowEnd))
         assertEquals(WirelessPhase.FAILED, UsbLinkForegroundService.afterFailedAttempt(windowEnd, windowEnd + 1))
     }
+
+    @Test
+    fun `session drop reset threshold stays at four failures`() {
+        assertEquals(4, UsbLinkForegroundService.wirelessSessionFailureResetCount())
+    }
 }

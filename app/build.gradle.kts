@@ -118,7 +118,7 @@ dependencies {
     // compileSdk 34 / AGP 8.5.2 / Kotlin 1.9.24. Static map + GPS dot only;
     // no routing, no geocoding. Isolated: if the prototype fails on the
     // VirtualDisplay, remove this dep + map/ package + MAP mode.
-    implementation("org.maplibre.gl:android-sdk:10.4.2")
+    implementation("org.maplibre.gl:android-sdk:10.3.7")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.mockito:mockito-core:5.11.0")

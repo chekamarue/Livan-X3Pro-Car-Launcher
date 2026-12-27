@@ -74,7 +74,7 @@ object RssParser {
                 }
                 "description" -> if (inItem) desc = value else if (inChannel) channelDesc = value
                 "pubdate" -> if (inItem) pubDate = value
-                "duration" -> if (inItem) duration = value
+                "duration", "itunes:duration" -> if (inItem) duration = value
                 "url" -> if (inImage) channelImage = value
             }
             currentTag = null

@@ -26,8 +26,8 @@ android {
         applicationId = "app.x3pro"
         minSdk = 29
         targetSdk = 34
-        versionCode = 41
-        versionName = "1.6.9"
+        versionCode = 42
+        versionName = "1.7.0"
         buildConfigField("String", "GIT_SHA", "\"${gitSha()}\"")
         // Release signing-cert SHA-256 fingerprint (hex, colons optional).
         // Empty = integrity check inert. Set at release time from the keystore.
@@ -113,6 +113,12 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer:1.4.1")
     implementation("androidx.media3:media3-exoplayer-hls:1.4.1")
     implementation("androidx.media3:media3-ui:1.4.1")
+
+    // MapLibre prototype (WS-D): 10.4.2 is the last line compatible with
+    // compileSdk 34 / AGP 8.5.2 / Kotlin 1.9.24. Static map + GPS dot only;
+    // no routing, no geocoding. Isolated: if the prototype fails on the
+    // VirtualDisplay, remove this dep + map/ package + MAP mode.
+    implementation("org.maplibre.gl:android-sdk:10.4.2")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.mockito:mockito-core:5.11.0")

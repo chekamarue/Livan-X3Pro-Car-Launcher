@@ -161,6 +161,10 @@
     <string name="ui_dev_obd_result_speed">Vitesse du véhicule : %1$d km/h</string>
     <string name="ui_dev_obd_dtc_hint">Codes défaut lus (lecture seule) :</string>
     <string name="ui_dev_obd_dtc_empty">Aucun code défaut lu pour l\'instant</string>
+    <string name="ui_dev_obd_values_empty">Aucune valeur en direct — connectez-vous à un adaptateur</string>
+    <string name="ui_dev_obd_value_line">%1$s : %2$d %3$s</string>
+    <string name="ui_dev_obd_value_waiting">%1$s : …</string>
+    <string name="ui_dev_obd_vin">VIN : %1$s</string>
     <string name="ui_dev_obd_dtc_invalid">%1$s -- code non valide</string>
     <string name="ui_dev_obd_dtc_line">%1$s : %2$s</string>
     <string name="ui_dev_obd_dtc_specific">%1$s -- code spécifique au fabricant</string>

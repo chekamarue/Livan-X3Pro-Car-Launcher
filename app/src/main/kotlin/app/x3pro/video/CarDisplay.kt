@@ -34,7 +34,7 @@ class CarDisplay(
     /** Strings in the app language (see AppLanguage.uiContext); re-read so a language switch applies. */
     private val ui: Context get() = app.x3pro.i18n.AppLanguage.uiContext(context)
 
-    enum class Mode { HOME, MIRROR, AA, WEB, RADIO, QURAN }
+    enum class Mode { HOME, MIRROR, AA, WEB, RADIO, IPTV, PODCAST, MAP, QURAN }
 
     private val main = Handler(Looper.getMainLooper())
     private var carDisplay: VirtualDisplay? = null
@@ -200,6 +200,24 @@ class CarDisplay(
         showCurrent()
     }
 
+    /** Shows IPTV channels from the user's M3U playlist on the car. */
+    fun showIptv() = main.post {
+        mode = Mode.IPTV
+        showCurrent()
+    }
+
+    /** Shows the podcast episode list from the user's RSS feed on the car. */
+    fun showPodcast() = main.post {
+        mode = Mode.PODCAST
+        showCurrent()
+    }
+
+    /** Shows the MapLibre prototype (static map + GPS dot) on the car. */
+    fun showMap() = main.post {
+        mode = Mode.MAP
+        showCurrent()
+    }
+
     /** Shows the Quran player (reciters -> surahs) on the car. */
     fun showQuran() = main.post {
         mode = Mode.QURAN
@@ -221,6 +239,9 @@ class CarDisplay(
                 mode == Mode.AA && aaVideoSize != null -> aaPresentation(display)
                 mode == Mode.WEB && webUrl != null -> WebCarPresentation(context, display, webUrl!!, onExit = onExit)
                 mode == Mode.RADIO -> RadioCarPresentation(context, display, onExit = onExit)
+                mode == Mode.IPTV -> IptvCarPresentation(context, display, onExit = onExit)
+                mode == Mode.PODCAST -> PodcastCarPresentation(context, display, onExit = onExit)
+                mode == Mode.MAP -> app.x3pro.map.MapCarPresentation(context, display, onExit = onExit)
                 mode == Mode.QURAN -> QuranCarPresentation(context, display, onExit = onExit)
                 else -> {
                     mode = Mode.HOME

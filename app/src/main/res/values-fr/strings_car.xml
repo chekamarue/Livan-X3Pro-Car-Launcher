@@ -5,6 +5,10 @@
     <string name="car_tile_phone_screen">Écran du téléphone</string>
     <string name="car_tile_contacts">Contacts</string>
     <string name="car_tile_radio">Radio</string>
+    <string name="car_tile_iptv">IPTV</string>
+    <string name="car_tile_podcast">Podcasts</string>
+    <string name="car_tile_map">Carte</string>
+    <string name="car_map_disabled">Le prototype de carte est désactivé — activez-le dans les réglages</string>
 
     <!-- Home screen -->
     <string name="car_home_all_times">Tous les horaires  ›</string>
@@ -74,6 +78,30 @@
 
     <!-- Radio -->
     <string name="car_radio_title">Radio Internet</string>
+    <string name="car_podcast_title">Podcasts</string>
+    <string name="car_podcast_loading">Chargement du flux…</string>
+    <string name="car_podcast_need_feed">Ajoutez une URL de flux podcast dans les réglages.</string>
+    <string name="car_podcast_no_episodes">Aucun épisode dans ce flux.</string>
+    <string name="car_podcast_load_failed">Impossible de charger le flux. %1$s</string>
+    <string name="car_podcast_back30">-30s</string>
+    <string name="car_podcast_fwd30">+30s</string>
+    <string name="car_iptv_title">IPTV</string>
+    <string name="car_iptv_loading">Chargement de la playlist…</string>
+    <string name="car_iptv_need_playlist">Ajoutez une URL de playlist M3U dans les réglages.</string>
+    <string name="car_iptv_no_channels">Aucune chaîne trouvée dans cette playlist.</string>
+    <string name="car_iptv_load_failed">Impossible de charger la playlist. %1$s</string>
+    <string name="car_iptv_favorites">Favoris</string>
+    <string name="car_iptv_favorite">★  Favori</string>
+    <string name="car_iptv_unfavorite">☆  Retirer</string>
+    <string name="car_iptv_recents">Récents</string>
+    <string name="car_iptv_buffering">Chargement du flux…</string>
+    <string name="car_iptv_search_hint">Rechercher une chaîne…</string>
+    <string name="car_iptv_now_playing">▶ %1$s · %2$s</string>
+    <plurals name="car_iptv_channel_count">
+        <item quantity="one">%1$d chaîne</item>
+        <item quantity="many">%1$d chaînes</item>
+        <item quantity="other">%1$d chaînes</item>
+    </plurals>
     <string name="car_radio_loading_countries">Chargement des pays…</string>
     <string name="car_radio_load_countries_failed">Impossible de charger les pays. %1$s</string>
     <string name="car_radio_loading_stations">Chargement des stations (%1$s)…</string>

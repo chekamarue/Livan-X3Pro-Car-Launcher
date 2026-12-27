@@ -86,38 +86,86 @@ class ObdTransport(private val context: Context) {
             // ELM327 init: ATZ resets, ATSP0 forces ISO 15765-4 CAN (11-bit,
             // 500 kbaud) -- the de-facto default most adapters boot with.
             val out: OutputStream = socket.outputStream
-            out.write(command("ATZ"))
-            out.write(command("ATSP0"))
-            out.flush()
-            // Read-only diagnostic set: mode-01 speed, stored DTCs (mode 03,
-            // never mode 04) and VIN (mode 09 PID 02). Header restore in
-            // finally mirrors LUN-Gx3pro's ObdClient guard.
-            val pid = Obd.SUPPORTED_PIDS.first { it.id == 0x0D } // vehicle speed
-            out.write(command(pid.requestHex()))
-            out.write(command("03"))
-            out.write(command("0902"))
-            out.flush()
-
             val input: InputStream = socket.inputStream
-            val buffer = ByteArray(512)
-            val pending = StringBuilder()
+            writeCommand(out, "ATZ")
+            writeCommand(out, "ATSP0")
+            drainLines(input, listener) // consume init responses before polling
+
+            // Read-only polling loop: one mode-01 request at a time, wait for
+            // its response line before the next (ELM327s garble interleaved
+            // requests). Stored DTCs (mode 03, never mode 04) and VIN (mode 09
+            // PID 02) are fetched once per connection, not polled.
+            writeCommand(out, "03")
+            drainLines(input, listener)
+            writeCommand(out, "0902")
+            drainLines(input, listener)
+
+            val pids = Obd.SUPPORTED_PIDS
+            var idx = 0
             while (true) {
-                val read = input.read(buffer)
-                if (read < 0) break
-                pending.append(String(buffer, 0, read, Charsets.US_ASCII))
-                while (true) {
-                    val newline = pending.indexOf('\n')
-                    if (newline < 0) break
-                    val line = pending.substring(0, newline).trim()
-                    pending.deleteRange(0, newline + 1)
-                    if (line.isNotBlank() && !line.startsWith(">")) listener.onLine(line)
-                }
+                val pid = pids[idx]
+                if (!pollPid(out, input, listener, pid)) break
+                idx = (idx + 1) % pids.size
             }
             listener.onClosed()
         } catch (e: IOException) {
             listener.onError("Disconnected: ${e.message}")
         } finally {
             runCatching { socket.close() }
+        }
+    }
+
+    private fun writeCommand(out: OutputStream, text: String) {
+        out.write(command(text))
+        out.flush()
+    }
+
+    /**
+     * One PID poll: request, wait for the response, and on an adapter/vehicle
+     * error line (`NO DATA`, `UNABLE TO CONNECT`, `ERROR`) retry that same
+     * PID once after a short pause instead of spamming the adapter. Returns
+     * false on EOF.
+     */
+    private fun pollPid(out: OutputStream, input: InputStream, listener: Listener, pid: Obd.Pid): Boolean {
+        var attempt = 0
+        while (true) {
+            writeCommand(out, pid.requestHex())
+            val lines = mutableListOf<String>()
+            val collector = object : Listener {
+                override fun onLine(line: String) { lines += line; listener.onLine(line) }
+                override fun onClosed() {}
+                override fun onError(message: String) {}
+            }
+            if (!drainLines(input, collector)) return false
+            val failed = lines.any { it.equals("NO DATA", ignoreCase = true) || it.equals("UNABLE TO CONNECT", ignoreCase = true) || it.equals("ERROR", ignoreCase = true) }
+            if (!failed || attempt >= 1) return true
+            attempt++
+            Thread.sleep(250)
+        }
+    }
+
+    /**
+     * Reads until the ELM327 prompt ">" arrives (end of one response), then
+     * forwards each complete line. Returns false on EOF.
+     */
+    private fun drainLines(input: InputStream, listener: Listener): Boolean {
+        val pending = StringBuilder()
+        val buffer = ByteArray(512)
+        while (true) {
+            val read = input.read(buffer)
+            if (read < 0) return false
+            pending.append(String(buffer, 0, read, Charsets.US_ASCII))
+            while (true) {
+                val newline = pending.indexOf('\n')
+                if (newline < 0) break
+                val line = pending.substring(0, newline).trim()
+                pending.deleteRange(0, newline + 1)
+                if (line.isNotBlank() && !line.startsWith(">")) listener.onLine(line)
+            }
+            if (pending.contains(">")) {
+                pending.clear()
+                return true
+            }
         }
     }
 

@@ -268,6 +268,16 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 }
                 true
             }
+            listOf("iptv_playlist_url", "stalker_portal_url", "stalker_mac", "iptv_user_agent", "iptv_referer").forEach { key ->
+                findPreference<Preference>(key)?.setOnPreferenceChangeListener { _, _ ->
+                    app.x3pro.iptv.IptvRepository.clear()
+                    true
+                }
+            }
+            findPreference<Preference>("podcast_feed_url")?.setOnPreferenceChangeListener { _, _ ->
+                app.x3pro.podcast.PodcastRepository.clear()
+                true
+            }
             updateBackgroundSummary()
         }
 

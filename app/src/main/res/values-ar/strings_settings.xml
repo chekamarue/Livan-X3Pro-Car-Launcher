@@ -15,6 +15,13 @@
     <string name="set_car_compat_report_summary">شارك حزمة تشخيص مع معلومات سيارتك لإضافتها إلى قاعدة البيانات</string>
     <string name="set_cat_appearance">المظهر</string>
     <string name="set_cat_youtube">YouTube</string>
+    <string name="set_cat_iptv">IPTV</string>
+    <string name="set_cat_podcast">البودكاست</string>
+    <string name="set_podcast_feed_title">رابط خلاصة البودكاست (RSS)</string>
+    <string name="set_podcast_feed_summary">خلاصة RSS يضيفها المستخدم؛ لا يوفر Livan أي بودكاست</string>
+    <string name="set_cat_map">الخريطة</string>
+    <string name="set_map_prototype_title">نموذج الخريطة (MapLibre)</string>
+    <string name="set_map_prototype_summary">خريطة ثابتة تجريبية فقط — بلا ملاحة. تتطلب شبكة وصلاحية الموقع</string>
     <string name="set_cat_connection">الاتصال</string>
     <string name="set_cat_debug">تصحيح الأخطاء</string>
 
@@ -189,6 +196,18 @@
     <string name="set_youtube_sign_out_title">تسجيل الخروج من YouTube</string>
     <string name="set_toast_youtube_signed_out">تم تسجيل الخروج من YouTube</string>
     <string name="set_toast_youtube_signed_in">تم تسجيل الدخول — سيستخدم YouTube في السيارة هذا الحساب</string>
+
+    <!-- IPTV -->
+    <string name="set_iptv_playlist_title">رابط قائمة M3U</string>
+    <string name="set_iptv_playlist_summary">قائمة IPTV يضيفها المستخدم؛ لا يوفر Livan أي قنوات</string>
+    <string name="set_stalker_portal_title">رابط بوابة Stalker</string>
+    <string name="set_stalker_portal_summary">الرابط الأساسي للبوابة، مثل http://portal.example.com — له الأولوية على قائمة M3U</string>
+    <string name="set_stalker_mac_title">عنوان MAC الخاص بـ Stalker</string>
+    <string name="set_stalker_mac_summary">عنوان MAC الخاص ببوابتك، مثل 00:1A:79:XX:XX:XX</string>
+    <string name="set_iptv_user_agent_title">User-Agent لـ M3U (اختياري)</string>
+    <string name="set_iptv_user_agent_summary">User-Agent مخصص لتشغيل M3U؛ فارغ = الافتراضي</string>
+    <string name="set_iptv_referer_title">Referer لـ M3U (اختياري)</string>
+    <string name="set_iptv_referer_summary">Referer مخصص لتشغيل M3U؛ فارغ = لا شيء</string>
 
     <!-- Connection -->
     <string name="set_auto_start_hus_title">تشغيل خادم الوحدة الرئيسية تلقائيًا</string>

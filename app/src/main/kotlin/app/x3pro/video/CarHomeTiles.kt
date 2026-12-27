@@ -26,6 +26,9 @@ object CarHomeTiles {
         Entry("youtube", "YouTube", R.drawable.ic_tile_youtube),
         Entry("contacts", ui.getString(R.string.car_tile_contacts), R.drawable.ic_tile_contacts),
         Entry("radio", ui.getString(R.string.car_tile_radio), R.drawable.ic_tile_radio),
+        Entry("iptv", ui.getString(R.string.car_tile_iptv), R.drawable.ic_tile_iptv),
+        Entry("podcast", ui.getString(R.string.car_tile_podcast), R.drawable.ic_tile_podcast),
+        Entry("map", ui.getString(R.string.car_tile_map), R.drawable.ic_tile_map),
         Entry("quran", ui.getString(R.string.car_tile_quran), R.drawable.ic_tile_quran),
     )
 }

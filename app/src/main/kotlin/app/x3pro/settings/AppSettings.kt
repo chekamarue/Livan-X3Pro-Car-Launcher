@@ -176,6 +176,28 @@ object AppSettings {
             else -> AaAudioRoute.BT_PREFERRED
         }
 
+    fun iptvPlaylistUrl(context: Context): String =
+        prefs(context).getString("iptv_playlist_url", "").orEmpty().trim()
+
+    fun stalkerPortalUrl(context: Context): String =
+        prefs(context).getString("stalker_portal_url", "").orEmpty().trim()
+
+    fun stalkerMac(context: Context): String =
+        prefs(context).getString("stalker_mac", "").orEmpty().trim().uppercase()
+
+    fun iptvUserAgent(context: Context): String =
+        prefs(context).getString("iptv_user_agent", "").orEmpty().trim()
+
+    fun iptvReferer(context: Context): String =
+        prefs(context).getString("iptv_referer", "").orEmpty().trim()
+
+    fun podcastFeedUrl(context: Context): String =
+        prefs(context).getString("podcast_feed_url", "").orEmpty().trim()
+
+    /** MapLibre prototype (WS-D): off by default; no routing, static map only. */
+    fun mapPrototypeEnabled(context: Context): Boolean =
+        prefs(context).getBoolean("map_prototype_enabled", false)
+
 
     // --- wireless (Wi-Fi Direct) remembered car ---
     fun wirelessCar(context: Context): RememberedCar? {

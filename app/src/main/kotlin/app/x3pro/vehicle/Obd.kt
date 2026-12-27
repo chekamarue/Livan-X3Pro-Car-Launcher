@@ -136,5 +136,27 @@ object Obd {
         return String(chars).take(17).takeIf { it.all { c -> c.isLetterOrDigit() } }
     }
 
+    /**
+     * Joins multi-fragment mode-09 PID 0x02 replies: each fragment's first
+     * data byte is a message number (1, 2, 3…); returns the assembled VIN
+     * once 17 characters are collected, or null while more fragments are
+     * still expected. Read-only decode only.
+     */
+    fun decodeVinFragments(payloads: List<String>): String? {
+        val chars = StringBuilder()
+        val seen = HashSet<Int>()
+        for (payload in payloads) {
+            val bytes = payload.replace(" ", "").uppercase()
+            if (bytes.length < 6 || bytes.substring(0, 2) != "49" || bytes.substring(2, 4) != "02") continue
+            val frag = bytes.substring(4, 6).toIntOrNull(16) ?: continue
+            if (!seen.add(frag)) continue
+            for (i in 6 until bytes.length step 2) {
+                if (i + 1 >= bytes.length) break
+                bytes.substring(i, i + 2).toIntOrNull(16)?.let { chars.append(it.toChar()) }
+            }
+        }
+        return if (chars.length >= 17) chars.substring(0, 17).takeIf { it.all { c -> c.isLetterOrDigit() } } else null
+    }
+
     private const val MAX_LINES = 200
 }

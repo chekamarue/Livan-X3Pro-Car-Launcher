@@ -141,6 +141,50 @@
             android:title="@string/set_youtube_sign_out_title" />
     </PreferenceCategory>
 
+    <PreferenceCategory android:title="@string/set_cat_iptv">
+        <EditTextPreference
+            android:key="iptv_playlist_url"
+            android:title="@string/set_iptv_playlist_title"
+            android:summary="@string/set_iptv_playlist_summary"
+            android:inputType="textUri" />
+        <EditTextPreference
+            android:key="stalker_portal_url"
+            android:title="@string/set_stalker_portal_title"
+            android:summary="@string/set_stalker_portal_summary"
+            android:inputType="textUri" />
+        <EditTextPreference
+            android:key="stalker_mac"
+            android:title="@string/set_stalker_mac_title"
+            android:summary="@string/set_stalker_mac_summary"
+            android:inputType="text" />
+        <EditTextPreference
+            android:key="iptv_user_agent"
+            android:title="@string/set_iptv_user_agent_title"
+            android:summary="@string/set_iptv_user_agent_summary"
+            android:inputType="text" />
+        <EditTextPreference
+            android:key="iptv_referer"
+            android:title="@string/set_iptv_referer_title"
+            android:summary="@string/set_iptv_referer_summary"
+            android:inputType="textUri" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/set_cat_podcast">
+        <EditTextPreference
+            android:key="podcast_feed_url"
+            android:title="@string/set_podcast_feed_title"
+            android:summary="@string/set_podcast_feed_summary"
+            android:inputType="textUri" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/set_cat_map">
+        <SwitchPreferenceCompat
+            android:key="map_prototype_enabled"
+            android:title="@string/set_map_prototype_title"
+            android:summary="@string/set_map_prototype_summary"
+            android:defaultValue="false" />
+    </PreferenceCategory>
+
     <!-- Hidden until unlocked (30 taps on the home status); see SettingsActivity.isAdvancedUnlocked. -->
     <PreferenceCategory android:key="advanced_group">
         <!-- Everything else lives one level down so the main list stays short. -->

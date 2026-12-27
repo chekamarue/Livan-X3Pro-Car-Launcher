@@ -5,6 +5,10 @@
     <string name="car_tile_phone_screen">Phone screen</string>
     <string name="car_tile_contacts">Contacts</string>
     <string name="car_tile_radio">Radio</string>
+    <string name="car_tile_iptv">IPTV</string>
+    <string name="car_tile_podcast">Podcasts</string>
+    <string name="car_tile_map">Map</string>
+    <string name="car_map_disabled">Map prototype is off — enable it in Settings</string>
 
     <!-- Home screen -->
     <string name="car_home_all_times">All times  ›</string>
@@ -74,6 +78,29 @@
 
     <!-- Radio -->
     <string name="car_radio_title">Internet Radio</string>
+    <string name="car_podcast_title">Podcasts</string>
+    <string name="car_podcast_loading">Loading feed…</string>
+    <string name="car_podcast_need_feed">Add a podcast feed URL in Settings.</string>
+    <string name="car_podcast_no_episodes">No episodes found in this feed.</string>
+    <string name="car_podcast_load_failed">Couldn\'t load feed. %1$s</string>
+    <string name="car_podcast_back30">-30s</string>
+    <string name="car_podcast_fwd30">+30s</string>
+    <string name="car_iptv_title">IPTV</string>
+    <string name="car_iptv_loading">Loading playlist…</string>
+    <string name="car_iptv_need_playlist">Add an M3U playlist URL in Settings.</string>
+    <string name="car_iptv_no_channels">No channels found in this playlist.</string>
+    <string name="car_iptv_load_failed">Couldn\'t load playlist. %1$s</string>
+    <string name="car_iptv_favorites">Favorites</string>
+    <string name="car_iptv_favorite">★  Favorite</string>
+    <string name="car_iptv_unfavorite">☆  Unfavorite</string>
+    <string name="car_iptv_recents">Recents</string>
+    <string name="car_iptv_buffering">Buffering…</string>
+    <string name="car_iptv_search_hint">Search channels…</string>
+    <string name="car_iptv_now_playing">▶ %1$s · %2$s</string>
+    <plurals name="car_iptv_channel_count">
+        <item quantity="one">%1$d channel</item>
+        <item quantity="other">%1$d channels</item>
+    </plurals>
     <string name="car_radio_loading_countries">Loading countries…</string>
     <string name="car_radio_load_countries_failed">Couldn\'t load countries. %1$s</string>
     <string name="car_radio_loading_stations">Loading %1$s stations…</string>

@@ -84,6 +84,17 @@ class ObdTest {
     }
 
     @Test
+    fun `decodeVinFragments joins split responses`() {
+        // "1HGBH41JXMN109186" split after 8 chars across two fragments.
+        val frag1 = "49 02 01 31 48 47 42 48 34 31 4A 58" // 1HGBH41JX
+        val frag2 = "49 02 02 4D 4E 31 30 39 31 38 36"     // MN109186
+        assertNull(Obd.decodeVinFragments(listOf(frag1)))
+        assertEquals("1HGBH41JXMN109186", Obd.decodeVinFragments(listOf(frag1, frag2)))
+        // Duplicate fragments are ignored, not double-counted.
+        assertEquals("1HGBH41JXMN109186", Obd.decodeVinFragments(listOf(frag1, frag1, frag2)))
+    }
+
+    @Test
     fun `splitResponses handles CRLF and prompts`() {
         val (lines, complete) = Obd.splitResponses("41 0D 64\r\n41 05 7B\r\n>")
         assertEquals(listOf("41 0D 64", "41 05 7B"), lines)

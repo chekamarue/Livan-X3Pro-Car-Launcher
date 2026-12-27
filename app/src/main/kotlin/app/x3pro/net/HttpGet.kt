@@ -18,15 +18,15 @@ import java.net.URL
 internal object HttpGet {
 
     /** [maxBytes] caps the response size; throws [IOException] past it. */
-    fun bytes(url: String, connectMs: Int, readMs: Int, maxBytes: Int, accept: String? = "application/json", followRedirects: Boolean = false): ByteArray =
-        open(url, connectMs, readMs, accept, followRedirects) { readCapped(it, maxBytes) }
+    fun bytes(url: String, connectMs: Int, readMs: Int, maxBytes: Int, accept: String? = "application/json", followRedirects: Boolean = false, headers: Map<String, String> = emptyMap()): ByteArray =
+        open(url, connectMs, readMs, accept, followRedirects, headers) { readCapped(it, maxBytes) }
 
     /** GETs [url] and returns its body as UTF-8 text. */
-    fun text(url: String, connectMs: Int, readMs: Int, maxBytes: Int, accept: String? = "application/json", followRedirects: Boolean = false): String =
-        String(bytes(url, connectMs, readMs, maxBytes, accept, followRedirects), Charsets.UTF_8)
+    fun text(url: String, connectMs: Int, readMs: Int, maxBytes: Int, accept: String? = "application/json", followRedirects: Boolean = false, headers: Map<String, String> = emptyMap()): String =
+        String(bytes(url, connectMs, readMs, maxBytes, accept, followRedirects, headers), Charsets.UTF_8)
 
     /** GETs [url]; on success passes the connection to [onOpen] and returns its result. */
-    inline fun <T> open(url: String, connectMs: Int, readMs: Int, accept: String? = null, followRedirects: Boolean = false, onOpen: (HttpURLConnection) -> T): T {
+    inline fun <T> open(url: String, connectMs: Int, readMs: Int, accept: String? = null, followRedirects: Boolean = false, headers: Map<String, String> = emptyMap(), onOpen: (HttpURLConnection) -> T): T {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = connectMs
             readTimeout = readMs
@@ -34,6 +34,7 @@ internal object HttpGet {
             instanceFollowRedirects = followRedirects
             setRequestProperty("User-Agent", "X3Pro/${app.x3pro.BuildConfig.VERSION_NAME}")
             if (accept != null) setRequestProperty("Accept", accept)
+            headers.forEach { (k, v) -> setRequestProperty(k, v) }
         }
         try {
             if (conn.responseCode !in 200..299) throw IOException("HTTP ${conn.responseCode} for $url")

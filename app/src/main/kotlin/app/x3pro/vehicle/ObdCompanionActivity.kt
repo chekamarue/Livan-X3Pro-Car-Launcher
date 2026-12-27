@@ -41,9 +41,13 @@ class ObdCompanionActivity : Activity() {
     private lateinit var statusText: TextView
     private lateinit var dtcText: TextView
     private lateinit var connectButton: MaterialButton
+    private lateinit var valuesText: TextView
+    private lateinit var vinText: TextView
 
     private var transport: ObdTransport? = null
     private val dtcsSeen = linkedSetOf<String>()
+    private val latestValues = linkedMapOf<Int, Int>()
+    private val vinFragments = mutableListOf<String>()
 
     companion object {
         private const val PREF_OBD = "obd_companion_enabled"
@@ -78,6 +82,21 @@ class ObdCompanionActivity : Activity() {
             text = getString(R.string.ui_dev_obd_enable_off)
         }
         root.addView(statusText)
+
+        valuesText = TextView(this).apply {
+            setTextColor(colors.text)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            setPadding(0, dp(12), 0, 0)
+            text = getString(R.string.ui_dev_obd_values_empty)
+        }
+        root.addView(valuesText)
+
+        vinText = TextView(this).apply {
+            setTextColor(colors.textLo)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            setPadding(0, dp(12), 0, 0)
+        }
+        root.addView(vinText)
 
         dtcText = TextView(this).apply {
             setTextColor(colors.textLo)
@@ -191,39 +210,35 @@ class ObdCompanionActivity : Activity() {
     }
 
     /**
-     * Receives raw adapter lines. Mode-01 speed replies update the status;
-     * anything that looks like a code (mode-03 reply lines) is explained
-     * with [DtcParser]. Unknown lines are ignored -- read-only and never
+     * Receives raw adapter lines. Mode-01 replies update the live values
+     * grid, mode-03 replies are decoded via [Obd.decodeMode03Dtc] and
+     * explained with [DtcParser], and mode-09 PID 02 replies via
+     * [Obd.decodeVin]. Unknown lines are ignored -- read-only and never
      * surprising.
      */
     private fun handleLine(line: String) {
-        val decoded = Obd.decodeMode01(line)
-        if (decoded != null && decoded.pid.id == 0x0D) {
-            statusText.text = getString(R.string.ui_dev_obd_result_speed, decoded.value)
+        Obd.decodeMode01(line)?.let { decoded ->
+            latestValues[decoded.pid.id] = decoded.value
+            valuesText.text = Obd.SUPPORTED_PIDS.joinToString("\n") { pid ->
+                latestValues[pid.id]?.let { getString(R.string.ui_dev_obd_value_line, pid.name, it, pid.unit) }
+                    ?: getString(R.string.ui_dev_obd_value_waiting, pid.name)
+            }
             return
         }
-        // A code-bearing reply (mode 03 "43 .." DTC list, or bare DTCs):
-        // scan for the first DTC-shaped token anywhere in the line.
-        val candidate = line.trim().uppercase()
-            .split(' ', ',', ';')
-            .firstOrNull { it.length == 5 && it[0] in "PBCU" && it.substring(1).all { c -> c in "0123456789ABCDEF" } }
-        if (candidate != null) {
-            when (val result = DtcParser.parse(candidate)) {
-                is DtcParser.DtcResult.Code -> {
-                    dtcsSeen += result.body
-                    dtcText.text = dtcsSeen.joinToString("\n") { code ->
-                        val r = DtcParser.parse(code)
-                        if (r is DtcParser.DtcResult.Code) {
-                            getString(R.string.ui_dev_obd_dtc_line, code, r.description ?: getString(R.string.ui_dev_obd_dtc_specific, code))
-                        } else {
-                            code
-                        }
-                    }
-                }
-                is DtcParser.DtcResult.Invalid -> {
-                    // Not a code we recognise; ignore silently (read-only).
+        Obd.decodeMode03Dtc(line).forEach { code ->
+            if (dtcsSeen.add(code.body)) {
+                dtcText.text = dtcsSeen.joinToString("\n") { c ->
+                    val r = DtcParser.parse(c)
+                    if (r is DtcParser.DtcResult.Code) {
+                        getString(R.string.ui_dev_obd_dtc_line, c, r.description ?: getString(R.string.ui_dev_obd_dtc_specific, c))
+                    } else c
                 }
             }
         }
+        // Multi-fragment VIN first (adapters split 17 chars across 2-3
+        // responses); fall back to the single-fragment decode.
+        if (line.replace(" ", "").uppercase().startsWith("49")) vinFragments += line
+        Obd.decodeVinFragments(vinFragments)?.let { vinText.text = getString(R.string.ui_dev_obd_vin, it); return }
+        Obd.decodeVin(line)?.let { vinText.text = getString(R.string.ui_dev_obd_vin, it) }
     }
 }

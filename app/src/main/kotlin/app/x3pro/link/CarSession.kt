@@ -68,6 +68,9 @@ class CarSession(
             "youtube" to { openYouTube() },
             "contacts" to { openContacts() },
             "radio" to { openRadio() },
+            "iptv" to { openIptv() },
+            "podcast" to { openPodcast() },
+            "map" to { openMap() },
             "quran" to { openQuran() },
         )
         // Tile state badges (v1.4.1): AA running / car link up, mirroring,
@@ -638,6 +641,28 @@ class CarSession(
         // Radio is a static list + audio; no full-motion video, so it stays in
         // the low-latency (non-video) encoder regime.
         display.showRadio()
+        setVideoMode(false)
+    }
+
+    private fun openIptv() {
+        // IPTV is video content, so use the deeper video queue like YouTube.
+        display.showIptv()
+        setVideoMode(true)
+    }
+
+    private fun openPodcast() {
+        // Audio only; keep the low-latency (non-video) encoder regime like radio.
+        display.showPodcast()
+        setVideoMode(false)
+    }
+
+    private fun openMap() {
+        if (!app.x3pro.settings.AppSettings.mapPrototypeEnabled(context)) {
+            display.setStatus(ui.getString(R.string.car_map_disabled))
+            return
+        }
+        // Static map only; no full-motion video encoder regime needed.
+        display.showMap()
         setVideoMode(false)
     }
 

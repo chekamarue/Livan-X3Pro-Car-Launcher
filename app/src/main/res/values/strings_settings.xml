@@ -15,6 +15,13 @@
     <string name="set_car_compat_report_summary">Share a diagnostics bundle with your car info so it can be added to the database</string>
     <string name="set_cat_appearance">Appearance</string>
     <string name="set_cat_youtube">YouTube</string>
+    <string name="set_cat_iptv">IPTV</string>
+    <string name="set_cat_podcast">Podcasts</string>
+    <string name="set_podcast_feed_title">Podcast feed URL (RSS)</string>
+    <string name="set_podcast_feed_summary">User-provided RSS feed; Livan does not provide podcasts</string>
+    <string name="set_cat_map">Map</string>
+    <string name="set_map_prototype_title">Map prototype (MapLibre)</string>
+    <string name="set_map_prototype_summary">Experimental static map only — no routing. Requires network + location permission</string>
     <string name="set_cat_connection">Connection</string>
     <string name="set_cat_debug">Debug</string>
 
@@ -189,6 +196,18 @@
     <string name="set_youtube_sign_out_title">Sign out of YouTube</string>
     <string name="set_toast_youtube_signed_out">Signed out of YouTube</string>
     <string name="set_toast_youtube_signed_in">Signed in — YouTube on the car will use this account</string>
+
+    <!-- IPTV -->
+    <string name="set_iptv_playlist_title">M3U playlist URL</string>
+    <string name="set_iptv_playlist_summary">User-provided IPTV playlist; Livan does not provide channels</string>
+    <string name="set_stalker_portal_title">Stalker portal URL</string>
+    <string name="set_stalker_portal_summary">Portal base URL, e.g. http://portal.example.com — takes precedence over the M3U playlist</string>
+    <string name="set_stalker_mac_title">Stalker MAC address</string>
+    <string name="set_stalker_mac_summary">Your portal MAC, e.g. 00:1A:79:XX:XX:XX</string>
+    <string name="set_iptv_user_agent_title">M3U User-Agent (optional)</string>
+    <string name="set_iptv_user_agent_summary">Custom User-Agent for M3U playback; empty = default</string>
+    <string name="set_iptv_referer_title">M3U Referer (optional)</string>
+    <string name="set_iptv_referer_summary">Custom Referer for M3U playback; empty = none</string>
 
     <!-- Connection -->
     <string name="set_auto_start_hus_title">Auto-start head unit server</string>

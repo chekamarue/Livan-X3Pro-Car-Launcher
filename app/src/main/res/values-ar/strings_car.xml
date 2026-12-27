@@ -5,6 +5,10 @@
     <string name="car_tile_phone_screen">شاشة الهاتف</string>
     <string name="car_tile_contacts">جهات الاتصال</string>
     <string name="car_tile_radio">الراديو</string>
+    <string name="car_tile_iptv">IPTV</string>
+    <string name="car_tile_podcast">البودكاست</string>
+    <string name="car_tile_map">الخريطة</string>
+    <string name="car_map_disabled">نموذج الخريطة معطّل — فعّله في الإعدادات</string>
 
     <!-- Home screen -->
     <string name="car_home_all_times">كل المواقيت  ›</string>
@@ -74,6 +78,33 @@
 
     <!-- Radio -->
     <string name="car_radio_title">راديو الإنترنت</string>
+    <string name="car_podcast_title">البودكاست</string>
+    <string name="car_podcast_loading">جارٍ تحميل الخلاصة…</string>
+    <string name="car_podcast_need_feed">أضف رابط خلاصة بودكاست في الإعدادات.</string>
+    <string name="car_podcast_no_episodes">لا حلقات في هذه الخلاصة.</string>
+    <string name="car_podcast_load_failed">تعذّر تحميل الخلاصة. %1$s</string>
+    <string name="car_podcast_back30">-30ث</string>
+    <string name="car_podcast_fwd30">+30ث</string>
+    <string name="car_iptv_title">IPTV</string>
+    <string name="car_iptv_loading">جارٍ تحميل قائمة التشغيل…</string>
+    <string name="car_iptv_need_playlist">أضف رابط قائمة M3U في الإعدادات.</string>
+    <string name="car_iptv_no_channels">لم يتم العثور على قنوات في هذه القائمة.</string>
+    <string name="car_iptv_load_failed">تعذّر تحميل قائمة التشغيل. %1$s</string>
+    <string name="car_iptv_favorites">المفضلة</string>
+    <string name="car_iptv_favorite">★  مفضلة</string>
+    <string name="car_iptv_unfavorite">☆  إزالة</string>
+    <string name="car_iptv_recents">الأخيرة</string>
+    <string name="car_iptv_buffering">جارٍ التخزين المؤقت…</string>
+    <string name="car_iptv_search_hint">ابحث عن قناة…</string>
+    <string name="car_iptv_now_playing">▶ %1$s · %2$s</string>
+    <plurals name="car_iptv_channel_count">
+        <item quantity="zero">لا قنوات</item>
+        <item quantity="one">قناة واحدة</item>
+        <item quantity="two">قناتان</item>
+        <item quantity="few">%1$d قنوات</item>
+        <item quantity="many">%1$d قناة</item>
+        <item quantity="other">%1$d قناة</item>
+    </plurals>
     <string name="car_radio_loading_countries">جارٍ تحميل الدول…</string>
     <string name="car_radio_load_countries_failed">تعذّر تحميل الدول. %1$s</string>
     <string name="car_radio_loading_stations">جارٍ تحميل محطات %1$s…</string>

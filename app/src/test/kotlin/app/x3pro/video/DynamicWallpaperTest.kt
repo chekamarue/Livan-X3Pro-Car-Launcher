@@ -331,6 +331,13 @@ class DynamicWallpaperTest {
     }
 
     @Test
+    fun customBackgroundUsesLightReadableDimOnly() {
+        assertEquals(64, backgroundDimAlpha(isCustom = true, overlayPercent = 85))
+        assertEquals(0, backgroundDimAlpha(isCustom = false, overlayPercent = 0))
+        assertEquals(216, backgroundDimAlpha(isCustom = false, overlayPercent = 85))
+    }
+
+    @Test
     fun describeErrorHandlesNullMessage() {
         val msg = DynamicWallpaper.describeError(RuntimeException(null as String?))
         assertTrue(msg.isNotBlank())

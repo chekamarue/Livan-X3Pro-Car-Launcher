@@ -26,8 +26,8 @@ android {
         applicationId = "app.x3pro"
         minSdk = 29
         targetSdk = 34
-        versionCode = 39
-        versionName = "1.6.7"
+        versionCode = 40
+        versionName = "1.6.8"
         buildConfigField("String", "GIT_SHA", "\"${gitSha()}\"")
         // Release signing-cert SHA-256 fingerprint (hex, colons optional).
         // Empty = integrity check inert. Set at release time from the keystore.

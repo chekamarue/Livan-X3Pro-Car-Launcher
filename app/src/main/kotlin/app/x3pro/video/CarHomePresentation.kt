@@ -168,6 +168,8 @@ private fun mix(a: Int, b: Int, t: Float): Int {
     )
 }
 
+internal fun backgroundDimAlpha(isCustom: Boolean, overlayPercent: Int): Int =
+    if (isCustom) 64 else overlayPercent.coerceIn(0, 85) * 255 / 100
 
 /**
  * Builds the car home screen's content as a plain [android.view.View] tree:
@@ -214,8 +216,10 @@ fun buildHomeContent(
     bgFile?.takeIf { it.exists() }?.let { file ->
         // Decode off the main thread: a ~4 MB ARGB decode on every rebuild
         // (wallpaper rotation rebuilds every 60 s) used to jank the UI thread.
-        val alpha = if (file == app.x3pro.video.CarHomePresentation.backgroundFile(context)) 160
-            else app.x3pro.video.DynamicWallpaper.overlayPercent(context).coerceIn(0, 85) * 255 / 100
+        val alpha = backgroundDimAlpha(
+            isCustom = file == app.x3pro.video.CarHomePresentation.backgroundFile(context),
+            overlayPercent = app.x3pro.video.DynamicWallpaper.overlayPercent(context),
+        )
         val iv = ImageView(context).apply {
             scaleType = ImageView.ScaleType.CENTER_CROP
             if (alpha > 0) setColorFilter(Color.argb(alpha, 0, 0, 0)) // keep text readable on bright photos
@@ -376,7 +380,7 @@ fun buildHomeContent(
     // This toggle existed before the home cleanup and users relied on it.
     // Default true restores the old behavior for existing installs.
     val duaStrip = FrameLayout(context)
-    root.addView(duaStrip, FrameLayout.LayoutParams(match, 0).apply {
+    root.addView(duaStrip, FrameLayout.LayoutParams(match, dp(140)).apply {
         gravity = Gravity.BOTTOM
         bottomMargin = dp(119) // 22% of the 540dp design height
     })

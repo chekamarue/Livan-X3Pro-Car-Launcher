@@ -155,6 +155,7 @@ fun buildIptvContent(context: Context): RadioContent {
     // Search filter on the channel list only (not on the group list). CarKeyboard
     // is WebView-bound, so this is a plain EditText; the car has no soft keyboard
     // here, but taps on the field select it for remote/pointer input.
+    var searchQueryHandler: (String) -> Unit = {}
     fun setFullscreen(on: Boolean) {
         fullscreen = on
         recycler.visibility = if (on) View.GONE else View.VISIBLE
@@ -162,6 +163,23 @@ fun buildIptvContent(context: Context): RadioContent {
         // Search-box visibility is owned by showChannels/showGroups.
     }
     fun channelIndex(): Int = currentUrl?.let { url -> channels.indexOfFirst { it.url == url } } ?: -1
+    val searchBox = EditText(context).apply {
+        hint = context.getString(R.string.car_iptv_search_hint)
+        setTextColor(Color.WHITE)
+        setHintTextColor(Color.parseColor("#8A97A0"))
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+        typeface = AppFonts.regular(context)
+        setPadding(dp(16), dp(8), dp(16), dp(8))
+        setBackgroundColor(Color.parseColor("#12181D"))
+        visibility = View.GONE
+        addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                group?.let { searchQueryHandler(it) }
+            }
+            override fun afterTextChanged(s: Editable?) {}
+        })
+    }
     fun filteredChannels(g: String): List<IptvChannel> {
         val base = when (g) {
             context.getString(R.string.car_iptv_favorites) -> channels.filter { it.url in favorites }
@@ -171,19 +189,15 @@ fun buildIptvContent(context: Context): RadioContent {
         val q = searchBox.text.toString().trim().lowercase()
         return if (q.isBlank()) base else base.filter { it.name.lowercase().contains(q) }
     }
-    fun play(channel: IptvChannel) {
-        retryCount = 0
-        // Stalker channels need a one-time create_link first; resolve off the main thread.
-        if (channel.stalkerId.isBlank()) return startPlayback(channel, channel.url)
-        setStatus(context.getString(R.string.car_iptv_loading))
-        Thread {
-            val result = runCatching { IptvRepository.streamUrl(context, channel) }
-            main.post {
-                if (!alive) return@post
-                result.onSuccess { url -> startPlayback(channel, url) }
-                    .onFailure { setStatus(context.getString(R.string.car_iptv_load_failed, it.message ?: "")) }
-            }
-        }.start()
+    fun updateEpg() {
+        val c = currentChannel ?: return
+        val prog = XmltvParser.currentFor(epg, c.tvgId, Date())
+        if (prog != null) {
+            epgText.text = context.getString(R.string.car_iptv_now_playing, prog.title, prog.timeRange())
+            epgText.visibility = View.VISIBLE
+        } else {
+            epgText.visibility = View.GONE
+        }
     }
     fun startPlayback(channel: IptvChannel, url: String) {
         retryRunnable?.let { main.removeCallbacks(it) }; retryRunnable = null
@@ -222,50 +236,24 @@ fun buildIptvContent(context: Context): RadioContent {
         setFullscreen(true)
         refreshPlayBtn()
     }
-    fun updateEpg() {
-        val c = currentChannel ?: return
-        val prog = XmltvParser.currentFor(epg, c.tvgId, Date())
-        if (prog != null) {
-            epgText.text = context.getString(R.string.car_iptv_now_playing, prog.title, prog.timeRange())
-            epgText.visibility = View.VISIBLE
-        } else {
-            epgText.visibility = View.GONE
-        }
+    fun play(channel: IptvChannel) {
+        retryCount = 0
+        // Stalker channels need a one-time create_link first; resolve off the main thread.
+        if (channel.stalkerId.isBlank()) return startPlayback(channel, channel.url)
+        setStatus(context.getString(R.string.car_iptv_loading))
+        Thread {
+            val result = runCatching { IptvRepository.streamUrl(context, channel) }
+            main.post {
+                if (!alive) return@post
+                result.onSuccess { url -> startPlayback(channel, url) }
+                    .onFailure { setStatus(context.getString(R.string.car_iptv_load_failed, it.message ?: "")) }
+            }
+        }.start()
     }
     fun rowsFor(list: List<IptvChannel>) = list.map { c ->
         val prog = XmltvParser.currentFor(epg, c.tvgId, Date())
         Row((if (c.url == currentUrl) "▶  " else "") + (if (c.url in favorites) "★  " else "") + c.name,
             prog?.let { "${it.title} · ${it.timeRange()}" } ?: c.group.ifBlank { null }, c.logo) { play(c) }
-    }
-    val searchBox = EditText(context).apply {
-        hint = context.getString(R.string.car_iptv_search_hint)
-        setTextColor(Color.WHITE)
-        setHintTextColor(Color.parseColor("#8A97A0"))
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-        typeface = AppFonts.regular(context)
-        setPadding(dp(16), dp(8), dp(16), dp(8))
-        setBackgroundColor(Color.parseColor("#12181D"))
-        visibility = View.GONE
-        addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                group?.let { g ->
-                    val list = filteredChannels(g)
-                    if (list.isEmpty()) setStatus(context.getString(R.string.car_no_channels_in, g)) else render(rowsFor(list))
-                }
-            }
-            override fun afterTextChanged(s: Editable?) {}
-        })
-    }
-    fun showChannels(g: String) {
-        group = g
-        IptvRepository.saveLastGroup(context, g)
-        onBack = { showGroups() }
-        setFullscreen(false)
-        searchBox.visibility = View.VISIBLE
-        val list = filteredChannels(g)
-        if (list.isEmpty()) setStatus(context.getString(R.string.car_no_channels_in, g)) else render(rowsFor(list))
-        refreshPlayBtn()
     }
     fun showGroups() {
         group = null
@@ -281,6 +269,20 @@ fun buildIptvContent(context: Context): RadioContent {
         rows.addAll(grouped.map { (name, list) -> Row(name, context.resources.getQuantityString(R.plurals.car_iptv_channel_count, list.size, list.size), "") { showChannels(name) } })
         render(rows)
         refreshPlayBtn()
+    }
+    fun showChannels(g: String) {
+        group = g
+        IptvRepository.saveLastGroup(context, g)
+        onBack = { showGroups() }
+        setFullscreen(false)
+        searchBox.visibility = View.VISIBLE
+        val list = filteredChannels(g)
+        if (list.isEmpty()) setStatus(context.getString(R.string.car_no_channels_in, g)) else render(rowsFor(list))
+        refreshPlayBtn()
+    }
+    searchQueryHandler = { g ->
+        val list = filteredChannels(g)
+        if (list.isEmpty()) setStatus(context.getString(R.string.car_no_channels_in, g)) else render(rowsFor(list))
     }
     fun stopPlayer() {
         retryRunnable?.let { main.removeCallbacks(it) }; retryRunnable = null; retryCount = 0

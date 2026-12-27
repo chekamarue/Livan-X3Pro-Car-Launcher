@@ -74,7 +74,7 @@ class HeadUnitInspectorActivity : Activity() {
         else -> value.toString()
     }
 
-    private fun dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
+    private fun dp(v: Int) = app.x3pro.ui.dp(this, v)
 
     private object ActivityManagerMemory {
         fun read(activity: Activity): Pair<String, String> {

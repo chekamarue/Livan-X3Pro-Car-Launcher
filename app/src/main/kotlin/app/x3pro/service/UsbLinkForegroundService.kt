@@ -365,6 +365,9 @@ class UsbLinkForegroundService : Service() {
         runCatching { unregisterReceiver(detachReceiver) }
         sniffer?.stop()
         adbProbe?.stop()
+        // Each short-lived service instance used to leak its 2 hello threads
+        // plus any in-flight retry task on a dead link.
+        runCatching { helloExecutor.shutdownNow() }
         releaseWakeLock()
         super.onDestroy()
     }
@@ -399,7 +402,10 @@ class UsbLinkForegroundService : Service() {
      */
     private fun maybeScheduleReconnect(snapshot: ConnectionSnapshot) {
         if (snapshot.phase != ConnectionPhase.ERROR) return
-        stopSelfCleanly()
+        // State listeners fire on the transport read thread; stopSelfCleanly()
+        // does session/stopForeground/stopSelf lifecycle work and used to run
+        // unsynchronized there, racing the main-thread teardown.
+        handler.post { stopSelfCleanly() }
     }
 
     /** Transport-level read/write failure, as opposed to a clean close or a real unplug. */

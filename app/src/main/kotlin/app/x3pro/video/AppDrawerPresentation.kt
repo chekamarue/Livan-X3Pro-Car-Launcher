@@ -47,7 +47,7 @@ class AppDrawerPresentation(
 
 @SuppressLint("ClickableViewAccessibility")
 fun buildAppDrawerContent(context: Context): View {
-    fun dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), context.resources.displayMetrics).toInt()
+    fun dp(v: Int) = app.x3pro.ui.dp(context, v)
     val colors = ThemeColors.forTheme(context, AppTheme.current(context))
     val wrap = ViewGroup.LayoutParams.WRAP_CONTENT
     val match = ViewGroup.LayoutParams.MATCH_PARENT

@@ -32,32 +32,10 @@ val IconCar: ImageVector = materialIcon(
         "M5,11l1.5,-4.5h11L19,11H5z",
 )
 
-val IconCast: ImageVector = materialIcon(
-    "Cast",
-    "M21,3L3,3c-1.1,0 -2,0.9 -2,2v3h2L3,5h18v14h-7v2h7c1.1,0 2,-0.9 2,-2L23,5c0,-1.1 -0.9,-2 -2,-2z" +
-        "M1,18v3h3c0,-1.66 -1.34,-3 -3,-3z" +
-        "M1,14v2c2.76,0 5,2.24 5,5h2c0,-3.87 -3.13,-7 -7,-7z" +
-        "M1,10v2c4.97,0 9,4.03 9,9h2c0,-6.08 -4.93,-11 -11,-11z",
-)
-
-val IconChecklist: ImageVector = materialIcon(
-    "Checklist",
-    "M22,7h-9v2h9L22,7zm0,8h-9v2h9v-2zM5.54,11L2,7.46l1.41,-1.41 2.12,2.12 4.24,-4.24 1.41,1.41L5.54,11z" +
-        "M5.54,19L2,15.46l1.41,-1.41 2.12,2.12 4.24,-4.24 1.41,1.41L5.54,19z",
-)
-
-val IconDiagnostics: ImageVector = materialIcon(
+val IconSettings: ImageVector = materialIcon(
     "Diagnostics",
     "M19,3H5c-1.1,0 -2,0.9 -2,2v14c0,1.1 0.9,2 2,2h14c1.1,0 2,-0.9 2,-2V5c0,-1.1 -0.9,-2 -2,-2z" +
         "m0,16H5V5h14v14zM7,10h2v7H7v-7zm4,-3h2v10h-2V7zm4,6h2v4h-2v-4z",
-)
-
-val IconUpdate: ImageVector = materialIcon(
-    "Update",
-    "M21,10.12h-6.78l2.74,-2.82c-2.73,-2.7 -7.15,-2.8 -9.88,-0.1 -2.73,2.71 -2.73,7.08 0,9.79" +
-        "s7.15,2.71 9.88,0c1.36,-1.35 2.04,-2.92 2.04,-4.9h2c0,1.98 -0.88,4.55 -2.64,6.29" +
-        "-3.51,3.48 -9.21,3.48 -12.72,0 -3.5,-3.47 -3.53,-9.11 -0.02,-12.58s9.14,-3.47 12.65,0L21,3v7.12z" +
-        "M12.5,8v4.25l3.5,2.08 -0.72,1.21L11,13V8h1.5z",
 )
 
 val IconSettings: ImageVector = materialIcon(

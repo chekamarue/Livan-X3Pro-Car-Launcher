@@ -104,8 +104,7 @@ class DeveloperToolsActivity : Activity() {
         rippleColor = ColorStateList.valueOf(Color.argb(0x33, 255, 255, 255))
     }
 
-    private fun dp(value: Int): Int =
-        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value.toFloat(), resources.displayMetrics).toInt()
+    private fun dp(value: Int): Int = app.x3pro.ui.dp(this, value)
 
     private fun exportLatestLog() {
         // Every subsystem's DiagnosticLogger now writes into the one shared,

@@ -422,6 +422,6 @@ object DynamicWallpaper {
 
     private fun customFile(context: Context) = CarHomePresentation.backgroundFile(context)
     private fun activeDir(context: Context) = File(context.applicationContext.filesDir, "pixabay_active")
-    private fun prefs(context: Context) = PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
+    private fun prefs(context: Context) = app.x3pro.ui.prefs(context)
     private fun mainHandler() = Handler(Looper.getMainLooper())
 }

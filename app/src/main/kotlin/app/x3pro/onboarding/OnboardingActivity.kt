@@ -208,8 +208,7 @@ class OnboardingActivity : Activity() {
         root.addView(card)
     }
 
-    private fun dp(value: Int): Int =
-        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value.toFloat(), resources.displayMetrics).toInt()
+    private fun dp(value: Int): Int = app.x3pro.ui.dp(this, value)
 
     private fun isAccessibilityServiceEnabled(): Boolean =
         HeadUnitServerLauncher.isAccessibilityServiceEnabled(this)

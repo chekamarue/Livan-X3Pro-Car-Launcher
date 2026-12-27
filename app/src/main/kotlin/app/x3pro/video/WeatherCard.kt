@@ -35,6 +35,7 @@ object WeatherCard {
 
     /** Keep the free-tier rate limits comfortable: at most one refresh per 30 min. */
     const val MIN_REFRESH_MS = 30 * 60 * 1000L
+    const val STALE_RETRY_MS = 5 * 60 * 1000L
     private const val CACHE_FILE = "weather_cache.json"
 
     data class ForecastDay(
@@ -199,7 +200,16 @@ object WeatherCard {
             return
         }
         val cached = latest ?: readCache(context)?.toSnapshot(stale = false, loading = false)
-        if (cached != null && System.currentTimeMillis() - cached.updatedAt < MIN_REFRESH_MS && !cached.stale) {
+        // A stale flag (previous fetch failed) used to skip the 30-min guard
+        // entirely, so every home rebuild re-fetched -- wallpaper rotation
+        // alone hit Open-Meteo once a minute. Stale retries get their own
+        // shorter backoff instead.
+        val age = System.currentTimeMillis() - (cached?.updatedAt ?: 0L)
+        val served = cached != null && (
+            (!cached.stale && age < MIN_REFRESH_MS) ||
+                (cached.stale && age < STALE_RETRY_MS)
+            )
+        if (served) {
             latest = cached
             inFlight.set(false)
             mainHandler.post(onDone)

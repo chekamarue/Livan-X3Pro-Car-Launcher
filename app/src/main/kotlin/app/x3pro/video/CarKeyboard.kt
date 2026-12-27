@@ -91,7 +91,7 @@ class CarKeyboard(context: Context, private val web: WebView) : LinearLayout(con
         )
     }
 
-    private fun prefs() = PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
+    private fun prefs() = app.x3pro.ui.prefs(context)
 
     /** Call once on the WebView before loading, and [onPageFinished] on every page load. */
     @SuppressLint("JavascriptInterface")
@@ -200,7 +200,7 @@ class CarKeyboard(context: Context, private val web: WebView) : LinearLayout(con
         addState(intArrayOf(), shape(Color.parseColor(color)))
     }
 
-    private fun dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
+    private fun dp(v: Int) = app.x3pro.ui.dp(this, v)
 
     private companion object {
         const val PREF_LAYOUT = "car_kb_layout"

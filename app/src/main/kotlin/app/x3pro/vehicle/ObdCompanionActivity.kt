@@ -123,8 +123,7 @@ class ObdCompanionActivity : Activity() {
         rippleColor = ColorStateList.valueOf(Color.argb(0x33, 255, 255, 255))
     }
 
-    private fun dp(value: Int): Int =
-        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value.toFloat(), resources.displayMetrics).toInt()
+    private fun dp(value: Int): Int = app.x3pro.ui.dp(this, value)
 
     private fun toggleCompanion() {
         val prefs = PreferenceManager.getDefaultSharedPreferences(this)

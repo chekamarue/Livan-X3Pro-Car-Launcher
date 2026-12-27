@@ -8,8 +8,13 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Write access is only needed to publish a Release, i.e. on tag builds.
 permissions:
-  contents: write
+  contents: ${{ startsWith(github.ref, 'refs/tags/v') && 'write' || 'read' }}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:

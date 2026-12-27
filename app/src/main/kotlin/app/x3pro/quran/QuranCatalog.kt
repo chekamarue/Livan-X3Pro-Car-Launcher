@@ -305,7 +305,7 @@ object QuranPrefs {
 
     data class Last(val reciterId: Int, val moshafId: Int, val surah: Int, val positionMs: Long)
 
-    private fun prefs(c: Context) = PreferenceManager.getDefaultSharedPreferences(c.applicationContext)
+    private fun prefs(c: Context) = app.x3pro.ui.prefs(c)
 
     fun last(c: Context): Last? {
         val p = prefs(c)

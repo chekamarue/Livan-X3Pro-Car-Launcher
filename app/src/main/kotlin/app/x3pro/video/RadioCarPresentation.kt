@@ -70,7 +70,7 @@ class RadioContent(
 
 @SuppressLint("SetTextI18n")
 fun buildRadioContent(context: Context): RadioContent {
-    fun dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), context.resources.displayMetrics).toInt()
+    fun dp(v: Int) = app.x3pro.ui.dp(context, v)
     val main = Handler(Looper.getMainLooper())
     val icons = IconLoader()
     val audio = CarAudioRouter(context)
@@ -240,7 +240,7 @@ fun buildRadioContent(context: Context): RadioContent {
     showStations = { country ->
         currentCountry = country
         onBack = { showCountries() }
-        val cached = RadioCache.stationsByCountry[country.code]
+        val cached = RadioCache.stationsFor(country.code)
         if (cached != null) {
             stationList = cached
             refreshPlayBtn()
@@ -256,7 +256,7 @@ fun buildRadioContent(context: Context): RadioContent {
                     // still on this country may render this result.
                     if (!alive || currentCountry?.code != country.code) return@post
                     r.onSuccess {
-                        RadioCache.stationsByCountry[country.code] = it
+                        RadioCache.putStations(country.code, it)
                         stationList = it
                         refreshPlayBtn()
                         if (it.isEmpty()) setStatus(context.getString(R.string.car_radio_no_stations, country.name)) else render(stationRows(it))

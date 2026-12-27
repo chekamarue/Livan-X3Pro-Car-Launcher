@@ -124,8 +124,8 @@ private const val BISMILLAH = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰ�
 
 @SuppressLint("SetTextI18n")
 fun buildQuranContent(context: Context): QuranContent {
-    fun dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), context.resources.displayMetrics).toInt()
-    fun dpf(v: Float) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, context.resources.displayMetrics)
+    fun dp(v: Int) = app.x3pro.ui.dp(context, v)
+    fun dpf(v: Float) = app.x3pro.ui.dpf(context, v)
     val wrap = ViewGroup.LayoutParams.WRAP_CONTENT
     val match = ViewGroup.LayoutParams.MATCH_PARENT
     val main = Handler(Looper.getMainLooper())
@@ -333,6 +333,10 @@ fun buildQuranContent(context: Context): QuranContent {
         lastSaved = System.currentTimeMillis()
     }
 
+    // Cached in memory: refreshPanel runs on a 500 ms tick and SharedPreferences
+    // reads per tick are wasted I/O; the toggle updates this var directly.
+    var repeatOn = QuranPrefs.repeatSurah(context)
+
     // Library + panel refreshers are mutually recursive with playback; assigned below.
     var refreshPanel: () -> Unit = {}
     var refreshLibrary: () -> Unit = {}
@@ -377,7 +381,7 @@ fun buildQuranContent(context: Context): QuranContent {
         val items = m.surahs.map { n -> MediaItem.Builder().setUri(m.url(n)).setMediaId(n.toString()).build() }
         val start = m.surahs.indexOf(surah).coerceAtLeast(0)
         p.setMediaItems(items, start, positionMs.coerceAtLeast(0L))
-        p.repeatMode = if (QuranPrefs.repeatSurah(context)) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
+        p.repeatMode = if (repeatOn) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
         p.addListener(listener)
         p.prepare()
         p.playWhenReady = true
@@ -436,8 +440,9 @@ fun buildQuranContent(context: Context): QuranContent {
     prevBtn.setOnClickListener { skip(false) }
     nextBtn.setOnClickListener { skip(true) }
     repeatBtn.setOnClickListener {
-        val on = !QuranPrefs.repeatSurah(context)
+        val on = !repeatOn
         QuranPrefs.setRepeatSurah(context, on)
+        repeatOn = on
         player?.repeatMode = if (on) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
         refreshPanel()
     }
@@ -452,7 +457,6 @@ fun buildQuranContent(context: Context): QuranContent {
         val m = curMoshaf ?: r?.let { resumeMoshaf(it) }
         val surahNo = playingSurah() ?: resume?.surah
         val s = surahNo?.let { surahs.getOrNull(it - 1) }
-        val repeatOn = QuranPrefs.repeatSurah(context)
         repeatBtn.setTint(if (repeatOn) Q_GOLD else Q_MUTED)
         repeatBtn.badge = repeatOn
 

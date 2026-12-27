@@ -30,7 +30,7 @@ object AppLanguage {
     val SUPPORTED = listOf("ar", "fr", "en")
 
     private fun tagFor(code: String) = if (code == "ar") "ar-u-nu-latn" else code
-    private fun prefs(c: Context) = PreferenceManager.getDefaultSharedPreferences(c.applicationContext)
+    private fun prefs(c: Context) = app.x3pro.ui.prefs(c)
 
     /** Current language code: "ar", "fr" or "en". */
     fun current(c: Context): String =

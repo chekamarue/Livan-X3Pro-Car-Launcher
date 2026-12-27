@@ -118,6 +118,5 @@ object PerfStats {
         root.addView(text, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.TOP or android.view.Gravity.END))
     }
 
-    private fun dp(context: Context, v: Int) =
-        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), context.resources.displayMetrics).toInt()
+    private fun dp(context: Context, v: Int) = app.x3pro.ui.dp(context, v)
 }

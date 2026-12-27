@@ -84,7 +84,16 @@ object RadioApi {
 object RadioCache {
     @Volatile var countries: List<RadioCountry>? = null
 
-    // Written from radio fetch threads and read from the screen, so it needs
-    // a concurrent map -- a plain HashMap raced two writers and could corrupt.
-    val stationsByCountry = java.util.concurrent.ConcurrentHashMap<String, List<RadioStation>>()
+    // Written from radio fetch threads, read from the screen. Access via
+    // putStations()/synchronized blocks: a LinkedHashMap + @Synchronized is
+    // simpler than a concurrent map, and LRU-capped so a long-lived process
+    // browsing many countries can't grow it forever.
+    private val stationsByCountry = object : LinkedHashMap<String, List<RadioStation>>(16, 0.75f, false) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<RadioStation>>) =
+            size > MAX_COUNTRIES
+    }
+    @Synchronized fun stationsFor(code: String): List<RadioStation>? = stationsByCountry[code]
+    @Synchronized fun putStations(country: String, stations: List<RadioStation>) { stationsByCountry[country] = stations }
+
+    private const val MAX_COUNTRIES = 12
 }

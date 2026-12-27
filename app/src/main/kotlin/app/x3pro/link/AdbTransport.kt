@@ -183,7 +183,17 @@ class AdbTransport(
                     if (pending.size < 24) break
                     val hb = ByteBuffer.wrap(pending, 0, 24).order(ByteOrder.LITTLE_ENDIAN)
                     val len = hb.getInt(12)
-                    if (len < 0 || pending.size < 24 + len) break
+                    if (len < 0 || pending.size < 24 + len) {
+                        // A header claiming a huge len must not grow pending
+                        // forever: drop and resync once past the cap. A legit
+                        // partial message (len within cap, buffer still small)
+                        // just waits for more bytes.
+                        if (len !in 0..MAX_PACKET_LEN || pending.size >= MAX_PENDING_BYTES) {
+                            logger.log("dropping ${pending.size} bytes (len=$len) -- resync")
+                            pending = ByteArray(0)
+                        }
+                        break
+                    }
                     val payload = pending.copyOfRange(24, 24 + len)
                     handlePacket(hb.getInt(0), hb.getInt(4), hb.getInt(8), payload)
                     pending = pending.copyOfRange(24 + len, pending.size)
@@ -203,7 +213,8 @@ class AdbTransport(
             CMD_CNXN -> {
                 // Values per libjadbd TransportBase::handleConn (claude/roadmap.md).
                 val isNew = (arg0 == VERSION || arg0 == VERSION_SKIP_CHECKSUM) && arg1 != 0x1000
-                maxData = if (isNew) arg1 else 4096
+                // maxData=0 from a corrupt/old CNXN would make Stream.write spin forever.
+                maxData = if (isNew) arg1.coerceAtLeast(64) else 4096
                 logger.log("CNXN from head unit v=0x${Integer.toHexString(arg0)} maxdata=$arg1 '${ascii(payload)}'")
                 // Old streams belong to the previous connection.
                 streams.values.toList().forEach { it.closedByRemote() }
@@ -279,6 +290,9 @@ class AdbTransport(
         private const val TAG = "AdbTransport"
         private const val VERSION = 0x01000000
         private const val VERSION_SKIP_CHECKSUM = 0x01000001
+        // Largest legit ADB packet on this link (CNXN banner / WRTE video chunk); anything claiming more is desync, not data.
+        private const val MAX_PACKET_LEN = 4 * 1024 * 1024
+        private const val MAX_PENDING_BYTES = 4 * 1024 * 1024
         private val EMPTY = ByteArray(0)
         private val BANNER = "device::ro.product.name=jadbd".toByteArray(Charsets.US_ASCII)
 

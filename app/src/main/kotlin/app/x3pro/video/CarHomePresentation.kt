@@ -179,8 +179,10 @@ private fun mix(a: Int, b: Int, t: Float): Int {
  * the on-phone preview ([app.x3pro.aa.AaPreviewActivity]).
  */
 
-/** The car home's live-tick handler; one per process, see [buildHomeContent]. */
-private var liveTickHandler: Handler? = null
+/** Shared daemon for off-main wallpaper decodes; one per process. */
+private val bgDecoder = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+    Thread(r, "home-bg-decode").apply { isDaemon = true }
+}
 
 fun buildHomeContent(
     context: Context,
@@ -188,7 +190,7 @@ fun buildHomeContent(
     designHeightDp: Int = HOME_DESIGN_HEIGHT_DP,
 ): CarHomeContent {
     val colors = homeColors(context)
-    fun dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), context.resources.displayMetrics).toInt()
+    fun dp(v: Int) = app.x3pro.ui.dp(context, v)
     val wrap = ViewGroup.LayoutParams.WRAP_CONTENT
     val match = ViewGroup.LayoutParams.MATCH_PARENT
 
@@ -210,21 +212,30 @@ fun buildHomeContent(
     // Custom photo wins; dynamic Pixabay collection is the fallback (v1.3.3).
     val bgFile = app.x3pro.video.DynamicWallpaper.activeBackgroundFile(context)
     bgFile?.takeIf { it.exists() }?.let { file ->
-        // inSampleSize 2: the stored file is at most 2560px wide (see
-        // SettingsActivity), the car panel is at most 1920 -- a full 14 MB
-        // main-thread decode on every rebuild is 4x the pixels actually shown.
-        val bmp = BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = 2 })
-        if (bmp == null) {
-            Log.w("CarHomePresentation", "Ignoring unreadable car background: ${file.path}")
-        } else {
-            val alpha = if (file == app.x3pro.video.CarHomePresentation.backgroundFile(context)) 160
-                else app.x3pro.video.DynamicWallpaper.overlayPercent(context).coerceIn(0, 85) * 255 / 100
-            frame.addView(ImageView(context).apply {
-                scaleType = ImageView.ScaleType.CENTER_CROP
-                setImageDrawable(BitmapDrawable(context.resources, bmp))
-                if (alpha > 0) setColorFilter(Color.argb(alpha, 0, 0, 0)) // keep text readable on bright photos
-            }, FrameLayout.LayoutParams(match, match))
+        // Decode off the main thread: a ~4 MB ARGB decode on every rebuild
+        // (wallpaper rotation rebuilds every 60 s) used to jank the UI thread.
+        val alpha = if (file == app.x3pro.video.CarHomePresentation.backgroundFile(context)) 160
+            else app.x3pro.video.DynamicWallpaper.overlayPercent(context).coerceIn(0, 85) * 255 / 100
+        val iv = ImageView(context).apply {
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            if (alpha > 0) setColorFilter(Color.argb(alpha, 0, 0, 0)) // keep text readable on bright photos
         }
+        bgDecoder.execute {
+            // inSampleSize 2: the stored file is at most 2560px wide (see
+            // SettingsActivity), the car panel is at most 1920.
+            val bmp = BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = 2 })
+            if (bmp == null) {
+                Log.w("CarHomePresentation", "Ignoring unreadable car background: ${file.path}")
+            } else {
+                // The frame can outlive this build; only set if still attached.
+                Handler(Looper.getMainLooper()).post {
+                    if (frame.isAttachedToWindow || frame.parent != null) {
+                        iv.setImageDrawable(BitmapDrawable(context.resources, bmp))
+                    }
+                }
+            }
+        }
+        frame.addView(iv, FrameLayout.LayoutParams(match, match))
     }
 
     // Overlay layout, as in the approved mockup: one full-bleed FrameLayout;
@@ -466,6 +477,7 @@ fun buildHomeContent(
         tripView.visibility = if (trip.hasData) View.VISIBLE else View.GONE
     }
 
+    var lastForecastSnapshotList: List<WeatherCard.ForecastDay> = emptyList()
     fun refreshWeather() {
         val snapshot = WeatherCard.snapshot()
         weatherTemp.text = snapshot?.temperature.orEmpty()
@@ -473,8 +485,13 @@ fun buildHomeContent(
         weatherIcon.setImageResource(
             WeatherCard.iconForWeatherCode(snapshot?.weatherCode ?: -1, snapshot?.isDay ?: true)
         )
+        // This runs every 3 s forever; only rebuild the forecast row when the
+        // data actually changed, not on every tick.
+        val forecast = snapshot?.forecast?.take(3) ?: emptyList()
+        if (forecast == lastForecastSnapshotList) return
+        lastForecastSnapshotList = forecast
         forecastList.removeAllViews()
-        snapshot?.forecast?.take(3)?.forEach { day ->
+        forecast.forEach { day ->
             val item = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -562,20 +579,20 @@ fun buildHomeContent(
     WeatherCard.loadCache(context)
     WeatherCard.refresh(context) { refreshWeather() }
 
-    // Live ticks
-    if (liveTickHandler != null) liveTickHandler!!.removeCallbacksAndMessages(null)
-    liveTickHandler = Handler(Looper.getMainLooper())
+    // Per-build handler: a shared file-level handler meant one home build
+    // nuked the previous screen's ticking (car presentation vs preview).
+    val liveTickHandler = Handler(Looper.getMainLooper())
     val tick = object : Runnable {
         override fun run() {
             if (!root.isAttachedToWindow) return
             refreshTrip()
             refreshWeather()
-            liveTickHandler?.postDelayed(this, 3000)
+            liveTickHandler.postDelayed(this, 3000)
         }
     }
     root.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
-        override fun onViewAttachedToWindow(v: View) { liveTickHandler?.removeCallbacks(tick); liveTickHandler?.post(tick) }
-        override fun onViewDetachedFromWindow(v: View) { liveTickHandler?.removeCallbacks(tick) }
+        override fun onViewAttachedToWindow(v: View) { liveTickHandler.removeCallbacks(tick); liveTickHandler.post(tick) }
+        override fun onViewDetachedFromWindow(v: View) { liveTickHandler.removeCallbacks(tick) }
     })
 
     // statusView is required by CarHomeContent but not used in this design

@@ -192,7 +192,7 @@ class WirelessLink(
                         logger.log("mDNS: '${s.serviceName}' at $host:${s.port}")
                         if (!reported && !closed) {
                             reported = true
-                            main.post { listener.onCarReachable(host, p2pAddress()) }
+                            main.post { if (!closed) listener.onCarReachable(host, p2pAddress()) }
                         }
                     }
                 })

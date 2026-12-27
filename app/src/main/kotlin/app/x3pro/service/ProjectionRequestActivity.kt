@@ -19,7 +19,10 @@ class ProjectionRequestActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (savedInstanceState != null) return
+        // After process death during the consent dialog the system recreates
+        // this activity with no result to deliver -- finish instead of sitting
+        // invisible on the stack forever.
+        if (savedInstanceState != null) { finish(); return }
         val mpm = getSystemService(MediaProjectionManager::class.java)
         val captureIntent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             mpm.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())

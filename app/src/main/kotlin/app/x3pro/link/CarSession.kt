@@ -153,6 +153,10 @@ class CarSession(
             enc.start()
         } catch (e: Exception) {
             logger.log("encoder start failed: $e")
+            // Don't leave the released encoder wired up, and don't commit the
+            // config below -- otherwise the car's periodic identical CONFIG_CAPTURE
+            // is deduped away and the session can never rebuild a working encoder.
+            encoder = null
             return false
         }
         synchronized(frameLock) {
@@ -398,71 +402,76 @@ class CarSession(
         display.setStatus(ui.getString(R.string.car_status_aa_checking))
         logger.log("openAndroidAuto: checking 127.0.0.1:5277 before starting")
         Thread({
-            fun serverUp() = isListening(5277)
-            var up = serverUp()
-            if (!up) {
-                if (app.x3pro.settings.AppSettings.autoStartHeadUnitServer(context)) {
-                    // Start is state-aware: it taps only when AA's menu says
-                    // the server is off. A failed TCP probe alone must never
-                    // trigger a Stop action on an enabled server.
-                    logger.log("openAndroidAuto: server not accepting TCP -- requesting safe start")
-                    android.os.Handler(android.os.Looper.getMainLooper()).post {
-                        display.setStatus(ui.getString(R.string.car_status_aa_starting))
-                        app.x3pro.accessibility.HeadUnitServerLauncher.start(context)
-                    }
-                    Thread.sleep(2500)
-                    up = serverUp()
-                    if (!up) logger.log("openAndroidAuto: server did not accept TCP after start request; continuing without another toggle")
-                } else {
-                    // "Auto-start head unit server" is off (Settings > Connection) --
-                    // the owner wants to flip AA's developer-mode switch themselves,
-                    // not have this app drive the accessibility service for them.
-                    // Just tell them, same notification the "service not enabled"
-                    // path already uses, no accessibility automation triggered.
-                    logger.log("openAndroidAuto: server not listening, auto-start disabled -- notifying only")
-                    android.os.Handler(android.os.Looper.getMainLooper()).post {
-                        display.setStatus(ui.getString(R.string.car_status_aa_start_manually))
-                        app.x3pro.accessibility.HeadUnitServerLauncher.notifyOpenAndroidAutoManually(context)
+            try {
+                fun serverUp() = isListening(5277)
+                var up = serverUp()
+                if (!up) {
+                    if (app.x3pro.settings.AppSettings.autoStartHeadUnitServer(context)) {
+                        // Start is state-aware: it taps only when AA's menu says
+                        // the server is off. A failed TCP probe alone must never
+                        // trigger a Stop action on an enabled server.
+                        logger.log("openAndroidAuto: server not accepting TCP -- requesting safe start")
+                        android.os.Handler(android.os.Looper.getMainLooper()).post {
+                            display.setStatus(ui.getString(R.string.car_status_aa_starting))
+                            app.x3pro.accessibility.HeadUnitServerLauncher.start(context)
+                        }
+                        Thread.sleep(2500)
+                        up = serverUp()
+                        if (!up) logger.log("openAndroidAuto: server did not accept TCP after start request; continuing without another toggle")
+                    } else {
+                        // "Auto-start head unit server" is off (Settings > Connection) --
+                        // the owner wants to flip AA's developer-mode switch themselves,
+                        // not have this app drive the accessibility service for them.
+                        // Just tell them, same notification the "service not enabled"
+                        // path already uses, no accessibility automation triggered.
+                        logger.log("openAndroidAuto: server not listening, auto-start disabled -- notifying only")
+                        android.os.Handler(android.os.Looper.getMainLooper()).post {
+                            display.setStatus(ui.getString(R.string.car_status_aa_start_manually))
+                            app.x3pro.accessibility.HeadUnitServerLauncher.notifyOpenAndroidAutoManually(context)
+                        }
                     }
                 }
-            }
-            // Confirmed from a real logcat capture: exiting AA closes our
-            // socket, which kicks off gearhead's OWN teardown of the whole
-            // car-projection session (releases automotive projection, tears
-            // down its displays, disconnects its car-client connector --
-            // that disconnect logged TWICE, ~2.1s apart). The dev-mode
-            // socket (127.0.0.1:5277) stays listening the whole time since
-            // only the specific session tore down, not the server itself --
-            // so reopening right after exit used to skip straight to a new
-            // AaSessionProbe with no delay at all, landing while gearhead's
-            // teardown was still mid-flight (its window manager was still
-            // "tearing down a window that's still in use" a second after
-            // our new probe had already started). Give it the same grace
-            // window the accessibility-retry path already gets.
-            if (up) Thread.sleep(2000)
-            logger.log("openAndroidAuto: starting AA session probe")
-            val probe = app.x3pro.aa.AaSessionProbe(context)
-            probe.onInitialConnectionFailure = { error ->
-                val canRecover = app.x3pro.settings.AppSettings.autoStartHeadUnitServer(context) &&
-                    app.x3pro.accessibility.HeadUnitServerLauncher.isAccessibilityServiceEnabled(context)
-                if (canRecover && aaServerRecoveryRequested.compareAndSet(false, true)) {
-                    logger.log("AA startup handshake failed (${error.javaClass.simpleName}) -- requesting one state-aware server recovery")
-                    val main = android.os.Handler(android.os.Looper.getMainLooper())
-                    main.post { app.x3pro.accessibility.HeadUnitServerLauncher.recover(context) }
-                    // Give accessibility automation time to read the menu,
-                    // perform at most one Stop/Start cycle, and let Gearhead
-                    // reopen its listener before the next protocol attempt.
-                    main.postDelayed({
-                        if (display.mode == CarDisplay.Mode.AA && app.x3pro.aa.AaSessionProbe.active == null) {
-                            openAndroidAuto()
-                        }
-                    }, AA_SERVER_RECOVERY_RETRY_MS)
-                    true
-                } else false
-            }
-            probe.start()
-            openingAa = false
-            android.os.Handler(android.os.Looper.getMainLooper()).post { showAaSurface() }
+                // Confirmed from a real logcat capture: exiting AA closes our
+                // socket, which kicks off gearhead's OWN teardown of the whole
+                // car-projection session (releases automotive projection, tears
+                // down its displays, disconnects its car-client connector --
+                // that disconnect logged TWICE, ~2.1s apart). The dev-mode
+                // socket (127.0.0.1:5277) stays listening the whole time since
+                // only the specific session tore down, not the server itself --
+                // so reopening right after exit used to skip straight to a new
+                // AaSessionProbe with no delay at all, landing while gearhead's
+                // teardown was still mid-flight (its window manager was still
+                // "tearing down a window that's still in use" a second after
+                // our new probe had already started). Give it the same grace
+                // window the accessibility-retry path already gets.
+                if (up) Thread.sleep(2000)
+                logger.log("openAndroidAuto: starting AA session probe")
+                val probe = app.x3pro.aa.AaSessionProbe(context)
+                probe.onInitialConnectionFailure = { error ->
+                    val canRecover = app.x3pro.settings.AppSettings.autoStartHeadUnitServer(context) &&
+                        app.x3pro.accessibility.HeadUnitServerLauncher.isAccessibilityServiceEnabled(context)
+                    if (canRecover && aaServerRecoveryRequested.compareAndSet(false, true)) {
+                        logger.log("AA startup handshake failed (${error.javaClass.simpleName}) -- requesting one state-aware server recovery")
+                        val main = android.os.Handler(android.os.Looper.getMainLooper())
+                        main.post { app.x3pro.accessibility.HeadUnitServerLauncher.recover(context) }
+                        // Give accessibility automation time to read the menu,
+                        // perform at most one Stop/Start cycle, and let Gearhead
+                        // reopen its listener before the next protocol attempt.
+                        main.postDelayed({
+                            if (display.mode == CarDisplay.Mode.AA && app.x3pro.aa.AaSessionProbe.active == null) {
+                                openAndroidAuto()
+                            }
+                        }, AA_SERVER_RECOVERY_RETRY_MS)
+                        true
+                    } else false
+                }
+                probe.start()
+            } finally {
+                    // If anything above threw, openingAa used to stay true forever and
+                    // silently swallow every later AA open for the whole session.
+                    openingAa = false
+                }
+                android.os.Handler(android.os.Looper.getMainLooper()).post { showAaSurface() }
         }, "AA-server-check").start()
     }
 

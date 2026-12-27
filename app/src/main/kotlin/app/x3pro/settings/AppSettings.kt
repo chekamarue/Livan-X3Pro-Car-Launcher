@@ -19,7 +19,7 @@ object AppSettings {
     enum class AaFillMode { FIT, FILL }
 
     private fun prefs(context: Context) =
-        PreferenceManager.getDefaultSharedPreferences(context)
+        PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
 
     fun resolutionMode(context: Context): ResolutionMode =
         when (prefs(context).getString("video_resolution_mode", "auto")) {

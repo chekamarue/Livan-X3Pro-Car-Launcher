@@ -30,14 +30,18 @@ class DiagnosticLogger(private val context: Context, private val tag: String) {
 
     /** Logs [bytes] as a classic hex+ASCII dump, [direction] e.g. "RX"/"TX". */
     fun logBytes(direction: String, bytes: ByteArray, length: Int) {
-        val hex = StringBuilder()
-        val ascii = StringBuilder()
-        for (i in 0 until length) {
+        // Cap the dump: a 16 KB USB chunk used to become one ~50 KB log line,
+        // and String.format per byte dominated the hot read path.
+        val n = minOf(length, MAX_HEX_DUMP_BYTES)
+        val hex = StringBuilder(n * 3)
+        val ascii = StringBuilder(n)
+        for (i in 0 until n) {
             val b = bytes[i]
-            hex.append(String.format("%02X ", b))
+            hex.append(HEX_CHARS[(b.toInt() shr 4) and 0xF]).append(HEX_CHARS[b.toInt() and 0xF]).append(' ')
             ascii.append(if (b in 0x20..0x7e) b.toInt().toChar() else '.')
         }
-        log("$direction ($length bytes): $hex | $ascii")
+        val suffix = if (length > n) " (+${length - n} more)" else ""
+        log("$direction ($length bytes): $hex|$ascii$suffix")
     }
 
     fun latestLogFile(): File = flushedCurrentFile(context)
@@ -88,6 +92,8 @@ class DiagnosticLogger(private val context: Context, private val tag: String) {
 
         private const val MAX_BYTES_PER_FILE = 4L * 1024 * 1024 // 4 MiB, then roll over
         private const val MAX_LOG_FILES = 10 // keep the newest 10 rolled files; older ones are deleted
+        private const val MAX_HEX_DUMP_BYTES = 512
+        private val HEX_CHARS = "0123456789ABCDEF".toCharArray()
         private val TIMESTAMP_FORMAT = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS", Locale.US)
 
         // One thread owns the file and callers only enqueue, so the AA receive loop

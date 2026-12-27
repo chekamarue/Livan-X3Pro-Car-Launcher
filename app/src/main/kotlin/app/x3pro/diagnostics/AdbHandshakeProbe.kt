@@ -100,7 +100,15 @@ class AdbHandshakeProbe(private val context: Context) {
                 while (pending.size >= 24 && !headerMagicValid(pending)) {
                     pending = pending.copyOfRange(1, pending.size)
                 }
-                val (message, consumed) = parseAdbMessage(pending) ?: break
+                val (message, consumed) = parseAdbMessage(pending) ?: run {
+                    // A header claiming a huge dataLength must not grow pending
+                    // forever (unbounded heap + quadratic copies).
+                    if (pending.size > MAX_PENDING_BYTES) {
+                        logger.log("dropping ${pending.size}-byte probe buffer (no complete message) -- resync")
+                        pending = ByteArray(0)
+                    }
+                    break
+                }
                 pending = pending.copyOfRange(consumed, pending.size)
                 Log.i(TAG, "RX ADB message: $message")
                 logger.log("Parsed ADB message: $message")
@@ -252,7 +260,9 @@ class AdbHandshakeProbe(private val context: Context) {
         val dataCheck = bb.int
         val magic = bb.int
         if (magic != command xor -1) return null
-        if (dataLength < 0 || bytes.size < 24 + dataLength) return null
+        // Guard against a corrupt header claiming an absurd payload size.
+        if (dataLength < 0 || dataLength > MAX_PENDING_BYTES) return null
+        if (bytes.size < 24 + dataLength) return null
         val payload = bytes.copyOfRange(24, 24 + dataLength)
         return AdbMessage(command, arg0, arg1, dataLength, dataCheck, payload) to (24 + dataLength)
     }
@@ -296,6 +306,7 @@ class AdbHandshakeProbe(private val context: Context) {
         private const val PXC_MAIN_CHANNEL = 0x10000
         private const val PXC_CLIENT_INFO = 0x10010
         private const val MAX_DATA = 4096
+        private const val MAX_PENDING_BYTES = 1024 * 1024
 
         // Public ADB protocol command constants (AOSP system/core/adb/protocol.txt),
         // not anything proprietary to CarbitLink.

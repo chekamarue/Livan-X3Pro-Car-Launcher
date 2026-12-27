@@ -141,12 +141,14 @@ fun buildPodcastContent(context: Context): RadioContent {
     }
 
     fun currentIndex(): Int = currentUrl?.let { url -> episodes.indexOfFirst { it.audioUrl == url } } ?: -1
+    // Assigned after play() is declared; renderEpisodes needs it for row taps.
+    var playEpisode: (Episode, Long) -> Unit = { _, _ -> }
     fun renderEpisodes() {
         if (episodes.isEmpty()) {
             setStatus(context.getString(R.string.car_podcast_no_episodes))
         } else {
             render(episodes.map { e ->
-                Row((if (e.audioUrl == currentUrl) "▶  " else "") + e.title, e.subtitle.ifBlank { null }, feedImage) { play(e) }
+                Row((if (e.audioUrl == currentUrl) "▶  " else "") + e.title, e.subtitle.ifBlank { null }, feedImage) { playEpisode(e, 0) }
             })
         }
         refreshPlayBtn()
@@ -180,6 +182,7 @@ fun buildPodcastContent(context: Context): RadioContent {
         refreshPlayBtn()
         renderEpisodes()
     }
+    playEpisode = { episode, resumeMs -> play(episode, resumeMs) }
     fun togglePlay() {
         val p = player ?: return
         when {

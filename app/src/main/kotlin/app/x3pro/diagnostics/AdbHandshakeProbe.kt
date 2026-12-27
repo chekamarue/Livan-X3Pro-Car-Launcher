@@ -100,7 +100,8 @@ class AdbHandshakeProbe(private val context: Context) {
                 while (pending.size >= 24 && !headerMagicValid(pending)) {
                     pending = pending.copyOfRange(1, pending.size)
                 }
-                val (message, consumed) = parseAdbMessage(pending) ?: run {
+                val parsed = parseAdbMessage(pending)
+                if (parsed == null) {
                     // A header claiming a huge dataLength must not grow pending
                     // forever (unbounded heap + quadratic copies).
                     if (pending.size > MAX_PENDING_BYTES) {
@@ -109,6 +110,7 @@ class AdbHandshakeProbe(private val context: Context) {
                     }
                     break
                 }
+                val (message, consumed) = parsed
                 pending = pending.copyOfRange(consumed, pending.size)
                 Log.i(TAG, "RX ADB message: $message")
                 logger.log("Parsed ADB message: $message")

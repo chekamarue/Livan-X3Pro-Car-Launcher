@@ -200,7 +200,7 @@ class CarKeyboard(context: Context, private val web: WebView) : LinearLayout(con
         addState(intArrayOf(), shape(Color.parseColor(color)))
     }
 
-    private fun dp(v: Int) = app.x3pro.ui.dp(this, v)
+    private fun dp(v: Int) = app.x3pro.ui.dp(context, v)
 
     private companion object {
         const val PREF_LAYOUT = "car_kb_layout"

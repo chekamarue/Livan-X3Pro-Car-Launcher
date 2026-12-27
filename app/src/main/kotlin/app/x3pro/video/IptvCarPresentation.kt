@@ -72,8 +72,6 @@ fun buildIptvContent(context: Context): RadioContent {
     var group: String? = null
     var fullscreen = false
     var onBack: (() -> Unit)? = null
-    var showGroups: () -> Unit = {}
-    var showChannels: (String) -> Unit = {}
     var refreshPlayBtn: () -> Unit = {}
     var epg: List<EpgProgramme> = emptyList()
     var currentChannel: IptvChannel? = null
@@ -82,9 +80,7 @@ fun buildIptvContent(context: Context): RadioContent {
 
     fun dataSourceFactory() = DefaultHttpDataSource.Factory()
         .setAllowCrossProtocolRedirects(true)
-        .apply {
-            IptvRepository.playbackHeaders(context).forEach { (k, v) -> setRequestProperty(k, v) }
-        }
+        .setDefaultRequestProperties(IptvRepository.playbackHeaders(context))
     fun mediaSourceFactory() = DefaultMediaSourceFactory(dataSourceFactory())
     val video = SurfaceView(context).apply { visibility = View.GONE }
 
@@ -277,49 +273,6 @@ fun buildIptvContent(context: Context): RadioContent {
     listBtn.setOnClickListener { setFullscreen(false); group?.let { showChannels(it) } ?: showGroups() }
     stopBtn.setOnClickListener { stopPlayer() }
 
-    fun filteredChannels(g: String): List<IptvChannel> {
-        val base = when (g) {
-            context.getString(R.string.car_iptv_favorites) -> channels.filter { it.url in favorites }
-            context.getString(R.string.car_iptv_recents) -> IptvRepository.recentUrls(context).mapNotNull { u -> channels.firstOrNull { it.url == u } }
-            else -> channels.filter { it.group == g }
-        }
-        val q = searchBox.text.toString().trim().lowercase()
-        return if (q.isBlank()) base else base.filter { it.name.lowercase().contains(q) }
-    }
-    showChannels = { g ->
-        group = g
-        IptvRepository.saveLastGroup(context, g)
-        onBack = { showGroups() }
-        setFullscreen(false)
-        searchBox.visibility = View.VISIBLE
-        val list = filteredChannels(g)
-        if (list.isEmpty()) setStatus(context.getString(R.string.car_no_channels_in, g)) else render(rowsFor(list))
-        refreshPlayBtn()
-    }
-    showGroups = {
-        group = null
-        onBack = null
-        setFullscreen(false)
-        searchBox.visibility = View.GONE
-        val grouped = channels.groupBy { it.group.ifBlank { "Other" } }.toSortedMap()
-        val favoriteList = channels.filter { it.url in favorites }
-        val recentList = IptvRepository.recentUrls(context).mapNotNull { u -> channels.firstOrNull { it.url == u } }
-        val rows = ArrayList<Row>()
-        if (recentList.isNotEmpty()) rows.add(Row(context.getString(R.string.car_iptv_recents), context.resources.getQuantityString(R.plurals.car_iptv_channel_count, recentList.size, recentList.size), "") { showChannels(context.getString(R.string.car_iptv_recents)) })
-        if (favoriteList.isNotEmpty()) rows.add(Row(context.getString(R.string.car_iptv_favorites), context.resources.getQuantityString(R.plurals.car_iptv_channel_count, favoriteList.size, favoriteList.size), "") { showChannels(context.getString(R.string.car_iptv_favorites)) })
-        rows.addAll(grouped.map { (name, list) -> Row(name, context.resources.getQuantityString(R.plurals.car_iptv_channel_count, list.size, list.size), "") { showChannels(name) } })
-        render(rows)
-        refreshPlayBtn()
-    }
-
-    val header = TextView(context).apply {
-        text = context.getString(R.string.car_iptv_title)
-        setTextColor(Color.WHITE)
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
-        typeface = AppFonts.regular(context)
-        setPadding(dp(16), dp(14), dp(16), dp(14))
-        setBackgroundColor(Color.parseColor("#060A0C"))
-    }
     // Search filter on the channel list only (not on the group list). CarKeyboard
     // is WebView-bound, so this is a plain EditText; the car has no soft keyboard
     // here, but taps on the field select it for remote/pointer input.
@@ -342,6 +295,49 @@ fun buildIptvContent(context: Context): RadioContent {
             }
             override fun afterTextChanged(s: Editable?) {}
         })
+    }
+    fun filteredChannels(g: String): List<IptvChannel> {
+        val base = when (g) {
+            context.getString(R.string.car_iptv_favorites) -> channels.filter { it.url in favorites }
+            context.getString(R.string.car_iptv_recents) -> IptvRepository.recentUrls(context).mapNotNull { u -> channels.firstOrNull { it.url == u } }
+            else -> channels.filter { it.group == g }
+        }
+        val q = searchBox.text.toString().trim().lowercase()
+        return if (q.isBlank()) base else base.filter { it.name.lowercase().contains(q) }
+    }
+    fun showChannels(g: String) {
+        group = g
+        IptvRepository.saveLastGroup(context, g)
+        onBack = { showGroups() }
+        setFullscreen(false)
+        searchBox.visibility = View.VISIBLE
+        val list = filteredChannels(g)
+        if (list.isEmpty()) setStatus(context.getString(R.string.car_no_channels_in, g)) else render(rowsFor(list))
+        refreshPlayBtn()
+    }
+    fun showGroups() {
+        group = null
+        onBack = null
+        setFullscreen(false)
+        searchBox.visibility = View.GONE
+        val grouped = channels.groupBy { it.group.ifBlank { "Other" } }.toSortedMap()
+        val favoriteList = channels.filter { it.url in favorites }
+        val recentList = IptvRepository.recentUrls(context).mapNotNull { u -> channels.firstOrNull { it.url == u } }
+        val rows = ArrayList<Row>()
+        if (recentList.isNotEmpty()) rows.add(Row(context.getString(R.string.car_iptv_recents), context.resources.getQuantityString(R.plurals.car_iptv_channel_count, recentList.size, recentList.size), "") { showChannels(context.getString(R.string.car_iptv_recents)) })
+        if (favoriteList.isNotEmpty()) rows.add(Row(context.getString(R.string.car_iptv_favorites), context.resources.getQuantityString(R.plurals.car_iptv_channel_count, favoriteList.size, favoriteList.size), "") { showChannels(context.getString(R.string.car_iptv_favorites)) })
+        rows.addAll(grouped.map { (name, list) -> Row(name, context.resources.getQuantityString(R.plurals.car_iptv_channel_count, list.size, list.size), "") { showChannels(name) } })
+        render(rows)
+        refreshPlayBtn()
+    }
+
+    val header = TextView(context).apply {
+        text = context.getString(R.string.car_iptv_title)
+        setTextColor(Color.WHITE)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
+        typeface = AppFonts.regular(context)
+        setPadding(dp(16), dp(14), dp(16), dp(14))
+        setBackgroundColor(Color.parseColor("#060A0C"))
     }
     val listArea = FrameLayout(context).apply {
         addView(recycler, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))

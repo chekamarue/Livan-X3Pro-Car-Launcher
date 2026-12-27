@@ -111,7 +111,8 @@ object StalkerParser {
         for ((i, m) in starts.withIndex()) {
             val slice = json.substring(m.range.first, starts.getOrNull(i + 1)?.range?.first ?: json.length)
             val cmd = field(slice, "cmd") ?: continue
-            val name = field(slice, "name").orEmpty().ifBlank { continue }
+            val name = field(slice, "name").orEmpty()
+            if (name.isBlank()) continue
             out.add(IptvChannel(
                 name = name,
                 url = "stalker://${m.groupValues[1]}",

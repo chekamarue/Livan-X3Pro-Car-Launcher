@@ -205,9 +205,9 @@ fun buildHomeContent(
     // Master card: high-end glassmorphism look with a deep, semi-transparent
     // surface and a subtle hairline edge, matching the HTML mockup.
     val masterCardBg = GradientDrawable().apply {
-        cornerRadius = dp(32).toFloat()
+        cornerRadius = dp(40).toFloat()
         setColor(Color.argb(178, 15, 24, 31)) // rgba(15, 24, 31, 0.7)
-        setStroke(dp(1), Color.argb(26, 255, 255, 255)) // rgba(255, 255, 255, 0.1)
+        setStroke(dp(1), Color.argb(30, 255, 255, 255)) // rgba(255, 255, 255, 0.12)
     }
 
     val frame = FrameLayout(context).apply { setBackgroundColor(colors.bg) }
@@ -263,17 +263,17 @@ fun buildHomeContent(
     })
 
     // Row 1: Trip + Battery, with hairline bottom border.
-    val utilityDivider = View(context).apply { setBackgroundColor(Color.argb(26, 255, 255, 255)) }
+    val utilityDivider = View(context).apply { setBackgroundColor(Color.argb(30, 255, 255, 255)) }
     val utilityRow = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
-        setPadding(0, dp(12), 0, dp(12))
+        setPadding(0, dp(14), 0, dp(14))
     }
     val tripView = label(13f, colors.text).apply {
         maxLines = 1
         ellipsize = TextUtils.TruncateAt.END
     }
-    val batteryPct = label(13f, colors.accent, bold = true).apply { maxLines = 1 }
+    val batteryPct = label(14f, colors.accent, bold = true).apply { maxLines = 1 }
     val batteryIcon = ImageView(context).apply {
         setImageResource(R.drawable.ic_battery)
         setColorFilter(colors.accent)
@@ -322,13 +322,13 @@ fun buildHomeContent(
     // Row 2: Clock & Date
     val clockBlock = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
-        setPadding(0, dp(8), 0, dp(8))
+        setPadding(0, dp(10), 0, dp(10))
     }
     val clock = TextClock(context).apply {
         format12Hour = "HH:mm"
         format24Hour = "HH:mm"
         setTextColor(Color.WHITE)
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 42f)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 48f)
         typeface = AppFonts.black(context)
         fontFeatureSettings = "tnum"
         includeFontPadding = false
@@ -429,7 +429,7 @@ fun buildHomeContent(
         bottomMargin = dp(44) // 8.2% of the 540dp design height
     })
     val menuInner = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-    val tileWidth = dp(92)
+    val tileWidth = dp(96)
     // One tile as a plain menu item: colored icon + title, no card chrome.
     // Local fun so it sees dp/colors/label; defined before first use above.
     fun tileCard(tile: CarHomePresentation.Tile, wSpec: LinearLayout.LayoutParams) =
@@ -441,17 +441,18 @@ fun buildHomeContent(
             isFocusable = true
             background = StateListDrawable().apply {
                 addState(intArrayOf(android.R.attr.state_pressed), GradientDrawable().apply {
-                    cornerRadius = dp(16).toFloat()
+                    cornerRadius = dp(18).toFloat()
                     setColor(colors.cardPressed)
                 })
                 addState(intArrayOf(android.R.attr.state_focused), GradientDrawable().apply {
-                    cornerRadius = dp(16).toFloat()
+                    cornerRadius = dp(18).toFloat()
                     setColor(colors.cardHi)
                     setStroke(dp(1), colors.cardEdge)
                 })
                 addState(intArrayOf(), GradientDrawable().apply {
-                    cornerRadius = dp(16).toFloat()
-                    setColor(Color.TRANSPARENT)
+                    cornerRadius = dp(18).toFloat()
+                    setColor(Color.argb(20, 255, 255, 255)) // soft glass chip so tiles read as tappable
+                    setStroke(dp(1), Color.argb(14, 255, 255, 255))
                 })
             }
             setOnClickListener { tile.onTap() }

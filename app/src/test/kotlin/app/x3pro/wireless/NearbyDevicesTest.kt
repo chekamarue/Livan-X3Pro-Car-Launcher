@@ -32,6 +32,7 @@ class NearbyDevicesTest {
         val car = NearbyDevice("Emgrand2", "00:00:00:00:00:02", true)
         val mine = NearbyDevice("Emgrand", "AA:BB:CC:DD:EE:FF", true)
         assertEquals(listOf(mine, car, phone), listOrder(listOf(phone, car, mine), remembered))
-        assertEquals(listOf(car, phone, mine), listOrder(listOf(phone, mine, car), null))
+        // No remembered car: cars first (both Emgrand devices), then the phone.
+        assertEquals(listOf(mine, car, phone), listOrder(listOf(phone, mine, car), null))
     }
 }

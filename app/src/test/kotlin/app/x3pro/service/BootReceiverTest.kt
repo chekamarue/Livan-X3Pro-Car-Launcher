@@ -10,15 +10,24 @@ import org.mockito.Mockito.verify
 /** Boot receiver gating: pref off / no remembered car = no service start. */
 class BootReceiverTest {
 
-    private val context = mock(Context::class.java)
-
     @Test
     fun `wrong action does nothing`() {
         val receiver = BootReceiver()
         val intent = mock(Intent::class.java)
         `when`(intent.action).thenReturn("android.intent.action.LOCALE_CHANGED")
-        receiver.onReceive(context, intent)
-        verify(context, org.mockito.Mockito.never()).startForegroundService(org.mockito.Mockito.any())
+        val ctx = stubContext(mock(android.content.SharedPreferences::class.java))
+        receiver.onReceive(ctx, intent)
+        verify(ctx, org.mockito.Mockito.never()).startForegroundService(org.mockito.Mockito.any())
+    }
+
+    private fun stubContext(prefs: android.content.SharedPreferences): Context {
+        val ctx = mock(Context::class.java)
+        // PreferenceManager.getDefaultSharedPreferencesName does
+        // context.getPackageName() + "_preferences"; without this it NPEs.
+        `when`(ctx.packageName).thenReturn("app.x3pro.test")
+        `when`(ctx.applicationContext).thenReturn(ctx)
+        `when`(ctx.getSharedPreferences(org.mockito.Mockito.anyString(), org.mockito.Mockito.anyInt())).thenReturn(prefs)
+        return ctx
     }
 
     @Test
@@ -28,9 +37,9 @@ class BootReceiverTest {
         `when`(intent.action).thenReturn(Intent.ACTION_BOOT_COMPLETED)
         // Empty prefs mock: unstubbed getBoolean(KEY, false) returns false -> gate closed.
         val prefs = mock(android.content.SharedPreferences::class.java)
-        `when`(context.getSharedPreferences(org.mockito.Mockito.anyString(), org.mockito.Mockito.anyInt())).thenReturn(prefs)
-        receiver.onReceive(context, intent)
-        verify(context, org.mockito.Mockito.never()).startForegroundService(org.mockito.Mockito.any())
+        val ctx = stubContext(prefs)
+        receiver.onReceive(ctx, intent)
+        verify(ctx, org.mockito.Mockito.never()).startForegroundService(org.mockito.Mockito.any())
     }
 
     @Test
@@ -40,10 +49,10 @@ class BootReceiverTest {
         `when`(intent.action).thenReturn(Intent.ACTION_BOOT_COMPLETED)
         val prefs = mock(android.content.SharedPreferences::class.java)
         `when`(prefs.getBoolean(BootReceiver.KEY, false)).thenReturn(true)
-        `when`(context.getSharedPreferences(org.mockito.Mockito.anyString(), org.mockito.Mockito.anyInt())).thenReturn(prefs)
+        val ctx = stubContext(prefs)
         // wireless_car_address stays null (unstubbed) -> no car remembered.
-        receiver.onReceive(context, intent)
-        verify(context, org.mockito.Mockito.never()).startForegroundService(org.mockito.Mockito.any())
+        receiver.onReceive(ctx, intent)
+        verify(ctx, org.mockito.Mockito.never()).startForegroundService(org.mockito.Mockito.any())
     }
 
     @Test
@@ -55,10 +64,10 @@ class BootReceiverTest {
         `when`(prefs.getBoolean(BootReceiver.KEY, false)).thenReturn(true)
         `when`(prefs.getString("wireless_car_address", null)).thenReturn("aa:bb:cc:dd:ee:ff")
         `when`(prefs.getString("wireless_car_name", null)).thenReturn("My Car")
-        `when`(context.getSharedPreferences(org.mockito.Mockito.anyString(), org.mockito.Mockito.anyInt())).thenReturn(prefs)
-        receiver.onReceive(context, intent)
+        val ctx = stubContext(prefs)
+        receiver.onReceive(ctx, intent)
         // Intent built with the stubbed android.jar is a no-op shell; only the
         // start itself is observable here (extras are checked on-device).
-        verify(context).startForegroundService(org.mockito.Mockito.any())
+        verify(ctx).startForegroundService(org.mockito.Mockito.any())
     }
 }

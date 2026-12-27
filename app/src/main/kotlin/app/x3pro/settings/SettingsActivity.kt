@@ -16,7 +16,6 @@ import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceFragmentCompat
 import app.x3pro.R
 import app.x3pro.video.CarHomePresentation
-import app.x3pro.video.CarHomeTiles
 import app.x3pro.video.DynamicWallpaper
 import app.x3pro.video.WeatherCard
 import java.io.File
@@ -141,9 +140,24 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 }
             }
 
-            // Theme picker removed in v1.6.2: the app ships one fixed
-            // night/dark palette (AppTheme.current still reads any stored
-            // value, which simply stays ignored now that no UI writes it).
+            // Theme picker: manual pick or auto day/night. Writing the value
+            // here is enough for the phone UI (rebuilt on resume), and the car
+            // home is rebuilt live through notifyBackgroundChanged() below.
+            findPreference<androidx.preference.ListPreference>(app.x3pro.ui.theme.AppTheme.PREF_KEY)?.apply {
+                value = app.x3pro.ui.theme.AppTheme.current(requireContext()).value
+                setOnPreferenceChangeListener { _, newValue ->
+                    val theme = app.x3pro.ui.theme.AppTheme.entries.firstOrNull { it.value == newValue }
+                        ?: app.x3pro.ui.theme.AppTheme.AUTO
+                    app.x3pro.ui.theme.AppTheme.set(requireContext(), theme)
+                    CarHomePresentation.notifyBackgroundChanged()
+                    Toast.makeText(
+                        requireContext(),
+                        R.string.set_theme_applied,
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                    true
+                }
+            }
 
             // Tools that used to live on the home screen.
             findPreference<Preference>("tool_start_server")?.setOnPreferenceClickListener {
@@ -206,15 +220,6 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://pixabay.com/service/terms/")))
                 true
             }
-            findPreference<Preference>("car_tiles_edit")?.setOnPreferenceClickListener {
-                showTileEditorDialog()
-                true
-            }
-            findPreference<Preference>("car_app_shortcuts")?.setOnPreferenceClickListener {
-                showAppShortcutEditorDialog()
-                true
-            }
-
             // Weather card (v1.1.0): rebuild the car home when the feature is
             // switched on/off, and drop the cache whenever city or units change
             // so the next refresh fetches the right place in the right units.
@@ -341,241 +346,6 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                     Toast.makeText(context, R.string.set_car_compat_applied, Toast.LENGTH_LONG).show()
                 }
                 .setNeutralButton(R.string.set_car_compat_report) { _, _ -> reportMyCar() }
-                .setNegativeButton(R.string.set_close, null)
-                .show()
-        }
-
-        /**
-         * Phase 2.1 tile editor: reorder and show/hide the car home tiles.
-         * Edits the CSV of ids in pref car_home_tiles and rebuilds the car
-         * home live (CarHomePresentation.notifyTilesChanged).
-         */
-        private fun showTileEditorDialog() {
-            val context = requireContext()
-            val uiCtx = app.x3pro.i18n.AppLanguage.uiContext(context)
-            val catalog = CarHomeTiles.catalog(uiCtx)
-            val stored = CarHomeTiles.storedOrder(context)
-            // Hidden ids: everything in the catalog that the stored order omits.
-            val catalogIds = catalog.map { it.id }
-            val hiddenIds = catalogIds.filterNot { stored.contains(it) }.toMutableList()
-
-            // Current order of VISIBLE tiles (stored order first, catalog order after).
-            val visible = mutableListOf<String>()
-            visible += stored.filter { id -> catalog.any { it.id == id } && !hiddenIds.contains(id) }
-            visible += catalog.map { it.id }.filterNot { id -> visible.contains(id) || hiddenIds.contains(id) }
-
-            val pad = (resources.displayMetrics.density * 12).toInt()
-            class Editor {
-                val listLayout = android.widget.LinearLayout(context).apply {
-                    orientation = android.widget.LinearLayout.VERTICAL
-                    setPadding(pad, pad / 2, pad, pad)
-                }
-                val hiddenLayout = android.widget.LinearLayout(context).apply {
-                    orientation = android.widget.LinearLayout.VERTICAL
-                    setPadding(pad, pad / 2, pad, pad)
-                }
-
-                /** Rebuilds both lists from `visible`/`hiddenIds` after each edit. */
-                fun rebuildRows() {
-                    listLayout.removeAllViews()
-                    hiddenLayout.removeAllViews()
-                    visible.forEach { moveRow(listLayout, it, true) }
-                    hiddenIds.forEach { moveRow(hiddenLayout, it, false) }
-                }
-
-                private fun moveRow(list: android.widget.LinearLayout, id: String, visibleMode: Boolean) {
-                    val row = android.widget.LinearLayout(context).apply {
-                        orientation = android.widget.LinearLayout.HORIZONTAL
-                        gravity = android.view.Gravity.CENTER_VERTICAL
-                        setPadding(0, pad / 2, 0, pad / 2)
-                    }
-                    val icon = android.widget.ImageView(context).apply {
-                        setImageResource(catalog.first { it.id == id }.iconRes)
-                    }
-                    val name = android.widget.TextView(context).apply {
-                        text = catalog.first { it.id == id }.label
-                        setPadding(pad / 2, 0, pad / 2, 0)
-                    }
-                    val up = android.widget.Button(context).apply {
-                        text = context.getString(R.string.set_tiles_up)
-                        isEnabled = !visibleMode && visible.firstOrNull() != id
-                    }
-                    val down = android.widget.Button(context).apply {
-                        text = context.getString(R.string.set_tiles_down)
-                        isEnabled = !visibleMode && visible.lastOrNull() != id
-                    }
-                    val toggle = android.widget.Button(context).apply {
-                        text = context.getString(if (visibleMode) R.string.set_tiles_hide else R.string.set_tiles_show)
-                    }
-                    row.addView(icon); row.addView(name); row.addView(up); row.addView(down); row.addView(toggle)
-                    list.addView(row)
-                    if (visibleMode) {
-                        up.setOnClickListener {
-                            val i = visible.indexOf(id); if (i > 0) { visible.removeAt(i); visible.add(i - 1, id); rebuildRows() }
-                        }
-                        down.setOnClickListener {
-                            val i = visible.indexOf(id); if (i >= 0 && i < visible.lastIndex) { visible.removeAt(i); visible.add(i + 1, id); rebuildRows() }
-                        }
-                    }
-                    toggle.setOnClickListener {
-                        if (visibleMode) {
-                            visible.remove(id); hiddenIds.add(id)
-                        } else {
-                            hiddenIds.remove(id); visible.add(id)
-                        }
-                        rebuildRows()
-                    }
-                }
-            }
-            val editor = Editor()
-            editor.rebuildRows()
-
-            val scroll = android.widget.ScrollView(context).apply {
-                addView(editor.listLayout)
-                if (hiddenIds.isNotEmpty()) {
-                    addView(android.widget.TextView(context).apply {
-                        text = context.getString(R.string.set_tiles_hide)
-                        setPadding(pad, pad / 2, pad, 0)
-                        setTypeface(typeface, android.graphics.Typeface.BOLD)
-                    })
-                    addView(editor.hiddenLayout)
-                }
-            }
-
-            android.app.AlertDialog.Builder(context)
-                .setTitle(R.string.set_tiles_title)
-                .setView(scroll)
-                .setNeutralButton(R.string.set_tiles_reset) { _, _ ->
-                    CarHomeTiles.saveOrder(context, CarHomeTiles.defaultIds)
-                    CarHomePresentation.notifyTilesChanged()
-                    Toast.makeText(context, R.string.set_tiles_done, Toast.LENGTH_SHORT).show()
-                }
-                .setPositiveButton(R.string.set_tiles_done) { _, _ ->
-                    CarHomeTiles.saveOrder(context, visible + hiddenIds)
-                    CarHomePresentation.notifyTilesChanged()
-                    Toast.makeText(context, R.string.set_tiles_done, Toast.LENGTH_SHORT).show()
-                }
-                .setNegativeButton(R.string.set_close, null)
-                .show()
-        }
-
-        /**
-         * App shortcuts (v1.6.0): add/remove/reorder installed apps shown on
-         * the car home after the built-in tiles. Edits the CSV of package
-         * names in pref car_app_shortcuts and rebuilds the car home live.
-         */
-        private fun showAppShortcutEditorDialog() {
-            val context = requireContext()
-            val pad = (resources.displayMetrics.density * 12).toInt()
-            val dp6 = (resources.displayMetrics.density * 6).toInt()
-            val selected = app.x3pro.video.AppShortcuts.storedPackages(context).toMutableList()
-
-            class Editor {
-                val listLayout = android.widget.LinearLayout(context).apply {
-                    orientation = android.widget.LinearLayout.VERTICAL
-                }
-
-                fun rebuildRows() {
-                    listLayout.removeAllViews()
-                    if (selected.isEmpty()) {
-                        listLayout.addView(android.widget.TextView(context).apply {
-                            setText(R.string.set_app_shortcuts_empty)
-                            setPadding(pad, pad / 2, pad, pad / 2)
-                        })
-                        return
-                    }
-                    selected.forEachIndexed { i, pkg ->
-                        val row = android.widget.LinearLayout(context).apply {
-                            orientation = android.widget.LinearLayout.HORIZONTAL
-                            gravity = android.view.Gravity.CENTER_VERTICAL
-                            setPadding(0, pad / 2, 0, pad / 2)
-                        }
-                        row.addView(android.widget.ImageView(context).apply {
-                            app.x3pro.video.AppShortcuts.loadIcon(context, pkg)?.let { setImageDrawable(it) }
-                        }, android.widget.LinearLayout.LayoutParams(pad + dp6, pad + dp6))
-                        row.addView(android.widget.TextView(context).apply {
-                            text = app.x3pro.video.AppShortcuts.loadLabel(context, pkg)
-                            maxLines = 1
-                            setPadding(pad / 2, 0, pad / 2, 0)
-                        }, android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-                        val up = android.widget.Button(context).apply {
-                            setText(R.string.set_tiles_up)
-                            isEnabled = i > 0
-                            contentDescription = getString(R.string.set_tiles_up)
-                        }
-                        val down = android.widget.Button(context).apply {
-                            setText(R.string.set_tiles_down)
-                            isEnabled = i < selected.lastIndex
-                            contentDescription = getString(R.string.set_tiles_down)
-                        }
-                        val remove = android.widget.Button(context).apply {
-                            setText(R.string.set_app_shortcuts_remove)
-                        }
-                        row.addView(up); row.addView(down); row.addView(remove)
-                        listLayout.addView(row)
-                        up.setOnClickListener {
-                            if (i > 0) { selected.removeAt(i); selected.add(i - 1, pkg); rebuildRows() }
-                        }
-                        down.setOnClickListener {
-                            if (i < selected.lastIndex) { selected.removeAt(i); selected.add(i + 1, pkg); rebuildRows() }
-                        }
-                        remove.setOnClickListener {
-                            selected.remove(pkg)
-                            app.x3pro.video.AppShortcuts.savePackages(context, selected)
-                            rebuildRows()
-                        }
-                    }
-                }
-            }
-
-            val editor = Editor()
-            editor.rebuildRows()
-            val scroll = android.widget.ScrollView(context).apply { addView(editor.listLayout) }
-
-            fun save() {
-                app.x3pro.video.AppShortcuts.savePackages(context, selected)
-                app.x3pro.video.CarHomePresentation.notifyTilesChanged()
-                Toast.makeText(context, R.string.set_app_shortcuts_done, Toast.LENGTH_SHORT).show()
-            }
-
-            android.app.AlertDialog.Builder(context)
-                .setTitle(R.string.set_app_shortcuts_title)
-                .setView(scroll)
-                .setNeutralButton(R.string.set_app_shortcuts_add) { _, _ ->
-                    if (selected.size >= app.x3pro.video.AppShortcuts.MAX_SHORTCUTS) {
-                        Toast.makeText(context, R.string.set_app_shortcuts_full, Toast.LENGTH_LONG).show()
-                        return@setNeutralButton
-                    }
-                    showAppPickerDialog(selected, editor::rebuildRows)
-                }
-                .setPositiveButton(R.string.set_app_shortcuts_done) { _, _ -> save() }
-                .setNegativeButton(R.string.set_close, null)
-                .show()
-        }
-
-        /** Second-level picker: installed launchable apps not already chosen. */
-        private fun showAppPickerDialog(selected: MutableList<String>, onChanged: () -> Unit) {
-            val context = requireContext()
-            val apps = app.x3pro.video.AppShortcuts.launchableApps(context)
-                .filter { (pkg, _) -> pkg !in selected }
-            if (apps.isEmpty()) {
-                Toast.makeText(context, R.string.set_app_shortcuts_full, Toast.LENGTH_LONG).show()
-                return
-            }
-            android.app.AlertDialog.Builder(context)
-                .setTitle(R.string.set_app_shortcuts_add)
-                .setItems(apps.map { (_, name) -> name }.toTypedArray()) { _, which ->
-                    val pkg = apps[which].first
-                    selected.add(pkg)
-                    app.x3pro.video.AppShortcuts.savePackages(context, selected)
-                    app.x3pro.video.CarHomePresentation.notifyTilesChanged()
-                    Toast.makeText(
-                        context,
-                        getString(R.string.set_app_shortcuts_added, apps[which].second),
-                        Toast.LENGTH_SHORT,
-                    ).show()
-                    onChanged()
-                }
                 .setNegativeButton(R.string.set_close, null)
                 .show()
         }

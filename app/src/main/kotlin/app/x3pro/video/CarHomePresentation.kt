@@ -52,7 +52,7 @@ class CarHomePresentation(
         /** Optional state pill (v1.4.1): "Running", "Signed in", etc. */
         val badge: String? = null,
         /**
-         * App shortcut icon (v1.6.0): the installed app's own launcher icon.
+         * Custom icon, otherwise null for the built-in tinted vector icons.
          * MUST stay before onTap: Kotlin binds a trailing lambda to the LAST
          * parameter, so Tile("label", iconRes) { ... } only compiles while
          * onTap is last. CI runs 51782165184/51783366546 broke on this twice.
@@ -110,12 +110,12 @@ class CarHomePresentation(
         /** Call after backgroundFile() was written or deleted. Any thread. */
         fun notifyBackgroundChanged() = backgroundListeners.forEach { it() }
 
-        // Same mechanism for the tile order edited in Settings (Phase 2.1):
+        // Same mechanism for tile content changes (badges, theme, weather):
         // CarDisplay rebuilds the home when it changes.
         private val tileListeners = java.util.concurrent.CopyOnWriteArraySet<() -> Unit>()
         fun addTileListener(l: () -> Unit) { tileListeners.add(l) }
         fun removeTileListener(l: () -> Unit) { tileListeners.remove(l) }
-        /** Call after CarHomeTiles.saveOrder(). Any thread. */
+        /** Call after home tile content changed. Any thread. */
         fun notifyTilesChanged() = tileListeners.forEach { it() }
     }
 }

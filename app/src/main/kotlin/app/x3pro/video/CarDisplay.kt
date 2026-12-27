@@ -26,7 +26,7 @@ import app.x3pro.accessibility.HeadUnitServerAccessibilityService
  */
 class CarDisplay(
     private val context: Context,
-    /** Re-read at every home rebuild, so a tile-order edit in Settings applies live. */
+    /** Re-read at every home rebuild, so badge/weather/theme changes apply live. */
     private val tileProvider: () -> List<CarHomePresentation.Tile>,
     private val onBack: () -> Unit,
     private val onExit: () -> Unit,
@@ -34,7 +34,7 @@ class CarDisplay(
     /** Strings in the app language (see AppLanguage.uiContext); re-read so a language switch applies. */
     private val ui: Context get() = app.x3pro.i18n.AppLanguage.uiContext(context)
 
-    enum class Mode { HOME, MIRROR, AA, WEB, RADIO, QURAN, DRAWER }
+    enum class Mode { HOME, MIRROR, AA, WEB, RADIO, QURAN }
 
     private val main = Handler(Looper.getMainLooper())
     private var carDisplay: VirtualDisplay? = null
@@ -76,9 +76,9 @@ class CarDisplay(
         main.post { if (mode == Mode.HOME && presentation is CarHomePresentation) showCurrent() }
     }
 
-    // Tile editor (Phase 2.1): rebuild the home when the order changes. The
-    // action closures still point at this session's open*() methods, so the
-    // only thing re-resolved here is which tiles show and in what order.
+    // Home rebuild trigger: badge/weather/theme changes. The action closures
+    // still point at this session's open*() methods, so the only thing
+    // re-resolved here is the tile list from tileProvider.
     private val tileListener: () -> Unit = {
         main.post { if (mode == Mode.HOME && presentation is CarHomePresentation) showCurrent() }
     }
@@ -200,12 +200,6 @@ class CarDisplay(
         showCurrent()
     }
 
-    /** Shows the app drawer (v1.6.1): every launchable app, real icons. */
-    fun showAppDrawer() = main.post {
-        mode = Mode.DRAWER
-        showCurrent()
-    }
-
     /** Shows the Quran player (reciters -> surahs) on the car. */
     fun showQuran() = main.post {
         mode = Mode.QURAN
@@ -228,7 +222,6 @@ class CarDisplay(
                 mode == Mode.WEB && webUrl != null -> WebCarPresentation(context, display, webUrl!!, onExit = onExit)
                 mode == Mode.RADIO -> RadioCarPresentation(context, display, onExit = onExit)
                 mode == Mode.QURAN -> QuranCarPresentation(context, display, onExit = onExit)
-                mode == Mode.DRAWER -> AppDrawerPresentation(context, display, onExit = onExit)
                 else -> {
                     mode = Mode.HOME
                     mirrorDisplay?.surface = null

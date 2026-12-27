@@ -48,8 +48,8 @@ class CarSession(
     private val display = CarDisplay(context, { homeTiles() }, onBack = { phone.back() }, onExit = ::exitToHome)
 
     /**
-     * Home tiles in the stored (or factory) order, with this session's
-     * actions -- see CarHomeTiles (Phase 2.1 editor).
+     * The shipped home tiles in factory order, with this session's actions
+     * -- see CarHomeTiles.
      *
      * Every action is wrapped in runCatching: a crash inside any tile's
      * handler used to bring the whole app down with no log (the default
@@ -62,7 +62,6 @@ class CarSession(
     private fun homeTiles(): List<CarHomePresentation.Tile> {
         val uiCtx = ui
         val catalog = app.x3pro.video.CarHomeTiles.catalog(uiCtx)
-        val order = app.x3pro.video.CarHomeTiles.storedOrder(context)
         val actions: Map<String, () -> Unit> = mapOf(
             "android_auto" to { openAndroidAuto() },
             "phone_screen" to { openMirror() },
@@ -70,7 +69,6 @@ class CarSession(
             "contacts" to { openContacts() },
             "radio" to { openRadio() },
             "quran" to { openQuran() },
-            "app_drawer" to { display.showAppDrawer() },
         )
         // Tile state badges (v1.4.1): AA running / car link up, mirroring,
         // YouTube signed in. Recomputed on every rebuild; CarDisplay listens
@@ -79,44 +77,18 @@ class CarSession(
         val aaRunning = app.x3pro.aa.AaSessionProbe.active != null
         val mirrorActive = display.mode == CarDisplay.Mode.MIRROR || display.hasProjection()
         val ytSignedIn = runCatching { app.x3pro.settings.YouTubeAccountActivity.isSignedIn() }.getOrDefault(false)
-        // App shortcuts (v1.6.0): installed apps the owner picked in Settings,
-        // rendered after the catalog tiles with the app's real icon + name.
-        // Uninstalled/no-launcher packages are skipped, never crash the home.
-        val shortcutPkgs = app.x3pro.video.AppShortcuts.availablePackages(
-            app.x3pro.video.AppShortcuts.storedPackages(context),
-        ) { pkg -> app.x3pro.video.AppShortcuts.isLaunchable(context, pkg) }
-        val shortcutTiles = shortcutPkgs.map { pkg ->
-            CarHomePresentation.Tile(
-                label = app.x3pro.video.AppShortcuts.loadLabel(context, pkg),
-                iconRes = 0,
-                icon = app.x3pro.video.AppShortcuts.loadIcon(context, pkg),
-                onTap = {
-                    val intent = app.x3pro.video.AppShortcuts.launchIntent(context, pkg)
-                    if (intent == null) {
-                        logger.log("app shortcut '$pkg' no longer launchable -- ignored")
-                    } else {
-                        runCatching { context.startActivity(intent) }
-                            .onFailure { ex ->
-                                logger.log("app shortcut '$pkg' failed: ${ex.javaClass.simpleName}: ${ex.message}")
-                                android.util.Log.e("CarSession", "app shortcut $pkg failed", ex)
-                            }
-                    }
-                },
+        return catalog.map { tile ->
+            val badgeRes = app.x3pro.video.TileBadges.labelRes(
+                app.x3pro.video.TileBadges.kind(tile.id, aaRunning, phase, mirrorActive, ytSignedIn),
             )
+            CarHomePresentation.Tile(tile.label, tile.iconRes, badgeRes?.let { ui.getString(it) }) {
+                runCatching { actions[tile.id]?.invoke() }
+                    .onFailure { ex ->
+                        logger.log("tile '${tile.id}' failed: ${ex.javaClass.simpleName}: ${ex.message}")
+                        android.util.Log.e("CarSession", "tile ${tile.id} failed", ex)
+                    }
+            }
         }
-        return app.x3pro.video.CarHomeTiles.applyOrder(catalog, order)
-            .map { tile ->
-                val badgeRes = app.x3pro.video.TileBadges.labelRes(
-                    app.x3pro.video.TileBadges.kind(tile.id, aaRunning, phase, mirrorActive, ytSignedIn),
-                )
-                CarHomePresentation.Tile(tile.label, tile.iconRes, badgeRes?.let { ui.getString(it) }) {
-                    runCatching { actions[tile.id]?.invoke() }
-                        .onFailure { ex ->
-                            logger.log("tile '${tile.id}' failed: ${ex.javaClass.simpleName}: ${ex.message}")
-                            android.util.Log.e("CarSession", "tile ${tile.id} failed", ex)
-                        }
-                }
-            } + shortcutTiles
     }
 
     private fun exitToHome(): Unit { display.showHome(); setVideoMode(false) }

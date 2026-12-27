@@ -71,27 +71,6 @@
     <string name="set_cancel">إلغاء</string>
     <string name="set_close">إغلاق</string>
 
-    <!-- Home tile editor (Phase 2.1) -->
-    <string name="set_tiles_title">بلاطات الشاشة الرئيسية</string>
-    <string name="set_tiles_summary">إعادة ترتيب أو إخفاء بلاطات الشاشة الرئيسية للسيارة</string>
-    <string name="set_tiles_hint">اضغط على بلاطة لنقلها لأعلى أو لأسفل. تبقى البلاطات المخفية مخفية حتى تُظهرها مرة أخرى.</string>
-    <string name="set_tiles_up">تحريك لأعلى</string>
-    <string name="set_tiles_down">تحريك لأسفل</string>
-    <string name="set_tiles_hide">إخفاء</string>
-    <string name="set_tiles_show">إظهار</string>
-    <!-- اختصارات التطبيقات (v1.6.0) -->
-    <string name="set_app_shortcuts_title">اختصارات التطبيقات</string>
-    <string name="set_app_shortcuts_summary">أضف تطبيقات مثبتة إلى الشاشة الرئيسية للسيارة (حتى 8)</string>
-    <string name="set_app_shortcuts_empty">لا توجد تطبيقات بعد. اضغط «إضافة تطبيق» للاختيار.</string>
-    <string name="set_app_shortcuts_add">إضافة تطبيق</string>
-    <string name="set_app_shortcuts_remove">إزالة</string>
-    <string name="set_app_shortcuts_done">تم</string>
-    <string name="set_app_shortcuts_full">وصلت إلى الحد الأقصى (8 تطبيقات). أزل أحدها أولاً.</string>
-    <string name="set_app_shortcuts_added">تمت إضافة «%1$s» إلى الشاشة الرئيسية للسيارة</string>
-    <string name="set_app_shortcuts_reorder">تظهر اختصارات التطبيقات بعد البلاطات المدمجة. استخدم الأسهم لإعادة الترتيب.</string>
-    <string name="set_tiles_reset">استعادة الإعدادات الافتراضية</string>
-    <string name="set_tiles_done">تم</string>
-
     <!-- عناصر الشاشة الرئيسية -->
     <string name="set_widget_middle_title">بطاقة الدعاء في الشاشة الرئيسية</string>
     <string name="set_widget_middle_summary">إظهار بطاقة الدعاء المتبدلة في لوحة القيادة</string>
@@ -116,6 +95,16 @@
     <!-- Driving safety -->
     <string name="set_auto_start_boot_title">بدء الجلسة تلقائياً عند التشغيل</string>
     <string name="set_auto_start_boot_summary">إعادة الاتصال بالسيارة المحفوظة لاسلكياً عند بدء التشغيل (USB يتصل تلقائياً)</string>
+
+    <!-- Theme -->
+    <string name="set_theme_title">السمة</string>
+    <string name="set_theme_summary">ألوان النهار/الغسق/الليل للهاتف وشاشة السيارة</string>
+    <string name="set_theme_auto">تلقائي (نهار وليل)</string>
+    <string name="set_theme_day">نهار (فاتح)</string>
+    <string name="set_theme_dusk">غسق (دافئ)</string>
+    <string name="set_theme_night">ليل (داكن)</string>
+    <string name="set_theme_contrast">تباين عالٍ</string>
+    <string name="set_theme_applied">تم تطبيق السمة</string>
 
     <!-- Appearance -->
     <string name="set_background_title">خلفية الشاشة الرئيسية للسيارة</string>

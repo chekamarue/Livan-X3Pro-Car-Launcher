@@ -1,5 +1,8 @@
 package app.x3pro.service
 
+import app.x3pro.connection.CarLink
+import app.x3pro.connection.ConnectionPhase
+import app.x3pro.connection.ConnectionSnapshot
 import app.x3pro.connection.WirelessPhase
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -25,6 +28,13 @@ class WirelessReconnectTest {
         assertNull(UsbLinkForegroundService.afterFailedAttempt(windowEnd, windowEnd - 1))
         assertEquals(WirelessPhase.FAILED, UsbLinkForegroundService.afterFailedAttempt(windowEnd, windowEnd))
         assertEquals(WirelessPhase.FAILED, UsbLinkForegroundService.afterFailedAttempt(windowEnd, windowEnd + 1))
+    }
+
+    @Test
+    fun `wireless transport errors keep reconnect service alive`() {
+        val error = ConnectionSnapshot(phase = ConnectionPhase.ERROR)
+        assertEquals(true, UsbLinkForegroundService.shouldStopServiceOnError(error.copy(link = CarLink.CABLE)))
+        assertEquals(false, UsbLinkForegroundService.shouldStopServiceOnError(error.copy(link = CarLink.WIRELESS)))
     }
 
     @Test

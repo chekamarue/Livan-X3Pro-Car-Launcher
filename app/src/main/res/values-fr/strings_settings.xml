@@ -71,27 +71,6 @@
     <string name="set_cancel">Annuler</string>
     <string name="set_close">Fermer</string>
 
-    <!-- Home tile editor (Phase 2.1) -->
-    <string name="set_tiles_title">Tuiles de l\'écran d\'accueil</string>
-    <string name="set_tiles_summary">Réordonner ou masquer les tuiles de l\'accueil de la voiture</string>
-    <!-- Raccourcis d\'app (v1.6.0) -->
-    <string name="set_app_shortcuts_title">Raccourcis d\'app</string>
-    <string name="set_app_shortcuts_summary">Ajouter des apps installées à l\'accueil de la voiture (jusqu\'à 8)</string>
-    <string name="set_app_shortcuts_empty">Aucune app pour l\'instant. Appuyez sur « Ajouter une app » pour en choisir une.</string>
-    <string name="set_app_shortcuts_add">Ajouter une app</string>
-    <string name="set_app_shortcuts_remove">Retirer</string>
-    <string name="set_app_shortcuts_done">Terminé</string>
-    <string name="set_app_shortcuts_full">Limite atteinte (8 apps). Retirez-en une d\'abord.</string>
-    <string name="set_app_shortcuts_added">« %1$s » ajoutée à l\'accueil de la voiture</string>
-    <string name="set_app_shortcuts_reorder">Les raccourcis d\'app s\'affichent après les tuiles intégrées. Utilisez les flèches pour réordonner.</string>
-    <string name="set_tiles_hint">Touchez une tuile pour la déplacer vers le haut ou le bas. Les tuiles masquées restent masquées jusqu\'à ce que vous les montriez à nouveau.</string>
-    <string name="set_tiles_up">Monter</string>
-    <string name="set_tiles_down">Descendre</string>
-    <string name="set_tiles_hide">Masquer</string>
-    <string name="set_tiles_show">Afficher</string>
-    <string name="set_tiles_reset">Rétablir les valeurs par défaut</string>
-    <string name="set_tiles_done">Terminé</string>
-
     <!-- Widgets de l'accueil voiture -->
     <string name="set_widget_middle_title">Carte du\'a sur l\'accueil voiture</string>
     <string name="set_widget_middle_summary">Afficher la carte de du\'a tournante sur le tableau de bord</string>
@@ -116,6 +95,16 @@
     <!-- Driving safety -->
     <string name="set_auto_start_boot_title">Démarrage automatique de session</string>
     <string name="set_auto_start_boot_summary">Reconnecte la voiture mémorisée en sans fil au démarrage (USB se reconnecte tout seul)</string>
+
+    <!-- Theme -->
+    <string name="set_theme_title">Thème</string>
+    <string name="set_theme_summary">Couleurs jour/crépuscule/nuit pour le téléphone et l\'écran de la voiture</string>
+    <string name="set_theme_auto">Auto (jour et nuit)</string>
+    <string name="set_theme_day">Jour (clair)</string>
+    <string name="set_theme_dusk">Crépuscule (chaud)</string>
+    <string name="set_theme_night">Nuit (sombre)</string>
+    <string name="set_theme_contrast">Contraste élevé</string>
+    <string name="set_theme_applied">Thème appliqué</string>
 
     <!-- Appearance -->
     <string name="set_background_title">Fond d\'écran de l\'accueil voiture</string>

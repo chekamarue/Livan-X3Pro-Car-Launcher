@@ -401,7 +401,7 @@ class UsbLinkForegroundService : Service() {
      * reseat" grace period off the actual USB detach event instead.
      */
     private fun maybeScheduleReconnect(snapshot: ConnectionSnapshot) {
-        if (snapshot.phase != ConnectionPhase.ERROR) return
+        if (!shouldStopServiceOnError(snapshot)) return
         // State listeners fire on the transport read thread; stopSelfCleanly()
         // does session/stopForeground/stopSelf lifecycle work and used to run
         // unsynchronized there, racing the main-thread teardown.
@@ -809,6 +809,9 @@ class UsbLinkForegroundService : Service() {
         const val EXTRA_AUTO_RECONNECT = "auto_reconnect"
         const val EXTRA_LAUNCH_AUTOSTART = "launch_autostart"
         const val EXTRA_MANUAL_PICKER = "manual_picker"
+
+        internal fun shouldStopServiceOnError(snapshot: ConnectionSnapshot): Boolean =
+            snapshot.phase == ConnectionPhase.ERROR && snapshot.link != CarLink.WIRELESS
 
         /** Inside the reconnect window a failed attempt retries; otherwise it ends as FAILED. */
         internal fun afterFailedAttempt(reconnectUntil: Long, now: Long): WirelessPhase? =

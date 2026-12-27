@@ -71,27 +71,6 @@
     <string name="set_cancel">Cancel</string>
     <string name="set_close">Close</string>
 
-    <!-- Home tile editor (Phase 2.1) -->
-    <string name="set_tiles_title">Home screen tiles</string>
-    <string name="set_tiles_summary">Reorder or hide the tiles on the car home screen</string>
-    <string name="set_tiles_hint">Tap a tile to move it up or down. Hidden tiles stay hidden until you show them again.</string>
-    <string name="set_tiles_up">Move up</string>
-    <string name="set_tiles_down">Move down</string>
-    <string name="set_tiles_hide">Hide</string>
-    <string name="set_tiles_show">Show</string>
-    <!-- App shortcuts (v1.6.0) -->
-    <string name="set_app_shortcuts_title">App shortcuts</string>
-    <string name="set_app_shortcuts_summary">Add installed apps to the car home screen (up to 8)</string>
-    <string name="set_app_shortcuts_empty">No apps yet. Tap “Add app” to pick one.</string>
-    <string name="set_app_shortcuts_add">Add app</string>
-    <string name="set_app_shortcuts_remove">Remove</string>
-    <string name="set_app_shortcuts_done">Done</string>
-    <string name="set_app_shortcuts_full">Shortcut limit reached (8 apps). Remove one first.</string>
-    <string name="set_app_shortcuts_added">“%1$s” added to the car home screen</string>
-    <string name="set_app_shortcuts_reorder">App shortcuts appear after the built-in tiles. Use the arrows to reorder.</string>
-    <string name="set_tiles_reset">Restore defaults</string>
-    <string name="set_tiles_done">Done</string>
-
     <!-- Car home widgets -->
     <string name="set_widget_middle_title">Du\'a card on car home</string>
     <string name="set_widget_middle_summary">Show the rotating Sunnah du\'a card on the dashboard</string>
@@ -116,6 +95,16 @@
     <!-- Driving safety -->
     <string name="set_auto_start_boot_title">Auto-start session on boot</string>
     <string name="set_auto_start_boot_summary">Reconnect the remembered car wirelessly at boot (USB reconnects on its own)</string>
+
+    <!-- Theme -->
+    <string name="set_theme_title">Theme</string>
+    <string name="set_theme_summary">Day/dusk/night colors for the phone and the car screen</string>
+    <string name="set_theme_auto">Auto (day and night)</string>
+    <string name="set_theme_day">Day (light)</string>
+    <string name="set_theme_dusk">Dusk (warm)</string>
+    <string name="set_theme_night">Night (dark)</string>
+    <string name="set_theme_contrast">High contrast</string>
+    <string name="set_theme_applied">Theme applied</string>
 
     <!-- Appearance -->
     <string name="set_background_title">Car home background</string>

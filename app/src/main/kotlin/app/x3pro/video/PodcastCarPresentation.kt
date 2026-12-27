@@ -141,22 +141,6 @@ fun buildPodcastContent(context: Context): RadioContent {
     }
 
     fun currentIndex(): Int = currentUrl?.let { url -> episodes.indexOfFirst { it.audioUrl == url } } ?: -1
-    fun play(episode: Episode, resumeMs: Long = 0) {
-        if (episode.audioUrl.isBlank()) return
-        savePosition() // persist the outgoing episode before releasing it
-        player?.release()
-        val p = ExoPlayer.Builder(context).setMediaSourceFactory(mediaSourceFactory).build()
-        runCatching { p.setPreferredAudioDevice(audio.preferredDevice()) }
-        p.setMediaItem(MediaItem.fromUri(episode.audioUrl)); p.prepare()
-        if (resumeMs > 0) p.seekTo(resumeMs)
-        p.playWhenReady = true
-        player = p
-        currentUrl = episode.audioUrl
-        nowPlaying.text = "▶  ${episode.title}"
-        nowPlayingBar.visibility = View.VISIBLE
-        refreshPlayBtn()
-        renderEpisodes()
-    }
     fun renderEpisodes() {
         if (episodes.isEmpty()) {
             setStatus(context.getString(R.string.car_podcast_no_episodes))
@@ -179,6 +163,22 @@ fun buildPodcastContent(context: Context): RadioContent {
         nowPlayingBar.visibility = View.GONE
         // Guard: destroy() can run before refreshPlayBtn is assigned below.
         if (loaded) renderEpisodes()
+    }
+    fun play(episode: Episode, resumeMs: Long = 0) {
+        if (episode.audioUrl.isBlank()) return
+        savePosition() // persist the outgoing episode before releasing it
+        player?.release()
+        val p = ExoPlayer.Builder(context).setMediaSourceFactory(mediaSourceFactory).build()
+        runCatching { p.setPreferredAudioDevice(audio.preferredDevice()) }
+        p.setMediaItem(MediaItem.fromUri(episode.audioUrl)); p.prepare()
+        if (resumeMs > 0) p.seekTo(resumeMs)
+        p.playWhenReady = true
+        player = p
+        currentUrl = episode.audioUrl
+        nowPlaying.text = "▶  ${episode.title}"
+        nowPlayingBar.visibility = View.VISIBLE
+        refreshPlayBtn()
+        renderEpisodes()
     }
     fun togglePlay() {
         val p = player ?: return

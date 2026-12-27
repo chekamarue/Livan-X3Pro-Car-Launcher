@@ -156,6 +156,7 @@ fun buildIptvContent(context: Context): RadioContent {
     // is WebView-bound, so this is a plain EditText; the car has no soft keyboard
     // here, but taps on the field select it for remote/pointer input.
     var searchQueryHandler: (String) -> Unit = {}
+    var showGroupsFn: () -> Unit = {}
     fun setFullscreen(on: Boolean) {
         fullscreen = on
         recycler.visibility = if (on) View.GONE else View.VISIBLE
@@ -255,6 +256,16 @@ fun buildIptvContent(context: Context): RadioContent {
         Row((if (c.url == currentUrl) "▶  " else "") + (if (c.url in favorites) "★  " else "") + c.name,
             prog?.let { "${it.title} · ${it.timeRange()}" } ?: c.group.ifBlank { null }, c.logo) { play(c) }
     }
+    fun showChannels(g: String) {
+        group = g
+        IptvRepository.saveLastGroup(context, g)
+        onBack = { showGroupsFn() }
+        setFullscreen(false)
+        searchBox.visibility = View.VISIBLE
+        val list = filteredChannels(g)
+        if (list.isEmpty()) setStatus(context.getString(R.string.car_no_channels_in, g)) else render(rowsFor(list))
+        refreshPlayBtn()
+    }
     fun showGroups() {
         group = null
         onBack = null
@@ -270,16 +281,7 @@ fun buildIptvContent(context: Context): RadioContent {
         render(rows)
         refreshPlayBtn()
     }
-    fun showChannels(g: String) {
-        group = g
-        IptvRepository.saveLastGroup(context, g)
-        onBack = { showGroups() }
-        setFullscreen(false)
-        searchBox.visibility = View.VISIBLE
-        val list = filteredChannels(g)
-        if (list.isEmpty()) setStatus(context.getString(R.string.car_no_channels_in, g)) else render(rowsFor(list))
-        refreshPlayBtn()
-    }
+    showGroupsFn = { showGroups() }
     searchQueryHandler = { g ->
         val list = filteredChannels(g)
         if (list.isEmpty()) setStatus(context.getString(R.string.car_no_channels_in, g)) else render(rowsFor(list))

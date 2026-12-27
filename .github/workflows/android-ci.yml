@@ -8,9 +8,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# Write access is only needed to publish a Release, i.e. on tag builds.
+# Least privilege on regular pushes; the Release-publish step below grants
+# itself contents:write on tag builds (step-level permissions are allowed).
 permissions:
-  contents: ${{ startsWith(github.ref, 'refs/tags/v') && 'write' || 'read' }}
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -86,6 +87,8 @@ jobs:
 
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
+        permissions:
+          contents: write
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

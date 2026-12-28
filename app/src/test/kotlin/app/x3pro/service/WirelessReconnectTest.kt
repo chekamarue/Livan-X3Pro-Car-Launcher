@@ -41,4 +41,15 @@ class WirelessReconnectTest {
     fun `session drop reset threshold stays at four failures`() {
         assertEquals(4, UsbLinkForegroundService.wirelessSessionFailureResetCount())
     }
+
+    @Test
+    fun `car closed reasons are distinguished from connect failures`() {
+        // The head unit dropping its own sockets -- retry fast, don't reset.
+        assertEquals(true, UsbLinkForegroundService.isCarClosedReason("car closed tcp:10922"))
+        assertEquals(true, UsbLinkForegroundService.isCarClosedReason("Car Closed TCP:10921"))
+        // Real connect failures still count toward the reset threshold.
+        assertEquals(false, UsbLinkForegroundService.isCarClosedReason("read failed on tcp:10922: Socket closed"))
+        assertEquals(false, UsbLinkForegroundService.isCarClosedReason("connection timed out"))
+        assertEquals(false, UsbLinkForegroundService.isCarClosedReason("stopped by user"))
+    }
 }

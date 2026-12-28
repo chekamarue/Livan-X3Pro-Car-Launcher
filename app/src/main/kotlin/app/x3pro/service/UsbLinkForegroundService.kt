@@ -712,6 +712,11 @@ class UsbLinkForegroundService : Service() {
         session = null
         if (stopping || wirelessLink == null) return
         wirelessSessionFailures++
+        // A car-closed close (the head unit dropping all its TCP sockets, e.g.
+        // its own reconnect cycle) is NOT a failure on our side -- retry at the
+        // fixed 1.5s interval instead of the backoff/reset path, which is
+        // reserved for real connect failures (timeout, refused, ...).
+        val carClosed = isCarClosedReason(reason)
         wirelessLog.log("wireless session ended (#$wirelessSessionFailures): $reason")
         if (reason.equals("stopped by user", ignoreCase = true)) {
             wirelessLog.log("wireless session ended with a generic stop reason while the link was still active")
@@ -720,7 +725,7 @@ class UsbLinkForegroundService : Service() {
             reconnectUntil = android.os.SystemClock.elapsedRealtime() + SESSION_RECONNECT_WINDOW_MS
         }
         val host = carHost ?: return
-        if (wirelessSessionFailures >= WIRELESS_SESSION_FAILURE_RESET_COUNT) {
+        if (!carClosed && wirelessSessionFailures >= WIRELESS_SESSION_FAILURE_RESET_COUNT) {
             wirelessLog.log("too many session drops -- resetting Wi-Fi Direct group")
             wirelessSessionFailures = 0
             reconnectAttempt = 0
@@ -761,6 +766,10 @@ class UsbLinkForegroundService : Service() {
         reconnectUntil = 0L
         reconnectAttempt = 0
         wirelessSessionFailures = 0
+        // Clear the wireless latch: without this, link stayed WIRELESS forever
+        // after the first session, so every later launch in the same process
+        // hit the "already linked" guard and silently skipped auto-start.
+        ConnectionStateHolder.update { it.copy(link = CarLink.NONE) }
     }
 
     private fun armWirelessTimeout(ms: Long, onTimeout: () -> Unit) {
@@ -816,6 +825,16 @@ class UsbLinkForegroundService : Service() {
         /** Inside the reconnect window a failed attempt retries; otherwise it ends as FAILED. */
         internal fun afterFailedAttempt(reconnectUntil: Long, now: Long): WirelessPhase? =
             if (now < reconnectUntil) null else WirelessPhase.FAILED
+
+        /**
+         * A "car closed" session close is the head unit cycling its own sockets
+         * (seen repeatedly in car logs while the link is otherwise healthy):
+         * retry immediately at the fixed 1.5s interval instead of counting a
+         * failure -- WIRELESS_SESSION_FAILURE_RESET_COUNT is only about our own
+         * connect failures.
+         */
+        internal fun isCarClosedReason(reason: String): Boolean =
+            reason.contains("car closed", ignoreCase = true)
 
         /**
          * Backoff delay before reconnect scan [attempt] (1-based): 10s, 20s,

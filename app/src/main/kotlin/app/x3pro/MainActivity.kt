@@ -70,6 +70,7 @@ class MainActivity : androidx.activity.ComponentActivity() {
                         onSettings = { open(SettingsActivity::class.java) },
                         onDiagnostics = { open(app.x3pro.diagnostics.ConnectionDiagnosticsActivity::class.java) },
                         onSystemInfo = { open(app.x3pro.system.SystemInfoActivity::class.java) },
+                        onDestination = { open(app.x3pro.map.DestinationPickerActivity::class.java) },
                     ),
                 )
             }
@@ -241,12 +242,24 @@ class MainActivity : androidx.activity.ComponentActivity() {
     }
 
     private fun maybeAutoStartSavedWireless() {
-        val car = AppSettings.wirelessCar(this) ?: return
+        val car = AppSettings.wirelessCar(this)
+        if (car == null) {
+            Log.i(TAG, "maybeAutoStartSavedWireless: no saved car -- skipping")
+            return
+        }
         val snapshot = ConnectionStateHolder.snapshot
         if (snapshot.link == app.x3pro.connection.CarLink.WIRELESS ||
             (snapshot.phase == app.x3pro.connection.ConnectionPhase.STREAMING &&
                 snapshot.link != app.x3pro.connection.CarLink.NONE)
-        ) return
+        ) {
+            // A wireless session is already running (or was mid-reconnect);
+            // starting a second one would fight it. Said aloud because this
+            // used to be a silent return that made launch auto-connect look
+            // randomly broken in the logs.
+            Log.i(TAG, "maybeAutoStartSavedWireless: already linked (link=${snapshot.link} phase=${snapshot.phase}) -- skipping")
+            return
+        }
+        Log.i(TAG, "maybeAutoStartSavedWireless: auto-starting '${car.name}' ${car.address}")
         val serviceIntent = Intent(this, UsbLinkForegroundService::class.java)
             .setAction(UsbLinkForegroundService.ACTION_START_WIRELESS)
             .putExtra(UsbLinkForegroundService.EXTRA_CAR_ADDRESS, car.address)

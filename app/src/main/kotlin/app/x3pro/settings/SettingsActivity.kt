@@ -59,20 +59,9 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
         if (_palette != c) applyPalette(c)
     }
 
-    /** Overrides the night-only theme defaults with the selected palette. */
+    /** Paints the settings window with the selected palette. */
     private fun applyPalette(c: ThemeColors) {
-        theme.setColor(R.attr.x3proBackground, c.bg)
-        theme.setColor(R.attr.x3proSurface, c.card)
-        theme.setColor(R.attr.x3proTextPrimary, c.text)
-        theme.setColor(R.attr.x3proTextSecondary, c.textLo)
-        theme.setColor(android.R.attr.textColorPrimary, c.text)
-        theme.setColor(android.R.attr.textColorSecondary, c.textLo)
-        theme.setColor(com.google.android.material.R.attr.colorPrimary, c.accent)
-        theme.setColor(com.google.android.material.R.attr.colorOnPrimary, c.onAccent)
-        // Checked-state controls (switches) in pref rows.
-        theme.setColor(com.google.android.material.R.attr.colorControlActivated, c.accent)
-        // Paint the window + bars with the palette (windowBackground attr is
-        // already resolved by super.onCreate, so set the drawable directly).
+        // Theme attrs are static XML; keep runtime palette to values Android lets us set directly.
         window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(c.bg))
         window.navigationBarColor = c.bg
         window.statusBarColor = c.bg

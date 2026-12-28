@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.StateListDrawable
 import android.os.Handler
 import android.os.Looper
 import android.util.LruCache
@@ -63,7 +64,12 @@ internal class RowAdapter(
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(16), dp(10), dp(16), dp(10))
             isClickable = true
-            background = GradientDrawable().apply { setColor(Color.parseColor("#12181D")) }
+            // Pressed state: car lists are touch-only while driving, so rows
+            // need visible feedback (mirrors the home tile pattern).
+            background = StateListDrawable().apply {
+                addState(intArrayOf(android.R.attr.state_pressed), GradientDrawable().apply { setColor(Color.parseColor("#1E2A31")) })
+                addState(intArrayOf(), GradientDrawable().apply { setColor(Color.parseColor("#12181D")) })
+            }
             layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(2) }
         }
         val logo = ImageView(ctx).apply {

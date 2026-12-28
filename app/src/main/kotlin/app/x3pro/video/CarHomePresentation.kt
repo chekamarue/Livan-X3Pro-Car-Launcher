@@ -202,13 +202,16 @@ fun buildHomeContent(
         typeface = if (bold) AppFonts.bold(context) else AppFonts.regular(context)
         includeFontPadding = false
     }
-    // Master card: high-end glassmorphism look with a deep, semi-transparent
-    // surface and a subtle hairline edge, matching the HTML mockup.
-    val masterCardBg = GradientDrawable().apply {
+    // Master card: high-end glassmorphism look with a semi-transparent
+    // surface and a subtle hairline edge, matching the HTML mockup. The fill
+    // comes from the selected palette (not a hardcoded dark glass) so the DAY
+    // theme stays legible; the edge uses the palette outline.
+    fun glass(color: Int) = GradientDrawable().apply {
         cornerRadius = dp(40).toFloat()
-        setColor(Color.argb(178, 15, 24, 31)) // rgba(15, 24, 31, 0.7)
-        setStroke(dp(1), Color.argb(30, 255, 255, 255)) // rgba(255, 255, 255, 0.12)
+        setColor(Color.argb(178, Color.red(color), Color.green(color), Color.blue(color)))
+        setStroke(dp(1), colors.outline)
     }
+    val masterCardBg = glass(colors.card)
 
     val frame = FrameLayout(context).apply { setBackgroundColor(colors.bg) }
     // Custom photo wins; dynamic Pixabay collection is the fallback (v1.3.3).
@@ -327,7 +330,7 @@ fun buildHomeContent(
     val clock = TextClock(context).apply {
         format12Hour = "HH:mm"
         format24Hour = "HH:mm"
-        setTextColor(Color.WHITE)
+        setTextColor(colors.text)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 48f)
         typeface = AppFonts.black(context)
         fontFeatureSettings = "tnum"
@@ -336,7 +339,7 @@ fun buildHomeContent(
     val date = TextClock(context).apply {
         format12Hour = context.getString(R.string.car_date_pattern)
         format24Hour = context.getString(R.string.car_date_pattern)
-        setTextColor(Color.argb(153, 245, 247, 250)) // rgba(245,247,250,.6)
+        setTextColor(colors.textLo)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
         typeface = AppFonts.regular(context)
         includeFontPadding = false
@@ -353,8 +356,8 @@ fun buildHomeContent(
         setPadding(0, dp(12), 0, dp(12))
     }
     val weatherIcon = ImageView(context).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
-    val weatherTemp = label(22f, Color.WHITE, bold = true).apply { maxLines = 1 }
-    val weatherCond = label(12f, Color.argb(153, 245, 247, 250)).apply { maxLines = 1 }
+    val weatherTemp = label(22f, colors.text, bold = true).apply { maxLines = 1 }
+    val weatherCond = label(12f, colors.textLo).apply { maxLines = 1 }
     weatherToday.addView(weatherIcon, LinearLayout.LayoutParams(dp(32), dp(32)))
     weatherToday.addView(LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
@@ -388,7 +391,11 @@ fun buildHomeContent(
         orientation = LinearLayout.VERTICAL
         gravity = Gravity.END
         layoutDirection = View.LAYOUT_DIRECTION_RTL
-        background = masterCardBg
+        // Pressed state so the tap-to-next-du'a affordance is visible.
+        background = android.graphics.drawable.StateListDrawable().apply {
+            addState(intArrayOf(android.R.attr.state_pressed), glass(colors.cardHi))
+            addState(intArrayOf(), masterCardBg)
+        }
         setPadding(dp(20), dp(12), dp(20), dp(12))
         elevation = dp(10).toFloat()
         isClickable = true
@@ -408,13 +415,13 @@ fun buildHomeContent(
         gravity = Gravity.RIGHT
         setPaddingRelative(0, 0, dp(2), 0) // 2px right padding
         typeface = AppFonts.regular(context)
-        setTextColor(Color.WHITE)
+        setTextColor(colors.text)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f)
         includeFontPadding = false
         maxLines = 3
         ellipsize = TextUtils.TruncateAt.END
     }
-    val duaEn = label(13f, Color.argb(153, 245, 247, 250)).apply {
+    val duaEn = label(13f, colors.textLo).apply {
         gravity = Gravity.RIGHT
         setPaddingRelative(0, 0, dp(2), 0)
         maxLines = 2
@@ -428,12 +435,31 @@ fun buildHomeContent(
         isHorizontalScrollBarEnabled = false
         elevation = dp(10).toFloat() // stays above the cards like z-index:20
     }
-    root.addView(menu, FrameLayout.LayoutParams(match, dp(96)).apply {
+    // Trailing fade so a clipped tile row reads as scrollable; hidden once the
+    // end is reached. The fade is on the end edge in layout terms, so it mirrors
+    // in RTL automatically.
+    val menuFade = View(context).apply {
+        background = GradientDrawable(
+            GradientDrawable.Orientation.LEFT_RIGHT,
+            intArrayOf(Color.argb(0, 0, 0, 0), Color.argb(200, 0, 0, 0)),
+        )
+        visibility = View.GONE
+    }
+    val menuFrame = FrameLayout(context).apply { addView(menu, FrameLayout.LayoutParams(match, match)) }
+    menuFrame.addView(menuFade, FrameLayout.LayoutParams(dp(36), match).apply {
+        gravity = Gravity.END
+    })
+    root.addView(menuFrame, FrameLayout.LayoutParams(match, dp(96)).apply {
         gravity = Gravity.BOTTOM
         marginStart = dp(84) // 4.4% of 1920; start/end so it mirrors in RTL
         marginEnd = dp(84)
         bottomMargin = dp(44) // 8.2% of the 540dp design height
     })
+    menu.setOnScrollChangeListener { _, _, _, _, _ ->
+        val childWidth = menu.getChildAt(0)?.width ?: 0
+        // Any scrollable overflow means more tiles past the end edge.
+        menuFade.visibility = if (childWidth > menu.width) View.VISIBLE else View.GONE
+    }
     val menuInner = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
     val tileWidth = dp(96)
     // One tile as a plain menu item: colored icon + title, no card chrome.
@@ -472,6 +498,15 @@ fun buildHomeContent(
                 maxLines = 2
                 ellipsize = TextUtils.TruncateAt.END
             }, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(6) })
+            // State pill (v1.4.1): only when a badge was computed for this tile.
+            tile.badge?.let { badge ->
+                addView(label(11f, colors.accent, bold = true).apply {
+                    text = badge
+                    gravity = Gravity.CENTER
+                    maxLines = 1
+                    ellipsize = TextUtils.TruncateAt.END
+                }, LinearLayout.LayoutParams(match, wrap).apply { topMargin = dp(3) })
+            }
         }.apply { layoutParams = wSpec }
     tiles.forEachIndexed { i, tile ->
         menuInner.addView(tileCard(tile, LinearLayout.LayoutParams(tileWidth, match).apply {
@@ -512,7 +547,7 @@ fun buildHomeContent(
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
             }
-            dayInfo.addView(label(15f, Color.argb(153, 245, 247, 250)).apply {
+            dayInfo.addView(label(15f, colors.textLo).apply {
                 text = day.dayLabel(context)
                 maxLines = 1
             }, LinearLayout.LayoutParams(wrap, wrap))

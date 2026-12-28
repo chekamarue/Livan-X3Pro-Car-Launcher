@@ -49,10 +49,14 @@ object ConnectionStateHolder {
 
     private val listeners = mutableListOf<(ConnectionSnapshot) -> Unit>()
 
-    @Synchronized
     fun update(transform: (ConnectionSnapshot) -> ConnectionSnapshot) {
-        snapshot = transform(snapshot)
-        listeners.toList().forEach { it(snapshot) }
+        val (newSnapshot, targets) = synchronized(this) {
+            snapshot = transform(snapshot)
+            snapshot to listeners.toList()
+        }
+        // Notify outside the lock: listeners may call update() again (deadlock)
+        // or block, which must not stall every state update.
+        targets.forEach { it(newSnapshot) }
     }
 
     @Synchronized

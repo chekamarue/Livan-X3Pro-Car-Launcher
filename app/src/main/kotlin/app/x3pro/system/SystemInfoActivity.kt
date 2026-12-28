@@ -22,10 +22,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -33,8 +30,6 @@ import androidx.compose.ui.unit.dp
 import app.x3pro.R
 import app.x3pro.connection.CarLink
 import app.x3pro.connection.ConnectionPhase
-import app.x3pro.connection.ConnectionSnapshot
-import app.x3pro.connection.ConnectionStateHolder
 import app.x3pro.ui.theme.X3ProTheme
 
 class SystemInfoActivity : ComponentActivity() {
@@ -54,14 +49,7 @@ class SystemInfoActivity : ComponentActivity() {
 
 @Composable
 private fun SystemInfoScreen(onBack: () -> Unit) {
-    val snapshotState = remember { mutableStateOf(ConnectionStateHolder.snapshot) }
-    DisposableEffect(Unit) {
-        val listener: (ConnectionSnapshot) -> Unit = { snapshotState.value = it }
-        ConnectionStateHolder.addListener(listener)
-        snapshotState.value = ConnectionStateHolder.snapshot
-        onDispose { ConnectionStateHolder.removeListener(listener) }
-    }
-    val s = snapshotState.value
+    val s by app.x3pro.ui.connectionSnapshot()
     val unknown = stringResource(R.string.ui_system_info_unknown)
     val unavailable = stringResource(R.string.ui_system_info_unavailable)
     val connected = s.phase == ConnectionPhase.STREAMING || s.phase == ConnectionPhase.ATTACHED || s.phase == ConnectionPhase.SNIFFING

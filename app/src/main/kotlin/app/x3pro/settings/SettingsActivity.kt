@@ -194,9 +194,11 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 true
             }
             // Dynamic wallpapers (v1.3.3).
-            findPreference<Preference>(DynamicWallpaper.ENABLE_KEY)?.setOnPreferenceChangeListener { _, _ ->
-                // Rebuild the car home when the feature is switched (no-op if off).
-                DynamicWallpaper.startLifecycle(requireContext())
+            findPreference<Preference>(DynamicWallpaper.ENABLE_KEY)?.setOnPreferenceChangeListener { _, newValue ->
+                // Rebuild the car home when the feature is switched; stop the
+                // rotation tick when it is switched off.
+                if (newValue == true) DynamicWallpaper.startLifecycle(requireContext())
+                else DynamicWallpaper.stopLifecycle()
                 CarHomePresentation.notifyBackgroundChanged()
                 true
             }

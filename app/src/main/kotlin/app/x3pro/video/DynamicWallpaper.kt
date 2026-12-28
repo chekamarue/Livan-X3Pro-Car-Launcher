@@ -75,6 +75,7 @@ object DynamicWallpaper {
     private val refreshing = AtomicBoolean(false)
     private var seamsWired = false
     private var tickHandler: Handler? = null
+    private var tickRunnable: Runnable? = null
     private var lastTickContext: Context? = null
 
     // --- preference reads ---
@@ -121,19 +122,29 @@ object DynamicWallpaper {
         seamsWired = true
         }
         // Handler is created lazily: object-init must not touch the main looper.
-        val handler = tickHandler ?: Handler(Looper.getMainLooper()).also {
-            tickHandler = it
-            it.post(object : Runnable {
+        val handler = tickHandler ?: Handler(Looper.getMainLooper()).also { h ->
+            tickHandler = h
+            val tick = object : Runnable {
                 override fun run() {
                     lastTickContext?.let { ctx -> rotateIfDue(ctx) }
-                    it.postDelayed(this, TICK_MS)
+                    h.postDelayed(this, TICK_MS)
                 }
-            })
+            }
+            tickRunnable = tick
+            h.post(tick)
         }
         lastTickContext = app
         if (!enabled(app)) return
         ensureCollection(app)
         rotateIfDue(app)
+    }
+
+    /** Stops the process-wide rotation tick (feature disabled). Idempotent. */
+    fun stopLifecycle() = stopTick()
+
+    private fun stopTick() {
+        val h = tickHandler ?: return
+        tickRunnable?.let { h.removeCallbacks(it) }
     }
 
     /** Custom wallpaper wins; dynamic collection is only used when dynamic wallpapers are on. */

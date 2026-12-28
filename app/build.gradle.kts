@@ -114,10 +114,11 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer-hls:1.4.1")
     implementation("androidx.media3:media3-ui:1.4.1")
 
-    // MapLibre prototype (WS-D): 10.4.2 is the last line compatible with
-    // compileSdk 34 / AGP 8.5.2 / Kotlin 1.9.24. Static map + GPS dot only;
-    // no routing, no geocoding. Isolated: if the prototype fails on the
-    // VirtualDisplay, remove this dep + map/ package + MAP mode.
+    // MapLibre (stage 2): destination pick via Nominatim + Valhalla route
+    // preview on the car map. 10.3.7 is the last line compatible with
+    // compileSdk 34 / AGP 8.5.2 / Kotlin 1.9.24. Turn-by-turn is stage 3,
+    // not started. Isolated: if it fails on the VirtualDisplay, remove this
+    // dep + map/ package + MAP mode.
     implementation("org.maplibre.gl:android-sdk:10.3.7")
 
     testImplementation("junit:junit:4.13.2")

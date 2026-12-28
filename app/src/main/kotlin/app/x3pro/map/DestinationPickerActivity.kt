@@ -47,6 +47,7 @@ import app.x3pro.ui.theme.X3ProTheme
 import com.mapbox.geojson.Point
 import org.json.JSONArray
 import java.net.URLEncoder
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 
 /**
@@ -65,6 +66,9 @@ class DestinationPickerActivity : ComponentActivity() {
     private var loading by mutableStateOf(false)
     private var routing by mutableStateOf(false)
     private var message by mutableStateOf("")
+    // Only the latest search/pick may touch state; stale threads are dropped.
+    private val searchGeneration = AtomicInteger(0)
+    private val pickGeneration = AtomicInteger(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -79,9 +83,11 @@ class DestinationPickerActivity : ComponentActivity() {
         if (q.isEmpty() || loading) return
         loading = true
         message = ""
+        val generation = searchGeneration.incrementAndGet()
         thread(name = "map-geocode") {
             val r = runCatching { geocode(q) }
             runOnUiThread {
+                if (isFinishing || isDestroyed || generation != searchGeneration.get()) return@runOnUiThread
                 loading = false
                 results = r.getOrDefault(emptyList())
                 if (results.isEmpty()) message = r.exceptionOrNull()?.message ?: getString(R.string.ui_destination_no_results)
@@ -113,14 +119,19 @@ class DestinationPickerActivity : ComponentActivity() {
         if (routing) return
         routing = true
         message = ""
+        val generation = pickGeneration.incrementAndGet()
         thread(name = "map-route") {
             val r = runCatching {
-                val origin = app.x3pro.video.LocationProvider.lastLocation(this)
-                    ?.let { Point.fromLngLat(it.longitude, it.latitude) }
-                    ?: Point.fromLngLat(0.0, 0.0)
-                ValhallaRoute.fetch(origin, Point.fromLngLat(place.longitude, place.latitude), place.name)
+                val fix = app.x3pro.video.LocationProvider.lastLocation(this)
+                    ?: error(getString(R.string.ui_destination_no_location))
+                ValhallaRoute.fetch(
+                    Point.fromLngLat(fix.longitude, fix.latitude),
+                    Point.fromLngLat(place.longitude, place.latitude),
+                    place.name,
+                )
             }
             runOnUiThread {
+                if (isFinishing || isDestroyed || generation != pickGeneration.get()) return@runOnUiThread
                 routing = false
                 val preview = r.getOrNull()
                 if (preview == null) {

@@ -5,12 +5,32 @@
     android:layout_height="wrap_content"
     android:orientation="vertical">
 
-    <TextView
-        android:id="@android:id/title"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingBottom="8dp"
-        android:textAlignment="viewStart"
-        android:textColor="@color/x3pro_text_primary"
-        android:textSize="26sp" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageButton
+            android:id="@+id/pref_back"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="-12dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/ui_back"
+            android:importantForAccessibility="yes"
+            android:src="@android:drawable/ic_menu_back"
+            android:tint="?attr/x3proTextPrimary" />
+
+        <TextView
+            android:id="@android:id/title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:paddingStart="4dp"
+            android:paddingBottom="8dp"
+            android:textAlignment="viewStart"
+            android:textColor="?attr/x3proTextPrimary"
+            android:textSize="26sp" />
+    </LinearLayout>
 </LinearLayout>

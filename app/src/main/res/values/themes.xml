@@ -7,6 +7,13 @@
       extends it) descendant. The app previously had no android:theme at all,
       so it fell back to the platform's default theme -> that crash.
     -->
+    <!-- Palette attributes, so SettingsActivity can recolor the View-based
+         settings chrome from the user's selected AppTheme via theme.setColor. -->
+    <attr name="x3proBackground" format="color" />
+    <attr name="x3proSurface" format="color" />
+    <attr name="x3proTextPrimary" format="color" />
+    <attr name="x3proTextSecondary" format="color" />
+
     <style name="Base.Theme.X3Pro" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="colorPrimary">@color/x3pro_primary</item>
         <item name="colorPrimaryDark">@color/x3pro_primary_dark</item>
@@ -14,6 +21,12 @@
         <item name="android:windowBackground">@color/x3pro_background</item>
         <item name="android:textColorPrimary">@color/x3pro_text_primary</item>
         <item name="android:textColorSecondary">@color/x3pro_text_secondary</item>
+        <item name="x3proBackground">@color/x3pro_background</item>
+        <item name="x3proSurface">@color/x3pro_surface</item>
+        <item name="x3proTextPrimary">@color/x3pro_text_primary</item>
+        <item name="x3proTextSecondary">@color/x3pro_text_secondary</item>
+        <item name="colorSwitchThumb">@color/x3pro_primary</item>
+        <item name="colorControlActivated">@color/x3pro_primary</item>
         <item name="preferenceTheme">@style/X3Pro.PreferenceTheme</item>
     </style>
 

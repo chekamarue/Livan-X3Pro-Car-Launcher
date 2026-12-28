@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Settings screen (root_preferences.xml) categories -->
+    <string name="ui_back">Back</string>
     <string name="set_cat_video">Video</string>
     <string name="set_cat_audio">Audio</string>
     <string name="set_cat_android_auto">Android Auto</string>
@@ -252,6 +253,7 @@
     <string name="set_advanced_title">Advanced</string>
     <string name="set_advanced_summary">Video, audio, Android Auto, connection, updates and debug</string>
     <string name="set_advanced_unlocked">Advanced settings enabled</string>
+    <string name="set_advanced_unlock_hint">Keep tapping — almost there</string>
     <string name="set_direct_video_title">Direct video (experimental)</string>
     <string name="set_direct_video_summary">Sends Android Auto\'s own video straight to the car instead of decoding and re-encoding it: less delay, sharper picture. Fills the car screen (Fit/Fill and resolution settings don\'t apply). No on-screen Back/Home bar in Android Auto: use the car\'s Home key. Turn off if the car shows a black or broken picture.</string>
 </resources>

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Settings screen (root_preferences.xml) categories -->
+    <string name="ui_back">Retour</string>
     <string name="set_cat_video">Vidéo</string>
     <string name="set_cat_audio">Audio</string>
     <string name="set_cat_android_auto">Android Auto</string>
@@ -252,6 +253,7 @@
     <string name="set_advanced_title">Avancé</string>
     <string name="set_advanced_summary">Vidéo, audio, Android Auto, connexion, mises à jour et débogage</string>
     <string name="set_advanced_unlocked">Paramètres avancés activés</string>
+    <string name="set_advanced_unlock_hint">Continuez à toucher — presque là</string>
     <string name="set_direct_video_title">Vidéo directe (expérimental)</string>
     <string name="set_direct_video_summary">Envoie la vidéo d\'Android Auto directement à la voiture, sans la décoder ni la ré-encoder : moins de latence, image plus nette. Remplit l\'écran (Ajuster/Remplir et la résolution ne s\'appliquent pas). Pas de barre Retour/Accueil dans Android Auto : utilisez la touche Accueil de la voiture. Désactivez si l\'image est noire ou abîmée.</string>
 </resources>

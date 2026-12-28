@@ -15,6 +15,8 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceFragmentCompat
 import app.x3pro.R
+import app.x3pro.ui.theme.AppTheme
+import app.x3pro.ui.theme.ThemeColors
 import app.x3pro.video.CarHomePresentation
 import app.x3pro.video.DynamicWallpaper
 import app.x3pro.video.WeatherCard
@@ -36,12 +38,48 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Apply the user's phone palette to the View-based settings chrome
+        // (Compose home reads the same pref). After super.onCreate but before
+        // the fragment commit so theme attrs resolve against the picked colors.
+        applyPalette(ThemeColors.forTheme(this, AppTheme.current(this)))
         if (savedInstanceState == null) {
             supportFragmentManager
                 .beginTransaction()
                 .replace(android.R.id.content, RootPreferenceFragment())
                 .commit()
         }
+    }
+
+    private var _palette: ThemeColors? = null
+
+    override fun onResume() {
+        super.onResume()
+        // Re-apply if the theme changed (e.g. picked in a nested section).
+        val c = ThemeColors.forTheme(this, AppTheme.current(this))
+        if (_palette != c) applyPalette(c)
+    }
+
+    /** Overrides the night-only theme defaults with the selected palette. */
+    private fun applyPalette(c: ThemeColors) {
+        theme.setColor(R.attr.x3proBackground, c.bg)
+        theme.setColor(R.attr.x3proSurface, c.card)
+        theme.setColor(R.attr.x3proTextPrimary, c.text)
+        theme.setColor(R.attr.x3proTextSecondary, c.textLo)
+        theme.setColor(android.R.attr.textColorPrimary, c.text)
+        theme.setColor(android.R.attr.textColorSecondary, c.textLo)
+        theme.setColor(com.google.android.material.R.attr.colorPrimary, c.accent)
+        theme.setColor(com.google.android.material.R.attr.colorOnPrimary, c.onAccent)
+        // Switch thumbs / checked-state controls in pref rows.
+        theme.setColor(com.google.android.material.R.attr.colorSwitchThumb, c.text)
+        theme.setColor(com.google.android.material.R.attr.colorControlActivated, c.accent)
+        // Paint the window + bars with the palette (windowBackground attr is
+        // already resolved by super.onCreate, so set the drawable directly).
+        window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(c.bg))
+        window.navigationBarColor = c.bg
+        window.statusBarColor = c.bg
+        androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
+            .isAppearanceLightStatusBars = c.isLight
+        _palette = c
     }
 
     /** Opens a nested <PreferenceScreen> (e.g. "Advanced") as its own page, with Back returning to the main list. */
@@ -125,6 +163,17 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
             val d = resources.displayMetrics.density
             listView.setPadding((24 * d).toInt(), (24 * d).toInt(), (24 * d).toInt(), (16 * d).toInt())
             listView.clipToPadding = false
+            // Back button in the page header (NoActionBar theme). Only on
+            // nested screens; the root index has no parent to go back to.
+            val back = view.findViewById<android.widget.ImageButton>(R.id.pref_back)
+            if (back != null) {
+                back.visibility = if (arguments?.getString(PreferenceFragmentCompat.ARG_PREFERENCE_ROOT).isNullOrEmpty()) {
+                    android.view.View.GONE
+                } else {
+                    android.view.View.VISIBLE
+                }
+                back.setOnClickListener { activity?.onBackPressedDispatcher?.onBackPressed() }
+            }
         }
 
         override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {

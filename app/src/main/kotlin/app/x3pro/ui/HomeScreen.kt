@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.border
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -174,14 +175,16 @@ private fun DashboardStatusCard(snapshot: ConnectionSnapshot, onConnect: () -> U
     val savedCarName = remember(snapshot) { app.x3pro.settings.AppSettings.wirelessCar(context)?.name }
     val displayCar = snapshot.carName ?: savedCarName ?: stringResource(R.string.ui_status_your_car)
     // Hidden unlock for Settings > Advanced: 30 quick taps on the status card,
-    // like Android's developer options. Deliberately no ripple/feedback.
+    // like Android's developer options. No ripple, but a quiet progress toast
+    // at the halfway mark so the tap sequence is confirmable.
     val taps = remember { intArrayOf(0) }
     val lastTap = remember { longArrayOf(0L) }
+    val hintShown = remember { booleanArrayOf(false) }
     val noRipple = remember { MutableInteractionSource() }
     Card(
         modifier = Modifier.fillMaxWidth().clickable(interactionSource = noRipple, indication = null) {
             val now = android.os.SystemClock.elapsedRealtime()
-            taps[0] = if (now - lastTap[0] > TAP_GAP_MS) 1 else taps[0] + 1
+            if (now - lastTap[0] > TAP_GAP_MS) { taps[0] = 1; hintShown[0] = false } else taps[0]++
             lastTap[0] = now
             if (taps[0] >= UNLOCK_TAPS) {
                 taps[0] = 0
@@ -189,6 +192,9 @@ private fun DashboardStatusCard(snapshot: ConnectionSnapshot, onConnect: () -> U
                     app.x3pro.settings.SettingsActivity.setAdvancedUnlocked(context)
                     android.widget.Toast.makeText(context, R.string.set_advanced_unlocked, android.widget.Toast.LENGTH_SHORT).show()
                 }
+            } else if (taps[0] >= UNLOCK_TAPS / 2 && !hintShown[0]) {
+                hintShown[0] = true
+                android.widget.Toast.makeText(context, R.string.set_advanced_unlock_hint, android.widget.Toast.LENGTH_SHORT).show()
             }
         },
         shape = RoundedCornerShape(26.dp),
@@ -206,7 +212,23 @@ private fun DashboardStatusCard(snapshot: ConnectionSnapshot, onConnect: () -> U
                     Text(ui.title, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleLarge)
                     Text(ui.subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, maxLines = 2)
                 }
-                Box(Modifier.size(9.dp).clip(CircleShape).background(ui.color))
+                // Connected = filled dot, Ready = hollow ring: the state is not
+                // carried by color alone (the disconnected dot is onSurfaceVariant).
+                Box(
+                    Modifier.size(13.dp).clip(CircleShape).drawWithCache {
+                        onDrawWithContent {
+                            if (snapshot.phase == ConnectionPhase.STREAMING) {
+                                drawContent()
+                            } else {
+                                drawCircle(
+                                    color = ui.color,
+                                    radius = size.minDimension / 2f,
+                                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx()),
+                                )
+                            }
+                        }
+                    }.background(if (snapshot.phase == ConnectionPhase.STREAMING) ui.color else Color.Transparent),
+                )
             }
             Spacer(Modifier.height(18.dp))
             Row(

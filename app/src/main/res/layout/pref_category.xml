@@ -15,7 +15,7 @@
         android:paddingEnd="4dp"
         android:paddingBottom="8dp"
         android:textAlignment="viewStart"
-        android:textColor="@color/x3pro_text_secondary"
+        android:textColor="?attr/x3proTextSecondary"
         android:textSize="13sp"
         android:textStyle="bold" />
 </LinearLayout>

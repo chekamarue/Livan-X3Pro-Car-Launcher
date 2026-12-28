@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Settings screen (root_preferences.xml) categories -->
+    <string name="ui_back">رجوع</string>
     <string name="set_cat_video">الفيديو</string>
     <string name="set_cat_audio">الصوت</string>
     <string name="set_cat_android_auto">Android Auto</string>
@@ -252,6 +253,7 @@
     <string name="set_advanced_title">متقدم</string>
     <string name="set_advanced_summary">الفيديو، الصوت، Android Auto، الاتصال، التحديثات وتصحيح الأخطاء</string>
     <string name="set_advanced_unlocked">تم تفعيل الإعدادات المتقدمة</string>
+    <string name="set_advanced_unlock_hint">واصل الضغط — اقتربنا</string>
     <string name="set_direct_video_title">فيديو مباشر (تجريبي)</string>
     <string name="set_direct_video_summary">يرسل فيديو Android Auto مباشرة إلى السيارة بدون فك ترميزه وإعادة ترميزه: تأخير أقل وصورة أوضح. يملأ شاشة السيارة (لا تنطبق إعدادات الملاءمة/الملء والدقة). لا يظهر شريط الرجوع/الرئيسية داخل Android Auto: استخدم زر الرئيسية في السيارة. أوقفه إذا ظهرت صورة سوداء أو مشوهة.</string>
 </resources>

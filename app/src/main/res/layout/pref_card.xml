@@ -41,7 +41,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:textAlignment="viewStart"
-            android:textColor="@color/x3pro_text_primary"
+            android:textColor="?attr/x3proTextPrimary"
             android:textSize="17sp" />
 
         <TextView
@@ -51,7 +51,7 @@
             android:layout_marginTop="4dp"
             android:maxLines="10"
             android:textAlignment="viewStart"
-            android:textColor="@color/x3pro_text_secondary"
+            android:textColor="?attr/x3proTextSecondary"
             android:textSize="14sp" />
     </LinearLayout>
 

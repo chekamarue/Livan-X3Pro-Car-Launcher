@@ -9,6 +9,10 @@
     <string name="car_tile_podcast">Podcasts</string>
     <string name="car_tile_map">Carte</string>
     <string name="car_map_disabled">Le prototype de carte est désactivé — activez-le dans les réglages</string>
+    <string name="car_map_waiting_location">En attente du GPS…</string>
+    <string name="car_map_following">Suivi GPS</string>
+    <string name="car_map_location_permission">Autorisation de position requise</string>
+    <string name="car_map_location_off">Position désactivée</string>
 
     <!-- Home screen -->
     <string name="car_home_all_times">Tous les horaires  ›</string>

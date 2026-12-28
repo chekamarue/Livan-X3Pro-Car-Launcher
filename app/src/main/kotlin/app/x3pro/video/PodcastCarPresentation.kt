@@ -255,15 +255,10 @@ fun buildPodcastContent(context: Context): RadioContent {
     var showShows: (PodcastCategory) -> Unit = {}
     var showEpisodes: (PodcastDirectoryItem) -> Unit = {}
 
-    /** All-shows row: one cached "podcast" search for the active language. */
-    fun showAllShows() {
-        onBack = { showRoot() }
-        header.text = context.getString(R.string.car_podcast_title)
-        setStatus(context.getString(R.string.car_podcast_loading_shows))
-        loadShows("podcast")
-    }
-
     fun toRow(it: PodcastDirectoryItem) = Row(it.title, it.author.ifBlank { null }, it.artworkUrl) { showEpisodes(it) }
+    fun showItems(items: List<PodcastDirectoryItem>) {
+        render(items.map { toRow(it) })
+    }
     fun loadShows(term: String) {
         Thread {
             val items = runCatching { PodcastLibrary.discover(context, term) }.getOrDefault(emptyList())
@@ -273,8 +268,13 @@ fun buildPodcastContent(context: Context): RadioContent {
             }
         }.start()
     }
-    fun showItems(items: List<PodcastDirectoryItem>) {
-        render(items.map { toRow(it) })
+
+    /** All-shows row: one cached "podcast" search for the active language. */
+    fun showAllShows() {
+        onBack = { showRoot() }
+        header.text = context.getString(R.string.car_podcast_title)
+        setStatus(context.getString(R.string.car_podcast_loading_shows))
+        loadShows("podcast")
     }
     fun renderFeed(feed: PodcastFeed) {
         feedImage = feed.imageUrl

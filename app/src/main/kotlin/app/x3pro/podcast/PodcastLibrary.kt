@@ -52,7 +52,7 @@ object PodcastLibrary {
         val now = System.currentTimeMillis()
         val cached = p.getString(key, null)
         if (cached != null && now - p.getLong("${key}_time", 0) < DAY_MS) return decodeItems(cached)
-        return runCatching { fetchDiscover(term) }.onSuccess {
+        return runCatching { fetchDiscover(context, term) }.onSuccess {
             p.edit().putString(key, encodeItems(it)).putLong("${key}_time", now).apply()
         }.getOrElse { cached?.let(::decodeItems).orEmpty() }
     }
@@ -61,7 +61,7 @@ object PodcastLibrary {
      * Apple Podcasts search, no feed validation. The car renders whatever comes
      * back and the subscription ([select]) keeps the chosen feed.
      */
-    private fun fetchDiscover(term: String): List<PodcastDirectoryItem> {
+    private fun fetchDiscover(context: Context, term: String): List<PodcastDirectoryItem> {
         val lang = PodcastSearchLanguages.find(AppSettings.podcastSearchLanguage(context))
         val encoded = URLEncoder.encode(term, "UTF-8")
         val json = HttpGet.text(

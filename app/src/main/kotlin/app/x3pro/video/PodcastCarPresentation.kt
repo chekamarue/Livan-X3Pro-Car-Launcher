@@ -263,6 +263,7 @@ fun buildPodcastContent(context: Context): RadioContent {
         loadShows("podcast")
     }
 
+    fun toRow(it: PodcastDirectoryItem) = Row(it.title, it.author.ifBlank { null }, it.artworkUrl) { showEpisodes(it) }
     fun loadShows(term: String) {
         Thread {
             val items = runCatching { PodcastLibrary.discover(context, term) }.getOrDefault(emptyList())
@@ -272,13 +273,34 @@ fun buildPodcastContent(context: Context): RadioContent {
             }
         }.start()
     }
+    fun showItems(items: List<PodcastDirectoryItem>) {
+        render(items.map { toRow(it) })
+    }
+    fun renderFeed(feed: PodcastFeed) {
+        feedImage = feed.imageUrl
+        episodes = feed.episodes
+        when {
+            episodes.isEmpty() -> setStatus(context.getString(R.string.car_podcast_no_episodes))
+            else -> {
+                renderEpisodes()
+                // Resume the last episode only on first entry (no feed loaded
+                // yet); navigating between shows must not auto-play anything.
+                if (!resumed) {
+                    resumed = true
+                    val lastUrl = prefs.getString("last_url", null)
+                    val lastPos = prefs.getLong("last_pos", 0L)
+                    episodes.firstOrNull { it.audioUrl == lastUrl }?.let { play(it, lastPos) }
+                }
+            }
+        }
+    }
 
     fun renderRoot() {
         val rows = mutableListOf<Row>()
         val saved = PodcastLibrary.saved(context)
         if (saved.isNotEmpty()) {
             rows.add(Row(context.getString(R.string.car_podcast_subscribed_header), null, "", header = true))
-            rows.addAll(saved.map { it.toRow() })
+            rows.addAll(saved.map { toRow(it) })
         }
         val categories = PodcastCategories.forLanguage(AppSettings.podcastSearchLanguage(context))
         rows.add(Row(context.getString(R.string.car_podcast_categories_header), null, "", header = true))
@@ -286,12 +308,6 @@ fun buildPodcastContent(context: Context): RadioContent {
         rows.add(Row(context.getString(R.string.car_podcast_all_shows), null, "") { showAllShows() })
         render(rows)
     }
-
-    fun showItems(items: List<PodcastDirectoryItem>) {
-        render(items.map { it.toRow() })
-    }
-
-    fun PodcastDirectoryItem.toRow() = Row(title, author.ifBlank { null }, artworkUrl) { showEpisodes(this) }
 
     showRoot = {
         onBack = null
@@ -316,25 +332,6 @@ fun buildPodcastContent(context: Context): RadioContent {
                     .onFailure { setStatus(context.getString(R.string.car_podcast_load_failed, it.message ?: "")) }
             }
         }.start()
-    }
-
-    fun renderFeed(feed: PodcastFeed) {
-        feedImage = feed.imageUrl
-        episodes = feed.episodes
-        when {
-            episodes.isEmpty() -> setStatus(context.getString(R.string.car_podcast_no_episodes))
-            else -> {
-                renderEpisodes()
-                // Resume the last episode only on first entry (no feed loaded
-                // yet); navigating between shows must not auto-play anything.
-                if (!resumed) {
-                    resumed = true
-                    val lastUrl = prefs.getString("last_url", null)
-                    val lastPos = prefs.getLong("last_pos", 0L)
-                    episodes.firstOrNull { it.audioUrl == lastUrl }?.let { play(it, lastPos) }
-                }
-            }
-        }
     }
 
     showRoot()

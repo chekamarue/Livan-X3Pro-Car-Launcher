@@ -72,10 +72,50 @@ class DestinationPickerActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION), 9)
+        val granted = checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED ||
+            checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (!granted) {
+            requestPermissions(
+                arrayOf(
+                    android.Manifest.permission.ACCESS_FINE_LOCATION,
+                    android.Manifest.permission.ACCESS_COARSE_LOCATION,
+                ),
+                9,
+            )
         }
         setContent { X3ProTheme { DestinationPickerScreen(::search, ::pick, query, results, loading, routing, message, onQueryChange = { query = it }, onBack = { finish() }) } }
+    }
+
+    /** Last-known fix, else one fresh GPS/network update (up to 10 s). Null when none. */
+    private fun currentLocation(): android.location.Location? {
+        app.x3pro.video.LocationProvider.lastLocation(this)?.let { return it }
+        if (checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) !=
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) return null
+        val lm = getSystemService(android.location.LocationManager::class.java) ?: return null
+        val latch = java.util.concurrent.CountDownLatch(1)
+        var fix: android.location.Location? = null
+        val listener = object : android.location.LocationListener {
+            override fun onLocationChanged(location: android.location.Location) {
+                fix = location
+                latch.countDown()
+            }
+        }
+        return try {
+            val provider = lm.getProviders(true).firstOrNull {
+                it == android.location.LocationManager.GPS_PROVIDER ||
+                    it == android.location.LocationManager.NETWORK_PROVIDER
+            } ?: return null
+            lm.requestLocationUpdates(provider, 0L, 0f, listener)
+            latch.await(10, java.util.concurrent.TimeUnit.SECONDS)
+            fix
+        } catch (e: SecurityException) {
+            null
+        } finally {
+            runCatching { lm.removeUpdates(listener) }
+        }
     }
 
     private fun search() {
@@ -122,7 +162,7 @@ class DestinationPickerActivity : ComponentActivity() {
         val generation = pickGeneration.incrementAndGet()
         thread(name = "map-route") {
             val r = runCatching {
-                val fix = app.x3pro.video.LocationProvider.lastLocation(this)
+                val fix = currentLocation()
                     ?: error(getString(R.string.ui_destination_no_location))
                 ValhallaRoute.fetch(
                     Point.fromLngLat(fix.longitude, fix.latitude),

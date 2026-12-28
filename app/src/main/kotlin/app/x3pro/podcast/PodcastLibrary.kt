@@ -1,17 +1,19 @@
 package app.x3pro.podcast
 
 import android.content.Context
+import app.x3pro.settings.AppSettings
 import androidx.preference.PreferenceManager
-import app.x3pro.net.HttpGet
-import org.json.JSONArray
-import org.json.JSONObject
-import java.net.URLEncoder
 
+/**
+ * Discovery (Apple Podcasts Search API) + subscription storage. The car's
+ * podcast screen and the phone-side language selector share this: the search
+ * language/country comes from [AppSettings.podcastSearchLanguage], and the
+ * chosen subscription ([select]) sets the feed the car player streams.
+ */
 object PodcastLibrary {
     private const val KEY_ITEMS = "podcast_library_items"
     private const val KEY_DISCOVERY_PREFIX = "podcast_discovery_"
     private const val DAY_MS = 24L * 60 * 60 * 1000
-    private const val SIX_HOURS_MS = 6L * 60 * 60 * 1000
 
     private val defaults = emptyList<PodcastDirectoryItem>()
 
@@ -35,53 +37,44 @@ object PodcastLibrary {
 
     fun selectedUrl(context: Context): String = prefs(context).getString("podcast_feed_url", "").orEmpty()
 
-    fun category(context: Context, category: PodcastCategory): List<PodcastDirectoryItem> = cachedDiscover(context, category.term)
+    /** Discovery for the car screen: cached per search language, never validates feeds (fast). */
+    fun discover(context: Context): List<PodcastDirectoryItem> = cachedDiscover(context, "podcast")
 
-    fun search(context: Context, term: String, limit: Int = 50): List<PodcastDirectoryItem> = discover(context, term, limit)
-
-    fun popular(context: Context): List<PodcastDirectoryItem> = cachedDiscover(context, "podcast francais populaire")
-
-    fun newShows(context: Context): List<PodcastDirectoryItem> = cachedDiscover(context, "nouveau podcast francais")
-
-    fun latestEpisodes(context: Context): List<Episode> = saved(context).take(8).flatMap { item ->
-        val feed = runCatching { refreshFeed(context, item.feedUrl) }.getOrNull() ?: return@flatMap emptyList()
-        feed.episodes.take(3)
-    }.take(20)
+    fun discover(context: Context, term: String): List<PodcastDirectoryItem> = cachedDiscover(context, term)
 
     private fun cachedDiscover(context: Context, term: String): List<PodcastDirectoryItem> {
         val p = prefs(context)
-        val key = KEY_DISCOVERY_PREFIX + term
+        val key = KEY_DISCOVERY_PREFIX + langTag(context) + ":" + term
         val now = System.currentTimeMillis()
         val cached = p.getString(key, null)
         if (cached != null && now - p.getLong("${key}_time", 0) < DAY_MS) return decodeItems(cached)
-        return runCatching { discover(context, term) }.onSuccess {
+        return runCatching { fetchDiscover(term) }.onSuccess {
             p.edit().putString(key, encodeItems(it)).putLong("${key}_time", now).apply()
         }.getOrElse { cached?.let(::decodeItems).orEmpty() }
     }
 
-    private fun discover(context: Context, term: String, limit: Int = 50): List<PodcastDirectoryItem> {
+    /**
+     * Apple Podcasts search, no feed validation. The car renders whatever comes
+     * back and the subscription ([select]) keeps the chosen feed.
+     */
+    private fun fetchDiscover(term: String): List<PodcastDirectoryItem> {
+        val lang = PodcastSearchLanguages.find(AppSettings.podcastSearchLanguage(context))
         val encoded = URLEncoder.encode(term, "UTF-8")
         val json = HttpGet.text(
-            "https://itunes.apple.com/search?term=$encoded&media=podcast&entity=podcast&country=fr&limit=$limit",
+            "https://itunes.apple.com/search?term=$encoded&media=podcast&entity=podcast&country=${lang.country}&limit=50",
             connectMs = 8_000,
             readMs = 12_000,
             maxBytes = 512 * 1024,
             accept = "application/json",
             followRedirects = true,
         )
-        return ItunesPodcastParser.parse(json).mapNotNull { item ->
-            val feed = runCatching { refreshFeed(context, item.feedUrl, maxAgeMs = SIX_HOURS_MS) }.getOrNull() ?: return@mapNotNull null
-            item.takeIf {
-                feed.episodes.isNotEmpty() && FrenchPodcastLanguage.accept(feed.language, item.title, item.author, item.description, feed.title, feed.description)
-            }
-        }
+        return ItunesPodcastParser.parse(json)
     }
-
-    private fun refreshFeed(context: Context, url: String, maxAgeMs: Long = SIX_HOURS_MS): PodcastFeed =
-        RssParser.parse(PodcastFeedCache.text(context, url, maxAgeMs))
 
     // iTunes Search has no page token/offset for podcasts; repeat category refreshes are cached for 24h.
     private fun prefs(context: Context) = PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
+
+    private fun langTag(context: Context): String = PodcastSearchLanguages.find(AppSettings.podcastSearchLanguage(context)).code
 
     private fun decodeItems(json: String): List<PodcastDirectoryItem> = runCatching {
         val arr = JSONArray(json)

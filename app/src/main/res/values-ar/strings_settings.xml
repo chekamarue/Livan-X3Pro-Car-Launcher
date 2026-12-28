@@ -17,8 +17,8 @@
     <string name="set_cat_youtube">YouTube</string>
     <string name="set_cat_iptv">IPTV</string>
     <string name="set_cat_podcast">البودكاست</string>
-    <string name="set_podcast_discovery_title">اكتشاف بودكاست فرنسي</string>
-    <string name="set_podcast_discovery_summary">ابحث في Apple Podcasts France وتصفح التصنيفات واختر خلاصة مشغل السيارة</string>
+    <string name="set_podcast_discovery_title">لغة البحث عن البودكاست</string>
+    <string name="set_podcast_discovery_summary">اختر متجر Apple Podcasts الذي يبحث فيه كتالوج بودكاست السيارة</string>
     <string name="set_podcast_feed_title">رابط خلاصة البودكاست (RSS)</string>
     <string name="set_podcast_feed_summary">خلاصة RSS المحددة لمشغل البودكاست في السيارة</string>
     <string name="set_cat_map">الخريطة</string>
@@ -171,18 +171,13 @@
 
     <string name="set_network_error">خطأ في الشبكة</string>
 
-    <string name="podcast_discovery_title">بودكاست فرنسي</string>
-    <string name="podcast_search">بحث</string>
-    <string name="podcast_search_button">بحث</string>
-    <string name="podcast_new">الجديد</string>
-    <string name="podcast_popular">الأكثر شعبية</string>
-    <string name="podcast_latest_episodes">أحدث الحلقات</string>
-    <string name="podcast_categories">التصنيفات</string>
-    <string name="podcast_saved">الاشتراكات</string>
-    <string name="podcast_subscribe">اشتراك</string>
+    <string name="podcast_language_title">لغة البحث</string>
+    <string name="podcast_language_hint">اختر متجر Apple Podcasts الذي يبحث فيه كتالوج السيارة. يتم الاشتراك من شاشة السيارة.</string>
+    <string name="podcast_language_country">الدولة: %1$s</string>
+    <string name="podcast_language_car_hint">تتصفح شاشة بودكاست السيارة التصنيفات والبرامج والحلقات بهذه اللغة.</string>
+    <string name="podcast_language_done">تم</string>
+    <string name="podcast_language_saved">تم حفظ لغة البحث</string>
     <string name="podcast_selected">محدد</string>
-    <string name="podcast_subscribed">تم اختيار البودكاست للسيارة</string>
-    <string name="podcast_loading">جارٍ تحميل البودكاست…</string>
 
     <string name="set_method_makkah">أم القرى (مكة المكرمة)</string>
     <string name="set_method_mwl">رابطة العالم الإسلامي</string>

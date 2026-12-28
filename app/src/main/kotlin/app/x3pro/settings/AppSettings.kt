@@ -194,6 +194,14 @@ object AppSettings {
     fun podcastFeedUrl(context: Context): String =
         prefs(context).getString("podcast_feed_url", "").orEmpty().trim()
 
+    /** Language used for Apple Podcasts discovery in the car catalogue (see PodcastSearchLanguages). */
+    fun podcastSearchLanguage(context: Context): String =
+        prefs(context).getString("podcast_search_language", "fr").orEmpty().trim().ifBlank { "fr" }
+
+    fun setPodcastSearchLanguage(context: Context, code: String) {
+        prefs(context).edit().putString("podcast_search_language", code).apply()
+    }
+
     /** MapLibre prototype (WS-D): off by default; no routing, static map only. */
     fun mapPrototypeEnabled(context: Context): Boolean =
         prefs(context).getBoolean("map_prototype_enabled", false)

@@ -1,8 +1,6 @@
 package app.x3pro.podcast
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PodcastDirectoryTest {
@@ -18,9 +16,14 @@ class PodcastDirectoryTest {
         assertEquals(listOf("News", "History"), items.single().categories)
     }
 
-    @Test fun validatesFrenchConservatively() {
-        assertTrue(FrenchPodcastLanguage.accept("fr-FR", "anything"))
-        assertTrue(FrenchPodcastLanguage.accept(null, "Actualité politique en France et société"))
-        assertFalse(FrenchPodcastLanguage.accept("en", "Daily news from London"))
+    @Test fun frenchSearchLanguageMapsToFranceCountry() {
+        assertEquals("FR", PodcastSearchLanguages.find("fr").country)
+        assertEquals("US", PodcastSearchLanguages.find("en").country)
+        assertEquals("SA", PodcastSearchLanguages.find("ar").country)
+    }
+
+    @Test fun unknownLanguageFallsBackToFrench() {
+        assertEquals("fr", PodcastSearchLanguages.find("de").code)
+        assertEquals("fr", PodcastSearchLanguages.find("").code)
     }
 }

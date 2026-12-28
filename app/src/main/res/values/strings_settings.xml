@@ -17,8 +17,8 @@
     <string name="set_cat_youtube">YouTube</string>
     <string name="set_cat_iptv">IPTV</string>
     <string name="set_cat_podcast">Podcasts</string>
-    <string name="set_podcast_discovery_title">French podcast discovery</string>
-    <string name="set_podcast_discovery_summary">Search Apple Podcasts France, browse categories, and choose the car podcast feed</string>
+    <string name="set_podcast_discovery_title">Podcast search language</string>
+    <string name="set_podcast_discovery_summary">Pick the Apple Podcasts store the car podcast catalogue is searched in</string>
     <string name="set_podcast_feed_title">Podcast feed URL (RSS)</string>
     <string name="set_podcast_feed_summary">Selected RSS feed used by the car podcast player</string>
     <string name="set_cat_map">Map</string>
@@ -171,18 +171,13 @@
 
     <string name="set_network_error">network error</string>
 
-    <string name="podcast_discovery_title">Podcasts français</string>
-    <string name="podcast_search">Recherche</string>
-    <string name="podcast_search_button">Search</string>
-    <string name="podcast_new">Nouveautés</string>
-    <string name="podcast_popular">Populaires</string>
-    <string name="podcast_latest_episodes">Derniers épisodes</string>
-    <string name="podcast_categories">Categories</string>
-    <string name="podcast_saved">Subscribed</string>
-    <string name="podcast_subscribe">Subscribe</string>
+    <string name="podcast_language_title">Search language</string>
+    <string name="podcast_language_hint">Choose the Apple Podcasts store the car catalogue is searched in. Subscribing happens on the car screen.</string>
+    <string name="podcast_language_country">Country: %1$s</string>
+    <string name="podcast_language_car_hint">The car podcast screen browses categories, shows and episodes with this language.</string>
+    <string name="podcast_language_done">Done</string>
+    <string name="podcast_language_saved">Search language saved</string>
     <string name="podcast_selected">Selected</string>
-    <string name="podcast_subscribed">Podcast selected for the car</string>
-    <string name="podcast_loading">Loading podcasts…</string>
 
     <string name="set_method_makkah">Umm al-Qura (Makkah)</string>
     <string name="set_method_mwl">Muslim World League</string>

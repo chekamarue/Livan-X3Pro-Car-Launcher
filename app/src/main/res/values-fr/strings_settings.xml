@@ -17,8 +17,8 @@
     <string name="set_cat_youtube">YouTube</string>
     <string name="set_cat_iptv">IPTV</string>
     <string name="set_cat_podcast">Podcasts</string>
-    <string name="set_podcast_discovery_title">Découverte de podcasts français</string>
-    <string name="set_podcast_discovery_summary">Rechercher Apple Podcasts France, parcourir les catégories et choisir le flux de la voiture</string>
+    <string name="set_podcast_discovery_title">Langue de recherche podcast</string>
+    <string name="set_podcast_discovery_summary">Choisir le magasin Apple Podcasts dans lequel le catalogue podcast de la voiture est cherché</string>
     <string name="set_podcast_feed_title">URL du flux podcast (RSS)</string>
     <string name="set_podcast_feed_summary">Flux RSS sélectionné pour le lecteur podcast de la voiture</string>
     <string name="set_cat_map">Carte</string>
@@ -171,18 +171,13 @@
 
     <string name="set_network_error">erreur réseau</string>
 
-    <string name="podcast_discovery_title">Podcasts français</string>
-    <string name="podcast_search">Recherche</string>
-    <string name="podcast_search_button">Rechercher</string>
-    <string name="podcast_new">Nouveautés</string>
-    <string name="podcast_popular">Populaires</string>
-    <string name="podcast_latest_episodes">Derniers épisodes</string>
-    <string name="podcast_categories">Catégories</string>
-    <string name="podcast_saved">Abonnements</string>
-    <string name="podcast_subscribe">S’abonner</string>
+    <string name="podcast_language_title">Langue de recherche</string>
+    <string name="podcast_language_hint">Choisissez le magasin Apple Podcasts dans lequel le catalogue de la voiture est cherché. L\'abonnement se fait sur l\'écran de la voiture.</string>
+    <string name="podcast_language_country">Pays : %1$s</string>
+    <string name="podcast_language_car_hint">L\'écran podcast de la voiture parcourt catégories, émissions et épisodes dans cette langue.</string>
+    <string name="podcast_language_done">Terminé</string>
+    <string name="podcast_language_saved">Langue de recherche enregistrée</string>
     <string name="podcast_selected">Sélectionné</string>
-    <string name="podcast_subscribed">Podcast sélectionné pour la voiture</string>
-    <string name="podcast_loading">Chargement des podcasts…</string>
 
     <string name="set_method_makkah">Umm al-Qura (La Mecque)</string>
     <string name="set_method_mwl">Ligue islamique mondiale</string>

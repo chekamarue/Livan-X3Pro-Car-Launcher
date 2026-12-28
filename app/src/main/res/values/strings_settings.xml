@@ -17,8 +17,10 @@
     <string name="set_cat_youtube">YouTube</string>
     <string name="set_cat_iptv">IPTV</string>
     <string name="set_cat_podcast">Podcasts</string>
+    <string name="set_podcast_discovery_title">French podcast discovery</string>
+    <string name="set_podcast_discovery_summary">Search Apple Podcasts France, browse categories, and choose the car podcast feed</string>
     <string name="set_podcast_feed_title">Podcast feed URL (RSS)</string>
-    <string name="set_podcast_feed_summary">User-provided RSS feed; Livan does not provide podcasts</string>
+    <string name="set_podcast_feed_summary">Selected RSS feed used by the car podcast player</string>
     <string name="set_cat_map">Map</string>
     <string name="set_map_prototype_title">Map prototype (MapLibre)</string>
     <string name="set_map_prototype_summary">Experimental static map only — no routing. Requires network + location permission</string>
@@ -169,6 +171,18 @@
 
     <string name="set_network_error">network error</string>
 
+    <string name="podcast_discovery_title">Podcasts français</string>
+    <string name="podcast_search">Recherche</string>
+    <string name="podcast_search_button">Search</string>
+    <string name="podcast_new">Nouveautés</string>
+    <string name="podcast_popular">Populaires</string>
+    <string name="podcast_latest_episodes">Derniers épisodes</string>
+    <string name="podcast_categories">Categories</string>
+    <string name="podcast_saved">Subscribed</string>
+    <string name="podcast_subscribe">Subscribe</string>
+    <string name="podcast_selected">Selected</string>
+    <string name="podcast_subscribed">Podcast selected for the car</string>
+    <string name="podcast_loading">Loading podcasts…</string>
 
     <string name="set_method_makkah">Umm al-Qura (Makkah)</string>
     <string name="set_method_mwl">Muslim World League</string>

@@ -123,6 +123,11 @@
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
             android:exported="false" />
 
+        <activity
+            android:name=".podcast.PodcastDiscoveryActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:exported="false" />
+
 
         <activity
             android:name=".aa.AaPreviewActivity"

@@ -19,4 +19,5 @@ data class PodcastFeed(
     val description: String,
     val imageUrl: String,
     val episodes: List<Episode>,
+    val language: String = "",
 )

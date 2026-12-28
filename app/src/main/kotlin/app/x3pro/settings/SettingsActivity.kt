@@ -274,6 +274,10 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                     true
                 }
             }
+            findPreference<Preference>("podcast_discovery")?.setOnPreferenceClickListener {
+                startActivity(Intent(requireContext(), app.x3pro.podcast.PodcastDiscoveryActivity::class.java))
+                true
+            }
             findPreference<Preference>("podcast_feed_url")?.setOnPreferenceChangeListener { _, _ ->
                 app.x3pro.podcast.PodcastRepository.clear()
                 true

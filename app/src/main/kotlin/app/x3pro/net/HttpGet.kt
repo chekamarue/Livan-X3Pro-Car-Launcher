@@ -16,6 +16,7 @@ import java.net.URL
  * nothing here is main-thread-safe.
  */
 internal object HttpGet {
+    data class TextResponse(val code: Int, val body: String, val etag: String?, val lastModified: String?)
 
     /** [maxBytes] caps the response size; throws [IOException] past it. */
     fun bytes(url: String, connectMs: Int, readMs: Int, maxBytes: Int, accept: String? = "application/json", followRedirects: Boolean = false, headers: Map<String, String> = emptyMap()): ByteArray =
@@ -25,8 +26,25 @@ internal object HttpGet {
     fun text(url: String, connectMs: Int, readMs: Int, maxBytes: Int, accept: String? = "application/json", followRedirects: Boolean = false, headers: Map<String, String> = emptyMap()): String =
         String(bytes(url, connectMs, readMs, maxBytes, accept, followRedirects, headers), Charsets.UTF_8)
 
+    fun textResponse(url: String, connectMs: Int, readMs: Int, maxBytes: Int, accept: String? = "application/json", followRedirects: Boolean = false, headers: Map<String, String> = emptyMap()): TextResponse =
+        openAny(url, connectMs, readMs, accept, followRedirects, headers) { conn ->
+            val code = conn.responseCode
+            when {
+                code == HttpURLConnection.HTTP_NOT_MODIFIED -> TextResponse(code, "", conn.getHeaderField("ETag"), conn.getHeaderField("Last-Modified"))
+                code in 200..299 -> TextResponse(code, String(readCapped(conn, maxBytes), Charsets.UTF_8), conn.getHeaderField("ETag"), conn.getHeaderField("Last-Modified"))
+                else -> TextResponse(code, "", conn.getHeaderField("ETag"), conn.getHeaderField("Last-Modified"))
+            }
+        }
+
     /** GETs [url]; on success passes the connection to [onOpen] and returns its result. */
-    inline fun <T> open(url: String, connectMs: Int, readMs: Int, accept: String? = null, followRedirects: Boolean = false, headers: Map<String, String> = emptyMap(), onOpen: (HttpURLConnection) -> T): T {
+    inline fun <T> open(url: String, connectMs: Int, readMs: Int, accept: String? = null, followRedirects: Boolean = false, headers: Map<String, String> = emptyMap(), onOpen: (HttpURLConnection) -> T): T =
+        openAny(url, connectMs, readMs, accept, followRedirects, headers) { conn ->
+            if (conn.responseCode !in 200..299) throw IOException("HTTP ${conn.responseCode} for $url")
+            onOpen(conn)
+        }
+
+    /** Same plumbing as [open], but lets callers handle non-2xx responses such as 304. */
+    inline fun <T> openAny(url: String, connectMs: Int, readMs: Int, accept: String? = null, followRedirects: Boolean = false, headers: Map<String, String> = emptyMap(), onOpen: (HttpURLConnection) -> T): T {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = connectMs
             readTimeout = readMs
@@ -37,7 +55,6 @@ internal object HttpGet {
             headers.forEach { (k, v) -> setRequestProperty(k, v) }
         }
         try {
-            if (conn.responseCode !in 200..299) throw IOException("HTTP ${conn.responseCode} for $url")
             return onOpen(conn)
         } finally {
             conn.disconnect()

@@ -13,6 +13,7 @@ class RssParserTest {
                 <title>Test Show</title>
                 <description>About the show</description>
                 <image><url>https://example.com/cover.png</url></image>
+                <language>fr-FR</language>
                 <item>
                   <title>Episode One</title>
                   <description><![CDATA[First <b>episode</b>]]></description>
@@ -29,6 +30,7 @@ class RssParserTest {
         )
         assertEquals("Test Show", feed.title)
         assertEquals("https://example.com/cover.png", feed.imageUrl)
+        assertEquals("fr-FR", feed.language)
         assertEquals(1, feed.episodes.size)
         val ep = feed.episodes.single()
         assertEquals("Episode One", ep.title)

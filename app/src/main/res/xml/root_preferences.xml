@@ -170,6 +170,10 @@
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/set_cat_podcast">
+        <Preference
+            android:key="podcast_discovery"
+            android:title="@string/set_podcast_discovery_title"
+            android:summary="@string/set_podcast_discovery_summary" />
         <EditTextPreference
             android:key="podcast_feed_url"
             android:title="@string/set_podcast_feed_title"

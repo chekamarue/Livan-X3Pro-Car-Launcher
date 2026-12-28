@@ -24,6 +24,7 @@ object RssParser {
         private var channelTitle = ""
         private var channelDesc = ""
         private var channelImage = ""
+        private var channelLanguage = ""
         private var inChannel = false
         private var inItem = false
         private var inImage = false
@@ -73,6 +74,7 @@ object RssParser {
                     inChannel && !inImage -> channelTitle = value
                 }
                 "description" -> if (inItem) desc = value else if (inChannel) channelDesc = value
+                "language" -> if (inChannel && !inItem) channelLanguage = value
                 "pubdate" -> if (inItem) pubDate = value
                 "duration", "itunes:duration" -> if (inItem) duration = value
                 "url" -> if (inImage) channelImage = value
@@ -80,6 +82,6 @@ object RssParser {
             currentTag = null
         }
 
-        fun feed() = PodcastFeed(channelTitle, channelDesc, channelImage, episodes)
+        fun feed() = PodcastFeed(channelTitle, channelDesc, channelImage, episodes, channelLanguage)
     }
 }

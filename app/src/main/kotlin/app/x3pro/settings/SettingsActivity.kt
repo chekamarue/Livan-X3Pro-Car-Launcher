@@ -69,8 +69,7 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
         theme.setColor(android.R.attr.textColorSecondary, c.textLo)
         theme.setColor(com.google.android.material.R.attr.colorPrimary, c.accent)
         theme.setColor(com.google.android.material.R.attr.colorOnPrimary, c.onAccent)
-        // Switch thumbs / checked-state controls in pref rows.
-        theme.setColor(com.google.android.material.R.attr.colorSwitchThumb, c.text)
+        // Checked-state controls (switches) in pref rows.
         theme.setColor(com.google.android.material.R.attr.colorControlActivated, c.accent)
         // Paint the window + bars with the palette (windowBackground attr is
         // already resolved by super.onCreate, so set the drawable directly).

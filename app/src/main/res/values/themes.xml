@@ -25,7 +25,6 @@
         <item name="x3proSurface">@color/x3pro_surface</item>
         <item name="x3proTextPrimary">@color/x3pro_text_primary</item>
         <item name="x3proTextSecondary">@color/x3pro_text_secondary</item>
-        <item name="colorSwitchThumb">@color/x3pro_primary</item>
         <item name="colorControlActivated">@color/x3pro_primary</item>
         <item name="preferenceTheme">@style/X3Pro.PreferenceTheme</item>
     </style>

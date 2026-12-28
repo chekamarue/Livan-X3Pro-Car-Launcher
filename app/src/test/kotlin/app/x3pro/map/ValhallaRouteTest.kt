@@ -1,0 +1,64 @@
+package app.x3pro.map
+
+import com.mapbox.geojson.Point
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * Stage-2 route preview: the Valhalla request body and the response parse are
+ * the only parts with logic worth testing offline; the fetch itself is a
+ * plain POST the car run verifies.
+ */
+class ValhallaRouteTest {
+
+    @Test
+    fun `request body has the osrm shape and both break locations`() {
+        val body = JSONObject(
+            ValhallaRoute.requestBody(
+                Point.fromLngLat(2.3522, 48.8566),
+                Point.fromLngLat(2.2950, 48.8738),
+            ),
+        )
+        assertEquals("osrm", body.getString("format"))
+        assertEquals("polyline6", body.getString("shape_format"))
+        assertEquals("auto", body.getString("costing"))
+        val locations = body.getJSONArray("locations")
+        assertEquals(2, locations.length())
+        assertEquals("break", locations.getJSONObject(0).getString("type"))
+        assertEquals("break", locations.getJSONObject(1).getString("type"))
+        assertEquals(2.3522, locations.getJSONObject(0).getDouble("lon"), 1e-9)
+        assertEquals(48.8566, locations.getJSONObject(0).getDouble("lat"), 1e-9)
+        assertEquals(2.2950, locations.getJSONObject(1).getDouble("lon"), 1e-9)
+        assertEquals(48.8738, locations.getJSONObject(1).getDouble("lat"), 1e-9)
+    }
+
+    @Test
+    fun `parses the first leg summary and polyline6 geometry`() {
+        // Paris 2.3522/48.8566 -> 2.2950/48.8738 encoded with the MapLibre polyline6 spec.
+        val response = JSONObject()
+            .put("trip", org.json.JSONArray().put(
+                JSONObject().put("legs", org.json.JSONArray().put(
+                    JSONObject()
+                        .put("shape", "o`~d|AocqnC_r`@~unB")
+                        .put("summary", JSONObject().put("length", 6543.2).put("time", 721.5)),
+                )),
+            ))
+        val route = ValhallaRoute.parseRoute(response, Point.fromLngLat(2.2950, 48.8738))
+        assertEquals(6543.2, route.distanceMeters, 1e-6)
+        assertEquals(721.5, route.durationSeconds, 1e-6)
+        val coords = route.geometry.coordinates()
+        assertEquals(2, coords.size)
+        assertEquals(2.3522, coords[0].longitude(), 1e-5)
+        assertEquals(48.8566, coords[0].latitude(), 1e-5)
+        assertEquals(2.2950, coords[1].longitude(), 1e-5)
+        assertEquals(48.8738, coords[1].latitude(), 1e-5)
+    }
+
+    @Test
+    fun `throws when the server returns no route`() {
+        val r = runCatching { ValhallaRoute.parseRoute(JSONObject(), Point.fromLngLat(0.0, 0.0)) }
+        assertTrue(r.isFailure)
+    }
+}

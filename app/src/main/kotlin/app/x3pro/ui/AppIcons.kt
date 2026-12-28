@@ -32,6 +32,12 @@ val IconCar: ImageVector = materialIcon(
         "M5,11l1.5,-4.5h11L19,11H5z",
 )
 
+val IconLocation: ImageVector = materialIcon(
+    "Place",
+    "M12,2C8.13,2 5,5.13 5,9c0,5.25 7,13 7,13s7,-7.75 7,-13c0,-3.87 -3.13,-7 -7,-7z" +
+        "m0,9.5c-1.38,0 -2.5,-1.12 -2.5,-2.5s1.12,-2.5 2.5,-2.5 2.5,1.12 2.5,2.5 -1.12,2.5 -2.5,2.5z",
+)
+
 val IconDiagnostics: ImageVector = materialIcon(
     "Diagnostics",
     "M19,3H5c-1.1,0 -2,0.9 -2,2v14c0,1.1 0.9,2 2,2h14c1.1,0 2,-0.9 2,-2V5c0,-1.1 -0.9,-2 -2,-2z" +

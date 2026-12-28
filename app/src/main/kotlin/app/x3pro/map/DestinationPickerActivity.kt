@@ -1,0 +1,220 @@
+package app.x3pro.map
+
+import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import app.x3pro.R
+import app.x3pro.net.HttpGet
+import app.x3pro.ui.IconArrowBack
+import app.x3pro.ui.theme.X3ProTheme
+import com.mapbox.geojson.Point
+import org.json.JSONArray
+import java.net.URLEncoder
+import kotlin.concurrent.thread
+
+/**
+ * Phone-side destination entry for the car map (stage 2): search a place via
+ * the free Nominatim demo endpoint (no key, rate-limited), pick a result, and
+ * the route to it is fetched and stored for the car presentation. Location
+ * permission is requested so the route origin (last GPS fix) is available.
+ */
+class DestinationPickerActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(app.x3pro.i18n.AppLanguage.wrap(newBase))
+    }
+
+    private var query by mutableStateOf("")
+    private var results by mutableStateOf(emptyList<Place>())
+    private var loading by mutableStateOf(false)
+    private var routing by mutableStateOf(false)
+    private var message by mutableStateOf("")
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION), 9)
+        }
+        setContent { X3ProTheme { DestinationPickerScreen(::search, ::pick, query, results, loading, routing, message, onQueryChange = { query = it }, onBack = { finish() }) } }
+    }
+
+    private fun search() {
+        val q = query.trim()
+        if (q.isEmpty() || loading) return
+        loading = true
+        message = ""
+        thread(name = "map-geocode") {
+            val r = runCatching { geocode(q) }
+            runOnUiThread {
+                loading = false
+                results = r.getOrDefault(emptyList())
+                if (results.isEmpty()) message = r.exceptionOrNull()?.message ?: getString(R.string.ui_destination_no_results)
+            }
+        }
+    }
+
+    /** Nominatim free endpoint: https://nominatim.openstreetmap.org/search */
+    private fun geocode(q: String): List<Place> {
+        val url = "https://nominatim.openstreetmap.org/search?" +
+            "format=jsonv2&addressdetails=1&limit=8&q=" + URLEncoder.encode(q, "UTF-8")
+        val arr = JSONArray(HttpGet.text(url, 10_000, 10_000, 512 * 1024, followRedirects = true))
+        return (0 until arr.length()).map { i ->
+            val o = arr.getJSONObject(i)
+            val address = o.optJSONObject("address")
+            val road = address?.optString("road").orEmpty().trim()
+            val city = (address?.optString("city").orEmpty() + address.optString("town") +
+                address.optString("village") + address.optString("municipality")).trim()
+            val short = listOf(road, city).filter { it.isNotBlank() }.joinToString(", ")
+            Place(
+                name = short.ifBlank { o.optString("display_name") },
+                latitude = o.getDouble("lat"),
+                longitude = o.getDouble("lon"),
+            )
+        }.filter { it.name.isNotBlank() }
+    }
+
+    private fun pick(place: Place) {
+        if (routing) return
+        routing = true
+        message = ""
+        thread(name = "map-route") {
+            val r = runCatching {
+                val origin = app.x3pro.video.LocationProvider.lastLocation(this)
+                    ?.let { Point.fromLngLat(it.longitude, it.latitude) }
+                    ?: Point.fromLngLat(0.0, 0.0)
+                ValhallaRoute.fetch(origin, Point.fromLngLat(place.longitude, place.latitude), place.name)
+            }
+            runOnUiThread {
+                routing = false
+                val preview = r.getOrNull()
+                if (preview == null) {
+                    message = r.exceptionOrNull()?.message ?: getString(R.string.ui_destination_route_failed)
+                    return@runOnUiThread
+                }
+                MapRouteStore.set(preview)
+                Toast.makeText(this, R.string.ui_destination_ready, Toast.LENGTH_SHORT).show()
+                finish()
+            }
+        }
+    }
+}
+
+data class Place(val name: String, val latitude: Double, val longitude: Double)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DestinationPickerScreen(
+    onSearch: () -> Unit,
+    onPick: (Place) -> Unit,
+    query: String,
+    results: List<Place>,
+    loading: Boolean,
+    routing: Boolean,
+    message: String,
+    onQueryChange: (String) -> Unit,
+    onBack: () -> Unit,
+) {
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.ui_destination_title)) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) { Icon(IconArrowBack, stringResource(R.string.ui_nearby_back)) }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+            )
+        },
+    ) { inner ->
+        Column(Modifier.fillMaxSize().padding(inner).padding(horizontal = 18.dp)) {
+            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = onQueryChange,
+                    label = { Text(stringResource(R.string.ui_destination_search)) },
+                    singleLine = true,
+                    modifier = Modifier.weight(1f),
+                )
+                Spacer(Modifier.size(10.dp))
+                Button(
+                    onClick = onSearch,
+                    enabled = !loading && !routing,
+                    modifier = Modifier.height(56.dp),
+                ) { Text(stringResource(R.string.ui_destination_search_button)) }
+            }
+            Spacer(Modifier.height(10.dp))
+            if (loading || routing) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 8.dp)) {
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.onSurface, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.size(10.dp))
+                    Text(
+                        stringResource(if (routing) R.string.ui_destination_routing else R.string.ui_destination_searching),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            if (message.isNotBlank()) {
+                Text(message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+            }
+            LazyColumn(
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.fillMaxSize().padding(top = 4.dp),
+            ) {
+                items(results) { place ->
+                    Card(
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                        modifier = Modifier.fillMaxWidth().clickable(enabled = !routing) { onPick(place) },
+                    ) {
+                        Text(
+                            place.name,
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 3,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(16.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}

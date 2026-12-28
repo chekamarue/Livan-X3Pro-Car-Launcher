@@ -171,4 +171,16 @@
 
     <!-- Intent URI connect -->
     <string name="ui_connect_not_found">تعذر العثور على تلك السيارة. تحقق من اسم السيارة أو استخدم قائمة الاتصال اللاسلكي.</string>
+
+    <!-- Map route preview (stage 2) -->
+    <string name="ui_home_destination">الوجهة</string>
+    <string name="ui_home_destination_sub">معاينة المسار على خريطة السيارة</string>
+    <string name="ui_destination_title">اختر وجهة</string>
+    <string name="ui_destination_search">ابحث عن مكان</string>
+    <string name="ui_destination_search_button">بحث</string>
+    <string name="ui_destination_searching">جارٍ البحث…</string>
+    <string name="ui_destination_routing">جارٍ حساب المسار…</string>
+    <string name="ui_destination_no_results">لا توجد نتائج</string>
+    <string name="ui_destination_route_failed">تعذّر حساب المسار إلى هذا المكان</string>
+    <string name="ui_destination_ready">المسار جاهز — افتح الخريطة على السيارة</string>
 </resources>

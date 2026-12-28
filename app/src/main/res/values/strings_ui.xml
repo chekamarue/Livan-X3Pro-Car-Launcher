@@ -176,4 +176,16 @@
 
     <!-- Intent URI connect -->
     <string name="ui_connect_not_found">Couldn\'t find that car. Check the car name or use the wireless picker.</string>
+
+    <!-- Map route preview (stage 2) -->
+    <string name="ui_home_destination">Destination</string>
+    <string name="ui_home_destination_sub">Route preview on the car map</string>
+    <string name="ui_destination_title">Pick a destination</string>
+    <string name="ui_destination_search">Search a place</string>
+    <string name="ui_destination_search_button">Search</string>
+    <string name="ui_destination_searching">Searching…</string>
+    <string name="ui_destination_routing">Routing…</string>
+    <string name="ui_destination_no_results">No results</string>
+    <string name="ui_destination_route_failed">Couldn\'t route to that place</string>
+    <string name="ui_destination_ready">Route ready — open the map tile on the car</string>
 </resources>

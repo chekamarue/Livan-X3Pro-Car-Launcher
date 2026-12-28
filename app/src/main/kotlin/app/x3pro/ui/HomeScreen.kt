@@ -75,6 +75,7 @@ data class HomeActions(
     val onSettings: () -> Unit,
     val onDiagnostics: () -> Unit,
     val onSystemInfo: () -> Unit,
+    val onDestination: () -> Unit = {},
 )
 
 @Composable
@@ -155,6 +156,15 @@ fun HomeScreen(actions: HomeActions) {
                     subtitle = stringResource(R.string.ui_dashboard_settings_sub),
                     onClick = actions.onSettings,
                 )
+                // Route preview entry only makes sense while the map prototype is enabled.
+                if (app.x3pro.settings.AppSettings.mapPrototypeEnabled(context)) {
+                    ActionCard(
+                        icon = IconLocation,
+                        title = stringResource(R.string.ui_home_destination),
+                        subtitle = stringResource(R.string.ui_home_destination_sub),
+                        onClick = actions.onDestination,
+                    )
+                }
             }
             Spacer(Modifier.height(24.dp))
             Text(

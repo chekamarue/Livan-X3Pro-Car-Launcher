@@ -19,7 +19,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/ui_back"
             android:importantForAccessibility="yes"
-            android:src="@android:drawable/ic_menu_back"
+            android:src="@drawable/ic_arrow_back"
             android:tint="?attr/x3proTextPrimary" />
 
         <TextView

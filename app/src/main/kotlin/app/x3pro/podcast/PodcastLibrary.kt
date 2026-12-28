@@ -1,8 +1,12 @@
 package app.x3pro.podcast
 
 import android.content.Context
+import app.x3pro.net.HttpGet
 import app.x3pro.settings.AppSettings
 import androidx.preference.PreferenceManager
+import java.net.URLEncoder
+import org.json.JSONArray
+import org.json.JSONObject
 
 /**
  * Discovery (Apple Podcasts Search API) + subscription storage. The car's

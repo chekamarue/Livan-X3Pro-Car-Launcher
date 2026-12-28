@@ -174,13 +174,13 @@
 
     <!-- Map route preview (stage 2) -->
     <string name="ui_home_destination">Destination</string>
-    <string name="ui_home_destination_sub">Aperçu de l'itinéraire sur la carte de la voiture</string>
+    <string name="ui_home_destination_sub">Aperçu de l\'itinéraire sur la carte de la voiture</string>
     <string name="ui_destination_title">Choisir une destination</string>
     <string name="ui_destination_search">Rechercher un lieu</string>
     <string name="ui_destination_search_button">Rechercher</string>
     <string name="ui_destination_searching">Recherche…</string>
     <string name="ui_destination_routing">Itinéraire…</string>
     <string name="ui_destination_no_results">Aucun résultat</string>
-    <string name="ui_destination_route_failed">Impossible de calculer l'itinéraire</string>
+    <string name="ui_destination_route_failed">Impossible de calculer l\'itinéraire</string>
     <string name="ui_destination_ready">Itinéraire prêt — ouvrez la carte sur la voiture</string>
 </resources>

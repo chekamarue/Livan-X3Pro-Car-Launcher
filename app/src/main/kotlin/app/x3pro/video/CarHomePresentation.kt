@@ -386,6 +386,8 @@ fun buildHomeContent(
     })
     val duaCard = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
+        gravity = Gravity.END
+        layoutDirection = View.LAYOUT_DIRECTION_RTL
         background = masterCardBg
         setPadding(dp(20), dp(12), dp(20), dp(12))
         elevation = dp(10).toFloat()
@@ -506,19 +508,19 @@ fun buildHomeContent(
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
             }
-            dayInfo.addView(label(12f, Color.argb(153, 245, 247, 250)).apply {
+            dayInfo.addView(label(15f, Color.argb(153, 245, 247, 250)).apply {
                 text = day.dayLabel(context)
                 maxLines = 1
             }, LinearLayout.LayoutParams(wrap, wrap))
             dayInfo.addView(ImageView(context).apply {
                 setImageResource(WeatherCard.iconForWeatherCode(day.weatherCode, day.isDay))
                 scaleType = ImageView.ScaleType.FIT_CENTER
-            }, LinearLayout.LayoutParams(dp(14), dp(14)).apply { marginStart = dp(6) })
+            }, LinearLayout.LayoutParams(dp(18), dp(18)).apply { marginStart = dp(7) })
             item.addView(dayInfo, LinearLayout.LayoutParams(0, wrap, 1f))
-            item.addView(label(12f, colors.text, bold = true).apply {
+            item.addView(label(15f, colors.text, bold = true).apply {
                 text = day.summary(context)
                 maxLines = 1
-            }, LinearLayout.LayoutParams(wrap, wrap).apply { marginStart = dp(6) })
+            }, LinearLayout.LayoutParams(wrap, wrap).apply { marginStart = dp(7) })
             forecastList.addView(item, LinearLayout.LayoutParams(match, wrap))
         }
     }

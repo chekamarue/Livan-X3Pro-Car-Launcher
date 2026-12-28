@@ -11,6 +11,7 @@
     <string name="car_map_disabled">Map prototype is off — enable it in Settings</string>
     <string name="car_map_waiting_location">Waiting for GPS…</string>
     <string name="car_map_following">Following GPS</string>
+    <string name="car_map_destination">Destination</string>
     <string name="car_map_location_permission">Location permission needed</string>
     <string name="car_map_location_off">Location is off</string>
 
@@ -19,8 +20,6 @@
     <string name="car_home_not_set">Not set</string>
     <string name="car_home_now_playing">Now playing</string>
     <string name="car_home_paused">Paused</string>
-    <string name="car_home_dua">Du\'a</string>
-    <string name="car_home_dua_source">%1$s · %2$s</string>
     <string name="car_home_battery">Battery %1$d%%</string>
     <string name="car_home_trip">Trip %1$.1f km · avg %2$d km/h</string>
     <string name="car_home_navigate_with">Navigate with %1$s</string>
@@ -84,7 +83,11 @@
     <string name="car_radio_title">Internet Radio</string>
     <string name="car_podcast_title">Podcasts</string>
     <string name="car_podcast_loading">Loading feed…</string>
-    <string name="car_podcast_need_feed">Add a podcast feed URL in Settings.</string>
+    <string name="car_podcast_loading_shows">Loading shows…</string>
+    <string name="car_podcast_no_results">No shows found.</string>
+    <string name="car_podcast_subscribed_header">Subscriptions</string>
+    <string name="car_podcast_categories_header">Categories</string>
+    <string name="car_podcast_all_shows">All shows</string>
     <string name="car_podcast_no_episodes">No episodes found in this feed.</string>
     <string name="car_podcast_load_failed">Couldn\'t load feed. %1$s</string>
     <string name="car_podcast_back30">-30s</string>

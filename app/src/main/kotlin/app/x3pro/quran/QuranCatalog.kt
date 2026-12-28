@@ -65,7 +65,7 @@ data class Reciter(
  */
 object QuranCatalog {
     private const val TAG = "QuranCatalog"
-    private const val API = "https://mp3quran.net/api/v3/reciters?language="
+    private const val API = "https://www.mp3quran.net/api/v3/reciters?language="
     private const val REFRESH_MS = 24L * 60 * 60 * 1000
 
     /**

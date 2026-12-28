@@ -403,7 +403,10 @@ fun buildHomeContent(
     val duaAr = TextView(context).apply {
         textDirection = View.TEXT_DIRECTION_RTL
         layoutDirection = View.LAYOUT_DIRECTION_RTL
-        gravity = Gravity.END
+        // Absolute RIGHT, not END: the car screen can be an LTR window, where
+        // END would left-align the Arabic text (seen on v1.8.1 testing).
+        gravity = Gravity.RIGHT
+        setPaddingRelative(0, 0, dp(2), 0) // 2px right padding
         typeface = AppFonts.regular(context)
         setTextColor(Color.WHITE)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f)
@@ -412,7 +415,8 @@ fun buildHomeContent(
         ellipsize = TextUtils.TruncateAt.END
     }
     val duaEn = label(13f, Color.argb(153, 245, 247, 250)).apply {
-        gravity = Gravity.END
+        gravity = Gravity.RIGHT
+        setPaddingRelative(0, 0, dp(2), 0)
         maxLines = 2
         ellipsize = TextUtils.TruncateAt.END
     }
@@ -541,11 +545,7 @@ fun buildHomeContent(
     fun refreshDua() {
         val dua = SUNNAH_DUAS[duaIndex]
         duaAr.text = dua.ar
-        if (AppLanguage.isArabic(context)) {
-            duaEn.text = dua.source
-        } else {
-            duaEn.text = context.getString(R.string.car_home_dua_source, dua.translation(context), dua.source)
-        }
+        duaEn.text = dua.source
     }
 
     duaCard.setOnClickListener {

@@ -11,6 +11,7 @@
     <string name="car_map_disabled">نموذج الخريطة معطّل — فعّله في الإعدادات</string>
     <string name="car_map_waiting_location">بانتظار GPS…</string>
     <string name="car_map_following">تتبع GPS</string>
+    <string name="car_map_destination">الوجهة</string>
     <string name="car_map_location_permission">يلزم إذن الموقع</string>
     <string name="car_map_location_off">الموقع متوقف</string>
 
@@ -19,8 +20,6 @@
     <string name="car_home_not_set">غير محدد</string>
     <string name="car_home_now_playing">قيد التشغيل</string>
     <string name="car_home_paused">متوقف مؤقتاً</string>
-    <string name="car_home_dua">دعاء</string>
-    <string name="car_home_dua_source">%1$s · %2$s</string>
     <string name="car_home_battery">البطارية %1$d%%</string>
     <string name="car_home_trip">الرحلة %1$.1f كم · المتوسط %2$d كم/س</string>
     <string name="car_home_navigate_with">الملاحة عبر %1$s</string>
@@ -84,7 +83,11 @@
     <string name="car_radio_title">راديو الإنترنت</string>
     <string name="car_podcast_title">البودكاست</string>
     <string name="car_podcast_loading">جارٍ تحميل الخلاصة…</string>
-    <string name="car_podcast_need_feed">أضف رابط خلاصة بودكاست في الإعدادات.</string>
+    <string name="car_podcast_loading_shows">جارٍ تحميل البرامج…</string>
+    <string name="car_podcast_no_results">لم يتم العثور على برامج.</string>
+    <string name="car_podcast_subscribed_header">الاشتراكات</string>
+    <string name="car_podcast_categories_header">التصنيفات</string>
+    <string name="car_podcast_all_shows">جميع البرامج</string>
     <string name="car_podcast_no_episodes">لا حلقات في هذه الخلاصة.</string>
     <string name="car_podcast_load_failed">تعذّر تحميل الخلاصة. %1$s</string>
     <string name="car_podcast_back30">-30ث</string>

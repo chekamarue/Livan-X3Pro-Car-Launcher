@@ -98,26 +98,6 @@
     <string name="ui_dashboard_link">Car link</string>
     <string name="ui_dashboard_active">Active</string>
     <string name="ui_dashboard_standby">Standby</string>
-    <string name="ui_system_info_title">Car screen information</string>
-    <string name="ui_system_info_subtitle">Screen data reported by the car and connection status</string>
-    <string name="ui_system_info_section_device">Connection accessory identity</string>
-    <string name="ui_system_info_section_display">Display data</string>
-    <string name="ui_system_info_section_link">Connection status</string>
-    <string name="ui_system_info_manufacturer">Accessory manufacturer</string>
-    <string name="ui_system_info_model">Accessory model</string>
-    <string name="ui_system_info_resolution">Reported display resolution</string>
-    <string name="ui_system_info_orientation">Screen orientation</string>
-    <string name="ui_system_info_landscape">Landscape</string>
-    <string name="ui_system_info_portrait">Portrait</string>
-    <string name="ui_system_info_connection">Connection type</string>
-    <string name="ui_system_info_status">Session status</string>
-    <string name="ui_system_info_bytes_in">Data received</string>
-    <string name="ui_system_info_bytes_out">Data sent</string>
-    <string name="ui_system_info_unavailable">Not currently reported by the car</string>
-    <string name="ui_system_info_unknown">Unknown</string>
-    <string name="ui_system_info_not_connected">Not connected</string>
-    <string name="ui_system_info_source_note">Only data actually reported by the car is shown. Accessory identity does not confirm the head unit internal Android specifications.</string>
-    <string name="ui_system_info_back">Back</string>
 
     <string name="ui_dashboard_shortcuts">Quick access</string>
     <string name="ui_dashboard_diagnostics_sub">Check readiness and review the latest report</string>

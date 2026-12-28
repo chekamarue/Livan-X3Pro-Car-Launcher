@@ -246,6 +246,9 @@
     <string name="set_hus_channel_name">Android Auto</string>
     <string name="set_hus_notif_title">Open Android Auto to connect</string>
     <string name="set_hus_notif_text">Tap to open Android Auto on your phone, then tap the car tile again</string>
+    <string name="set_sec_tools_summary">Start server, setup checklist, updates and diagnostics</string>
+    <string name="set_sec_wallpapers_summary">Pixabay rotation for the car home</string>
+    <string name="set_sec_video_summary">Orientation, resolution, frame rate, bitrate and DPI</string>
     <string name="set_advanced_title">Advanced</string>
     <string name="set_advanced_summary">Video, audio, Android Auto, connection, updates and debug</string>
     <string name="set_advanced_unlocked">Advanced settings enabled</string>

@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Section index: each row opens its own PreferenceScreen (handled by
+     SettingsActivity.onPreferenceStartScreen). Every preference key from the
+     old flat list is preserved; only grouping changed. -->
 <androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
@@ -8,364 +11,484 @@
         android:title="@string/ui_home_tool_settings" />
 
     <PreferenceCategory android:title="@string/ui_home_section_tools">
-        <Preference
-            android:key="tool_start_server"
-            android:title="@string/ui_home_start_server"
-            android:summary="@string/ui_home_start_server_hint" />
-        <Preference
-            android:key="tool_setup"
-            android:title="@string/ui_home_tool_setup" />
-        <Preference
-            android:key="tool_check_updates"
-            android:title="@string/set_update_title"
-            android:summary="@string/set_update_summary" />
+        <PreferenceScreen
+            android:key="sec_tools"
+            android:title="@string/ui_home_section_tools"
+            android:summary="@string/set_sec_tools_summary">
+
+            <Preference
+                android:layout="@layout/pref_header"
+                android:selectable="false"
+                android:title="@string/ui_home_section_tools" />
+
+            <Preference
+                android:key="tool_start_server"
+                android:title="@string/ui_home_start_server"
+                android:summary="@string/ui_home_start_server_hint" />
+            <Preference
+                android:key="tool_setup"
+                android:title="@string/ui_home_tool_setup" />
+            <Preference
+                android:key="tool_check_updates"
+                android:title="@string/set_update_title"
+                android:summary="@string/set_update_summary" />
+            <Preference
+                android:key="tool_diagnostics"
+                android:title="@string/ui_home_tool_diagnostics"
+                android:summary="@string/ui_dashboard_diagnostics_sub" />
+        </PreferenceScreen>
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/pref_category_language">
-        <ListPreference
-            android:key="app_language"
-            android:title="@string/pref_language_title"
-            android:entries="@array/app_language_entries"
-            android:entryValues="@array/app_language_values"
-            android:defaultValue="en"
-            app:useSimpleSummaryProvider="true" />
+        <PreferenceScreen
+            android:key="sec_language"
+            android:title="@string/pref_category_language">
+
+            <Preference
+                android:layout="@layout/pref_header"
+                android:selectable="false"
+                android:title="@string/pref_category_language" />
+
+            <ListPreference
+                android:key="app_language"
+                android:title="@string/pref_language_title"
+                android:entries="@array/app_language_entries"
+                android:entryValues="@array/app_language_values"
+                android:defaultValue="en"
+                app:useSimpleSummaryProvider="true" />
+        </PreferenceScreen>
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/set_cat_appearance">
-        <ListPreference
-            android:key="app_theme"
-            android:title="@string/set_theme_title"
-            android:summary="@string/set_theme_summary"
-            android:entries="@array/app_theme_entries"
-            android:entryValues="@array/app_theme_values"
-            android:defaultValue="auto"
-            app:useSimpleSummaryProvider="true" />
-        <Preference
-            android:key="car_background"
-            android:title="@string/set_background_title"
-            android:summary="@string/set_background_summary" />
-        <Preference
-            android:key="car_background_reset"
-            android:title="@string/set_background_reset_title" />
-        <SwitchPreferenceCompat
-            android:key="car_widget_middle"
-            android:title="@string/set_widget_middle_title"
-            android:summary="@string/set_widget_middle_summary"
-            android:defaultValue="true" />
-        <SwitchPreferenceCompat
-            android:key="car_weather_enabled"
-            android:title="@string/set_weather_title"
-            android:summary="@string/set_weather_summary"
-            android:defaultValue="false" />
-        <EditTextPreference
-            android:key="car_weather_city"
-            android:title="@string/set_weather_city_title"
-            android:summary="@string/set_weather_city_summary" />
-        <ListPreference
-            android:key="car_weather_units"
-            android:title="@string/set_weather_units_title"
-            android:entries="@array/weather_units_entries"
-            android:entryValues="@array/weather_units_values"
-            android:defaultValue="metric"
-            app:useSimpleSummaryProvider="true" />
+        <PreferenceScreen
+            android:key="sec_appearance"
+            android:title="@string/set_cat_appearance">
+
+            <Preference
+                android:layout="@layout/pref_header"
+                android:selectable="false"
+                android:title="@string/set_cat_appearance" />
+
+            <ListPreference
+                android:key="app_theme"
+                android:title="@string/set_theme_title"
+                android:summary="@string/set_theme_summary"
+                android:entries="@array/app_theme_entries"
+                android:entryValues="@array/app_theme_values"
+                android:defaultValue="auto"
+                app:useSimpleSummaryProvider="true" />
+            <Preference
+                android:key="car_background"
+                android:title="@string/set_background_title"
+                android:summary="@string/set_background_summary" />
+            <Preference
+                android:key="car_background_reset"
+                android:title="@string/set_background_reset_title" />
+            <SwitchPreferenceCompat
+                android:key="car_widget_middle"
+                android:title="@string/set_widget_middle_title"
+                android:summary="@string/set_widget_middle_summary"
+                android:defaultValue="true" />
+            <SwitchPreferenceCompat
+                android:key="car_weather_enabled"
+                android:title="@string/set_weather_title"
+                android:summary="@string/set_weather_summary"
+                android:defaultValue="false" />
+            <EditTextPreference
+                android:key="car_weather_city"
+                android:title="@string/set_weather_city_title"
+                android:summary="@string/set_weather_city_summary" />
+            <ListPreference
+                android:key="car_weather_units"
+                android:title="@string/set_weather_units_title"
+                android:entries="@array/weather_units_entries"
+                android:entryValues="@array/weather_units_values"
+                android:defaultValue="metric"
+                app:useSimpleSummaryProvider="true" />
+        </PreferenceScreen>
     </PreferenceCategory>
 
     <!-- Dynamic wallpapers (v1.3.3): separate from the custom photo above;
          the custom photo still wins when set. -->
-    <PreferenceCategory android:key="dynamic_wallpaper_group" android:title="@string/set_cat_dynamic_wallpaper">
-        <SwitchPreferenceCompat
-            android:key="car_dynamic_wallpaper_enabled"
-            android:title="@string/set_dyn_enabled_title"
-            android:summary="@string/set_dyn_enabled_summary"
-            android:defaultValue="false" />
-        <SwitchPreferenceCompat
-            android:key="car_dynamic_wallpaper_rotate"
-            android:title="@string/set_dyn_rotate_title"
-            android:summary="@string/set_dyn_rotate_summary"
-            android:defaultValue="true" />
-        <ListPreference
-            android:key="car_dynamic_wallpaper_interval_min"
-            android:title="@string/set_dyn_interval_title"
-            android:entries="@array/dyn_interval_entries"
-            android:entryValues="@array/dyn_interval_values"
-            android:defaultValue="15"
-            app:useSimpleSummaryProvider="true" />
-        <ListPreference
-            android:key="car_dynamic_wallpaper_category"
-            android:title="@string/set_dyn_category_title"
-            android:entries="@array/dyn_category_entries"
-            android:entryValues="@array/dyn_category_values"
-            android:defaultValue="automotive"
-            app:useSimpleSummaryProvider="true" />
-        <SeekBarPreference
-            android:key="car_dynamic_wallpaper_overlay"
-            android:title="@string/set_dyn_overlay_title"
-            android:summary="@string/set_dyn_overlay_summary"
-            android:max="85"
-            android:defaultValue="40"
-            app:min="0"
-            app:showSeekBarValue="true" />
-        <Preference
-            android:key="car_dynamic_wallpaper_prev"
-            android:title="@string/set_dyn_prev_title" />
-        <Preference
-            android:key="car_dynamic_wallpaper_next"
-            android:title="@string/set_dyn_next_title" />
-        <Preference
-            android:key="car_dynamic_wallpaper_refresh"
-            android:title="@string/set_dyn_refresh_title"
-            android:summary="@string/set_dyn_refresh_summary" />
-        <Preference
-            android:key="car_dynamic_wallpaper_status"
-            android:title="@string/set_dyn_status_title"
-            android:summary="@string/set_dyn_status_never" />
-        <!-- API key row: masked by default, show/hide + test/save/remove in the dialog. -->
-        <Preference
-            android:key="pixabay_api_key"
-            android:title="@string/set_dyn_api_key_title"
-            android:summary="@string/set_dyn_api_key_summary" />
-        <Preference
-            android:key="pixabay_licence"
-            android:title="@string/set_dyn_pixabay_licence_title"
-            android:summary="@string/set_dyn_pixabay_licence_summary" />
+    <PreferenceCategory android:title="@string/set_cat_dynamic_wallpaper">
+        <PreferenceScreen
+            android:key="sec_wallpapers"
+            android:title="@string/set_cat_dynamic_wallpaper"
+            android:summary="@string/set_sec_wallpapers_summary">
+
+            <Preference
+                android:layout="@layout/pref_header"
+                android:selectable="false"
+                android:title="@string/set_cat_dynamic_wallpaper" />
+
+            <SwitchPreferenceCompat
+                android:key="car_dynamic_wallpaper_enabled"
+                android:title="@string/set_dyn_enabled_title"
+                android:summary="@string/set_dyn_enabled_summary"
+                android:defaultValue="false" />
+            <SwitchPreferenceCompat
+                android:key="car_dynamic_wallpaper_rotate"
+                android:title="@string/set_dyn_rotate_title"
+                android:summary="@string/set_dyn_rotate_summary"
+                android:defaultValue="true" />
+            <ListPreference
+                android:key="car_dynamic_wallpaper_interval_min"
+                android:title="@string/set_dyn_interval_title"
+                android:entries="@array/dyn_interval_entries"
+                android:entryValues="@array/dyn_interval_values"
+                android:defaultValue="15"
+                app:useSimpleSummaryProvider="true" />
+            <ListPreference
+                android:key="car_dynamic_wallpaper_category"
+                android:title="@string/set_dyn_category_title"
+                android:entries="@array/dyn_category_entries"
+                android:entryValues="@array/dyn_category_values"
+                android:defaultValue="automotive"
+                app:useSimpleSummaryProvider="true" />
+            <SeekBarPreference
+                android:key="car_dynamic_wallpaper_overlay"
+                android:title="@string/set_dyn_overlay_title"
+                android:summary="@string/set_dyn_overlay_summary"
+                android:max="85"
+                android:defaultValue="40"
+                app:min="0"
+                app:showSeekBarValue="true" />
+            <Preference
+                android:key="car_dynamic_wallpaper_prev"
+                android:title="@string/set_dyn_prev_title" />
+            <Preference
+                android:key="car_dynamic_wallpaper_next"
+                android:title="@string/set_dyn_next_title" />
+            <Preference
+                android:key="car_dynamic_wallpaper_refresh"
+                android:title="@string/set_dyn_refresh_title"
+                android:summary="@string/set_dyn_refresh_summary" />
+            <Preference
+                android:key="car_dynamic_wallpaper_status"
+                android:title="@string/set_dyn_status_title"
+                android:summary="@string/set_dyn_status_never" />
+            <!-- API key row: masked by default, show/hide + test/save/remove in the dialog. -->
+            <Preference
+                android:key="pixabay_api_key"
+                android:title="@string/set_dyn_api_key_title"
+                android:summary="@string/set_dyn_api_key_summary" />
+            <Preference
+                android:key="pixabay_licence"
+                android:title="@string/set_dyn_pixabay_licence_title"
+                android:summary="@string/set_dyn_pixabay_licence_summary" />
+        </PreferenceScreen>
     </PreferenceCategory>
 
-
     <PreferenceCategory android:title="@string/set_cat_youtube">
-        <Preference
-            android:key="youtube_sign_in"
-            android:title="@string/set_youtube_sign_in_title"
-            android:summary="@string/set_youtube_sign_in_summary" />
-        <Preference
-            android:key="youtube_sign_out"
-            android:title="@string/set_youtube_sign_out_title" />
+        <PreferenceScreen
+            android:key="sec_youtube"
+            android:title="@string/set_cat_youtube">
+
+            <Preference
+                android:layout="@layout/pref_header"
+                android:selectable="false"
+                android:title="@string/set_cat_youtube" />
+
+            <Preference
+                android:key="youtube_sign_in"
+                android:title="@string/set_youtube_sign_in_title"
+                android:summary="@string/set_youtube_sign_in_summary" />
+            <Preference
+                android:key="youtube_sign_out"
+                android:title="@string/set_youtube_sign_out_title" />
+        </PreferenceScreen>
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/set_cat_iptv">
-        <EditTextPreference
-            android:key="iptv_playlist_url"
-            android:title="@string/set_iptv_playlist_title"
-            android:summary="@string/set_iptv_playlist_summary"
-            android:inputType="textUri" />
-        <EditTextPreference
-            android:key="stalker_portal_url"
-            android:title="@string/set_stalker_portal_title"
-            android:summary="@string/set_stalker_portal_summary"
-            android:inputType="textUri" />
-        <EditTextPreference
-            android:key="stalker_mac"
-            android:title="@string/set_stalker_mac_title"
-            android:summary="@string/set_stalker_mac_summary"
-            android:inputType="text" />
-        <EditTextPreference
-            android:key="iptv_user_agent"
-            android:title="@string/set_iptv_user_agent_title"
-            android:summary="@string/set_iptv_user_agent_summary"
-            android:inputType="text" />
-        <EditTextPreference
-            android:key="iptv_referer"
-            android:title="@string/set_iptv_referer_title"
-            android:summary="@string/set_iptv_referer_summary"
-            android:inputType="textUri" />
+        <PreferenceScreen
+            android:key="sec_iptv"
+            android:title="@string/set_cat_iptv">
+
+            <Preference
+                android:layout="@layout/pref_header"
+                android:selectable="false"
+                android:title="@string/set_cat_iptv" />
+
+            <EditTextPreference
+                android:key="iptv_playlist_url"
+                android:title="@string/set_iptv_playlist_title"
+                android:summary="@string/set_iptv_playlist_summary"
+                android:inputType="textUri" />
+            <EditTextPreference
+                android:key="stalker_portal_url"
+                android:title="@string/set_stalker_portal_title"
+                android:summary="@string/set_stalker_portal_summary"
+                android:inputType="textUri" />
+            <EditTextPreference
+                android:key="stalker_mac"
+                android:title="@string/set_stalker_mac_title"
+                android:summary="@string/set_stalker_mac_summary"
+                android:inputType="text" />
+            <EditTextPreference
+                android:key="iptv_user_agent"
+                android:title="@string/set_iptv_user_agent_title"
+                android:summary="@string/set_iptv_user_agent_summary"
+                android:inputType="text" />
+            <EditTextPreference
+                android:key="iptv_referer"
+                android:title="@string/set_iptv_referer_title"
+                android:summary="@string/set_iptv_referer_summary"
+                android:inputType="textUri" />
+        </PreferenceScreen>
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/set_cat_podcast">
-        <Preference
-            android:key="podcast_discovery"
-            android:title="@string/set_podcast_discovery_title"
-            android:summary="@string/set_podcast_discovery_summary" />
-        <EditTextPreference
-            android:key="podcast_feed_url"
-            android:title="@string/set_podcast_feed_title"
-            android:summary="@string/set_podcast_feed_summary"
-            android:inputType="textUri" />
+        <PreferenceScreen
+            android:key="sec_podcast"
+            android:title="@string/set_cat_podcast">
+
+            <Preference
+                android:layout="@layout/pref_header"
+                android:selectable="false"
+                android:title="@string/set_cat_podcast" />
+
+            <Preference
+                android:key="podcast_discovery"
+                android:title="@string/set_podcast_discovery_title"
+                android:summary="@string/set_podcast_discovery_summary" />
+            <EditTextPreference
+                android:key="podcast_feed_url"
+                android:title="@string/set_podcast_feed_title"
+                android:summary="@string/set_podcast_feed_summary"
+                android:inputType="textUri" />
+        </PreferenceScreen>
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/set_cat_map">
-        <SwitchPreferenceCompat
-            android:key="map_prototype_enabled"
-            android:title="@string/set_map_prototype_title"
-            android:summary="@string/set_map_prototype_summary"
-            android:defaultValue="false" />
+        <PreferenceScreen
+            android:key="sec_map"
+            android:title="@string/set_cat_map">
+
+            <Preference
+                android:layout="@layout/pref_header"
+                android:selectable="false"
+                android:title="@string/set_cat_map" />
+
+            <SwitchPreferenceCompat
+                android:key="map_prototype_enabled"
+                android:title="@string/set_map_prototype_title"
+                android:summary="@string/set_map_prototype_summary"
+                android:defaultValue="false" />
+        </PreferenceScreen>
     </PreferenceCategory>
 
     <!-- Hidden until unlocked (30 taps on the home status); see SettingsActivity.isAdvancedUnlocked. -->
     <PreferenceCategory android:key="advanced_group">
-        <!-- Everything else lives one level down so the main list stays short. -->
         <PreferenceScreen
             android:key="advanced"
             android:title="@string/set_advanced_title"
             android:summary="@string/set_advanced_summary">
 
-        <Preference
-            android:layout="@layout/pref_header"
-            android:selectable="false"
-            android:title="@string/set_advanced_title" />
+            <Preference
+                android:layout="@layout/pref_header"
+                android:selectable="false"
+                android:title="@string/set_advanced_title" />
 
-        <PreferenceCategory android:title="@string/ui_home_section_tools">
-            <Preference
-                android:key="tool_diagnostics"
-                android:title="@string/ui_home_tool_diagnostics" />
-        </PreferenceCategory>
+            <PreferenceScreen
+                android:key="sec_video"
+                android:title="@string/set_cat_video"
+                android:summary="@string/set_sec_video_summary">
 
-        <PreferenceCategory android:title="@string/set_cat_video">
-            <ListPreference
-                android:key="car_orientation"
-                android:title="@string/set_car_orientation_title"
-                android:summary="@string/set_car_orientation_summary"
-                android:entries="@array/car_orientation_entries"
-                android:entryValues="@array/car_orientation_values"
-                android:defaultValue="auto" />
-            <ListPreference
-                android:key="video_resolution_mode"
-                android:title="@string/set_resolution_title"
-                android:summary="@string/set_resolution_summary"
-                android:entries="@array/resolution_mode_entries"
-                android:entryValues="@array/resolution_mode_values"
-                android:defaultValue="auto" />
-            <EditTextPreference
-                android:key="video_resolution_custom_width"
-                android:title="@string/set_custom_width_title"
-                android:inputType="number" />
-            <EditTextPreference
-                android:key="video_resolution_custom_height"
-                android:title="@string/set_custom_height_title"
-                android:inputType="number" />
-            <ListPreference
-                android:key="video_frame_rate"
-                android:title="@string/set_frame_rate_title"
-                android:entries="@array/frame_rate_entries"
-                android:entryValues="@array/frame_rate_values"
-                android:defaultValue="30" />
-            <EditTextPreference
-                android:key="video_bitrate_kbps"
-                android:title="@string/set_bitrate_title"
-                android:inputType="number"
-                android:defaultValue="6000" />
-            <SwitchPreferenceCompat
-                android:key="video_dpi_auto"
-                android:title="@string/set_dpi_auto_title"
-                android:summary="@string/set_dpi_auto_summary"
-                android:defaultValue="true" />
-            <EditTextPreference
-                android:key="video_dpi_manual"
-                android:title="@string/set_dpi_manual_title"
-                android:summary="@string/set_dpi_manual_summary"
-                android:inputType="number"
-                android:defaultValue="160" />
-        </PreferenceCategory>
+                <Preference
+                    android:layout="@layout/pref_header"
+                    android:selectable="false"
+                    android:title="@string/set_cat_video" />
 
-        <PreferenceCategory android:title="@string/set_cat_audio">
-            <ListPreference
-                android:key="audio_sample_rate"
-                android:title="@string/set_sample_rate_title"
-                android:entries="@array/sample_rate_entries"
-                android:entryValues="@array/sample_rate_values"
-                android:defaultValue="48000" />
-            <SwitchPreferenceCompat
-                android:key="audio_stereo"
-                android:title="@string/set_stereo_title"
-                android:defaultValue="true" />
-        </PreferenceCategory>
+                <ListPreference
+                    android:key="car_orientation"
+                    android:title="@string/set_car_orientation_title"
+                    android:summary="@string/set_car_orientation_summary"
+                    android:entries="@array/car_orientation_entries"
+                    android:entryValues="@array/car_orientation_values"
+                    android:defaultValue="auto" />
+                <ListPreference
+                    android:key="video_resolution_mode"
+                    android:title="@string/set_resolution_title"
+                    android:summary="@string/set_resolution_summary"
+                    android:entries="@array/resolution_mode_entries"
+                    android:entryValues="@array/resolution_mode_values"
+                    android:defaultValue="auto" />
+                <EditTextPreference
+                    android:key="video_resolution_custom_width"
+                    android:title="@string/set_custom_width_title"
+                    android:inputType="number" />
+                <EditTextPreference
+                    android:key="video_resolution_custom_height"
+                    android:title="@string/set_custom_height_title"
+                    android:inputType="number" />
+                <ListPreference
+                    android:key="video_frame_rate"
+                    android:title="@string/set_frame_rate_title"
+                    android:entries="@array/frame_rate_entries"
+                    android:entryValues="@array/frame_rate_values"
+                    android:defaultValue="30" />
+                <EditTextPreference
+                    android:key="video_bitrate_kbps"
+                    android:title="@string/set_bitrate_title"
+                    android:inputType="number"
+                    android:defaultValue="6000" />
+                <SwitchPreferenceCompat
+                    android:key="video_dpi_auto"
+                    android:title="@string/set_dpi_auto_title"
+                    android:summary="@string/set_dpi_auto_summary"
+                    android:defaultValue="true" />
+                <EditTextPreference
+                    android:key="video_dpi_manual"
+                    android:title="@string/set_dpi_manual_title"
+                    android:summary="@string/set_dpi_manual_summary"
+                    android:inputType="number"
+                    android:defaultValue="160" />
+            </PreferenceScreen>
 
-        <PreferenceCategory android:title="@string/set_cat_android_auto">
-            <Preference
-                android:key="car_profiles"
-                android:title="@string/set_car_profiles_title"
-                android:summary="@string/set_car_profiles_summary" />
-            <Preference
-                android:key="car_compat"
-                android:title="@string/set_car_compat_title"
-                android:summary="@string/set_car_compat_summary" />
-            <SwitchPreferenceCompat
-                android:key="aa_auto_launch"
-                android:title="@string/set_aa_auto_launch_title"
-                android:summary="@string/set_aa_auto_launch_summary"
-                android:defaultValue="false" />
-            <SwitchPreferenceCompat
-                android:key="video_downscale_720p"
-                android:title="@string/set_force_720p_title"
-                android:summary="@string/set_force_720p_summary"
-                android:defaultValue="false" />
-            <ListPreference
-                android:key="aa_fill_mode"
-                android:title="@string/set_fill_title"
-                android:summary="@string/set_fill_summary"
-                android:entries="@array/aa_fill_mode_entries"
-                android:entryValues="@array/aa_fill_mode_values"
-                android:defaultValue="fit" />
-            <ListPreference
-                android:key="aa_audio_route"
-                android:title="@string/set_audio_route_title"
-                android:summary="@string/set_audio_route_summary"
-                android:entries="@array/aa_audio_route_entries"
-                android:entryValues="@array/aa_audio_route_values"
-                android:defaultValue="bt_preferred" />
-            <SwitchPreferenceCompat
-                android:key="aa_auto_crop"
-                android:title="@string/set_auto_crop_title"
-                android:summary="@string/set_auto_crop_summary"
-                android:defaultValue="true" />
-            <SwitchPreferenceCompat
-                android:key="aa_direct_video"
-                android:title="@string/set_direct_video_title"
-                android:summary="@string/set_direct_video_summary"
-                android:defaultValue="false" />
-        </PreferenceCategory>
+            <PreferenceScreen
+                android:key="sec_audio"
+                android:title="@string/set_cat_audio">
 
-        <PreferenceCategory android:title="@string/set_cat_connection">
-            <SwitchPreferenceCompat
-                android:key="auto_start_head_unit_server"
-                android:title="@string/set_auto_start_hus_title"
-                android:summary="@string/set_auto_start_hus_summary"
-                android:defaultValue="true" />
-            <SwitchPreferenceCompat
-                android:key="auto_reconnect_usb"
-                android:title="@string/set_auto_reconnect_title"
-                android:summary="@string/set_auto_reconnect_summary"
-                android:defaultValue="true" />
-            <SwitchPreferenceCompat
-                android:key="auto_start_session_boot"
-                android:title="@string/set_auto_start_boot_title"
-                android:summary="@string/set_auto_start_boot_summary"
-                android:defaultValue="false" />
-            <ListPreference
-                android:key="usb_role_override"
-                android:title="@string/set_usb_role_title"
-                android:summary="@string/set_usb_role_summary"
-                android:entries="@array/usb_role_entries"
-                android:entryValues="@array/usb_role_values"
-                android:defaultValue="auto" />
-        </PreferenceCategory>
-<PreferenceCategory android:title="@string/set_cat_debug">
-            <SwitchPreferenceCompat
-                android:key="debug_verbose_logging"
-                android:title="@string/set_protocol_sniffer_title"
-                android:summary="@string/set_protocol_sniffer_summary"
-                android:defaultValue="false" />
-            <SwitchPreferenceCompat
-                android:key="debug_overlay"
-                android:title="@string/set_debug_overlay_title"
-                android:summary="@string/set_debug_overlay_summary"
-                android:defaultValue="false" />
-            <SwitchPreferenceCompat
-                android:key="auto_save_crash_log"
-                android:title="@string/set_auto_save_crash_title"
-                android:summary="@string/set_auto_save_crash_summary"
-                android:defaultValue="true" />
-            <Preference
-                android:key="accessibility_service_shortcut"
-                android:title="@string/set_accessibility_title"
-                android:summary="@string/set_accessibility_summary" />
-            <Preference
-                android:key="developer_tools"
-                android:title="@string/set_developer_tools_title"
-                android:summary="@string/set_developer_tools_summary" />
-            <Preference
-                android:key="weather_licence"
-                android:title="@string/set_weather_licence_title"
-                android:summary="@string/set_weather_licence_summary" />
-        </PreferenceCategory>
+                <Preference
+                    android:layout="@layout/pref_header"
+                    android:selectable="false"
+                    android:title="@string/set_cat_audio" />
+
+                <ListPreference
+                    android:key="audio_sample_rate"
+                    android:title="@string/set_sample_rate_title"
+                    android:entries="@array/sample_rate_entries"
+                    android:entryValues="@array/sample_rate_values"
+                    android:defaultValue="48000" />
+                <SwitchPreferenceCompat
+                    android:key="audio_stereo"
+                    android:title="@string/set_stereo_title"
+                    android:defaultValue="true" />
+            </PreferenceScreen>
+
+            <PreferenceScreen
+                android:key="sec_android_auto"
+                android:title="@string/set_cat_android_auto">
+
+                <Preference
+                    android:layout="@layout/pref_header"
+                    android:selectable="false"
+                    android:title="@string/set_cat_android_auto" />
+
+                <Preference
+                    android:key="car_profiles"
+                    android:title="@string/set_car_profiles_title"
+                    android:summary="@string/set_car_profiles_summary" />
+                <Preference
+                    android:key="car_compat"
+                    android:title="@string/set_car_compat_title"
+                    android:summary="@string/set_car_compat_summary" />
+                <SwitchPreferenceCompat
+                    android:key="aa_auto_launch"
+                    android:title="@string/set_aa_auto_launch_title"
+                    android:summary="@string/set_aa_auto_launch_summary"
+                    android:defaultValue="false" />
+                <SwitchPreferenceCompat
+                    android:key="video_downscale_720p"
+                    android:title="@string/set_force_720p_title"
+                    android:summary="@string/set_force_720p_summary"
+                    android:defaultValue="false" />
+                <ListPreference
+                    android:key="aa_fill_mode"
+                    android:title="@string/set_fill_title"
+                    android:summary="@string/set_fill_summary"
+                    android:entries="@array/aa_fill_mode_entries"
+                    android:entryValues="@array/aa_fill_mode_values"
+                    android:defaultValue="fit" />
+                <ListPreference
+                    android:key="aa_audio_route"
+                    android:title="@string/set_audio_route_title"
+                    android:summary="@string/set_audio_route_summary"
+                    android:entries="@array/aa_audio_route_entries"
+                    android:entryValues="@array/aa_audio_route_values"
+                    android:defaultValue="bt_preferred" />
+                <SwitchPreferenceCompat
+                    android:key="aa_auto_crop"
+                    android:title="@string/set_auto_crop_title"
+                    android:summary="@string/set_auto_crop_summary"
+                    android:defaultValue="true" />
+                <SwitchPreferenceCompat
+                    android:key="aa_direct_video"
+                    android:title="@string/set_direct_video_title"
+                    android:summary="@string/set_direct_video_summary"
+                    android:defaultValue="false" />
+            </PreferenceScreen>
+
+            <PreferenceScreen
+                android:key="sec_connection"
+                android:title="@string/set_cat_connection">
+
+                <Preference
+                    android:layout="@layout/pref_header"
+                    android:selectable="false"
+                    android:title="@string/set_cat_connection" />
+
+                <SwitchPreferenceCompat
+                    android:key="auto_start_head_unit_server"
+                    android:title="@string/set_auto_start_hus_title"
+                    android:summary="@string/set_auto_start_hus_summary"
+                    android:defaultValue="true" />
+                <SwitchPreferenceCompat
+                    android:key="auto_reconnect_usb"
+                    android:title="@string/set_auto_reconnect_title"
+                    android:summary="@string/set_auto_reconnect_summary"
+                    android:defaultValue="true" />
+                <SwitchPreferenceCompat
+                    android:key="auto_start_session_boot"
+                    android:title="@string/set_auto_start_boot_title"
+                    android:summary="@string/set_auto_start_boot_summary"
+                    android:defaultValue="false" />
+                <ListPreference
+                    android:key="usb_role_override"
+                    android:title="@string/set_usb_role_title"
+                    android:summary="@string/set_usb_role_summary"
+                    android:entries="@array/usb_role_entries"
+                    android:entryValues="@array/usb_role_values"
+                    android:defaultValue="auto" />
+            </PreferenceScreen>
+
+            <PreferenceScreen
+                android:key="sec_debug"
+                android:title="@string/set_cat_debug">
+
+                <Preference
+                    android:layout="@layout/pref_header"
+                    android:selectable="false"
+                    android:title="@string/set_cat_debug" />
+
+                <SwitchPreferenceCompat
+                    android:key="debug_verbose_logging"
+                    android:title="@string/set_protocol_sniffer_title"
+                    android:summary="@string/set_protocol_sniffer_summary"
+                    android:defaultValue="false" />
+                <SwitchPreferenceCompat
+                    android:key="debug_overlay"
+                    android:title="@string/set_debug_overlay_title"
+                    android:summary="@string/set_debug_overlay_summary"
+                    android:defaultValue="false" />
+                <SwitchPreferenceCompat
+                    android:key="auto_save_crash_log"
+                    android:title="@string/set_auto_save_crash_title"
+                    android:summary="@string/set_auto_save_crash_summary"
+                    android:defaultValue="true" />
+                <Preference
+                    android:key="accessibility_service_shortcut"
+                    android:title="@string/set_accessibility_title"
+                    android:summary="@string/set_accessibility_summary" />
+                <Preference
+                    android:key="developer_tools"
+                    android:title="@string/set_developer_tools_title"
+                    android:summary="@string/set_developer_tools_summary" />
+                <Preference
+                    android:key="weather_licence"
+                    android:title="@string/set_weather_licence_title"
+                    android:summary="@string/set_weather_licence_summary" />
+            </PreferenceScreen>
 
         </PreferenceScreen>
     </PreferenceCategory>

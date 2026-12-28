@@ -69,7 +69,6 @@ class MainActivity : androidx.activity.ComponentActivity() {
                         onConnectWireless = { openWireless() },
                         onSettings = { open(SettingsActivity::class.java) },
                         onDiagnostics = { open(app.x3pro.diagnostics.ConnectionDiagnosticsActivity::class.java) },
-                        onSystemInfo = { open(app.x3pro.system.SystemInfoActivity::class.java) },
                         onDestination = { open(app.x3pro.map.DestinationPickerActivity::class.java) },
                     ),
                 )

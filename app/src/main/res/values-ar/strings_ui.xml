@@ -93,26 +93,6 @@
     <string name="ui_dashboard_link">اتصال السيارة</string>
     <string name="ui_dashboard_active">نشط</string>
     <string name="ui_dashboard_standby">استعداد</string>
-    <string name="ui_system_info_title">معلومات شاشة السيارة</string>
-    <string name="ui_system_info_subtitle">مواصفات الشاشة التي أرسلتها السيارة وحالة الاتصال</string>
-    <string name="ui_system_info_section_device">هوية وحدة الاتصال</string>
-    <string name="ui_system_info_section_display">بيانات الشاشة</string>
-    <string name="ui_system_info_section_link">حالة الاتصال</string>
-    <string name="ui_system_info_manufacturer">الشركة المعلنة للملحق</string>
-    <string name="ui_system_info_model">طراز الملحق</string>
-    <string name="ui_system_info_resolution">دقة العرض المرسلة</string>
-    <string name="ui_system_info_orientation">اتجاه الشاشة</string>
-    <string name="ui_system_info_landscape">أفقي</string>
-    <string name="ui_system_info_portrait">عمودي</string>
-    <string name="ui_system_info_connection">نوع الاتصال</string>
-    <string name="ui_system_info_status">حالة الجلسة</string>
-    <string name="ui_system_info_bytes_in">البيانات المستلمة</string>
-    <string name="ui_system_info_bytes_out">البيانات المرسلة</string>
-    <string name="ui_system_info_unavailable">غير متاح من الشاشة حالياً</string>
-    <string name="ui_system_info_unknown">غير معروف</string>
-    <string name="ui_system_info_not_connected">غير متصلة</string>
-    <string name="ui_system_info_source_note">تُعرض فقط البيانات التي أرسلتها شاشة السيارة فعلياً. معلومات ملحق USB لا تؤكد مواصفات نظام Android الداخلي للشاشة.</string>
-    <string name="ui_system_info_back">رجوع</string>
 
     <string name="ui_dashboard_shortcuts">وصول سريع</string>
     <string name="ui_dashboard_diagnostics_sub">فحص جاهزية الاتصال ومراجعة آخر تقرير</string>

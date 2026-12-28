@@ -72,11 +72,6 @@
         </activity>
 
         <activity
-            android:name=".system.SystemInfoActivity"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
-            android:exported="false" />
-
-        <activity
             android:name=".settings.SettingsActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
             android:exported="false" />

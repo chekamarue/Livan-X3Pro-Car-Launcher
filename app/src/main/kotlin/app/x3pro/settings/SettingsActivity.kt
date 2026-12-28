@@ -129,8 +129,13 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
 
         override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
             setPreferencesFromResource(app.x3pro.R.xml.root_preferences, rootKey)
-            findPreference<Preference>("advanced_group")?.isVisible = isAdvancedUnlocked(requireContext())
-            updateDpiSummary()
+            // Only the root index carries the hidden Advanced entry; nested
+            // section screens render exactly their own subtree.
+            if (rootKey == null) {
+                findPreference<Preference>("advanced_group")?.isVisible = isAdvancedUnlocked(requireContext())
+            }
+            // The DPI rows live in the Video section; touch them only there.
+            if (rootKey == "sec_video") updateDpiSummary()
 
             findPreference<androidx.preference.ListPreference>(app.x3pro.i18n.AppLanguage.PREF_KEY)?.apply {
                 value = app.x3pro.i18n.AppLanguage.current(requireContext())
@@ -284,7 +289,10 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 app.x3pro.podcast.PodcastRepository.clear()
                 true
             }
-            updateBackgroundSummary()
+            // car_background* rows live in Appearance; the wallpaper detail
+            // rows live in Wallpapers. findPreference returns null for absent
+            // keys, so calling in both sections is safe.
+            if (rootKey == "sec_appearance" || rootKey == "sec_wallpapers") updateBackgroundSummary()
         }
 
         private fun checkForUpdates() {
@@ -492,10 +500,10 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
             findPreference<Preference>("car_background")?.summary =
                 getString(if (set) R.string.set_background_summary_set else R.string.set_background_summary)
             findPreference<Preference>("car_background_reset")?.isVisible = set
-            // Keep the category visible so users can find the enable switch;
-            // detailed Pixabay controls only make sense once it is on.
+            // Detail rows (rotation, Pixabay, ...) only make sense once the
+            // feature is on. The enable switch itself is always visible, and
+            // this only runs when the Wallpapers section is on screen.
             val dynOn = DynamicWallpaper.enabled(requireContext())
-            findPreference<PreferenceCategory>("dynamic_wallpaper_group")?.isVisible = true
             val detailKeys = listOf(
                 DynamicWallpaper.ROTATE_KEY,
                 DynamicWallpaper.INTERVAL_MIN_KEY,

@@ -6,10 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,7 +21,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -47,7 +42,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.x3pro.R
@@ -74,7 +68,6 @@ data class HomeActions(
     val onConnectWireless: () -> Unit,
     val onSettings: () -> Unit,
     val onDiagnostics: () -> Unit,
-    val onSystemInfo: () -> Unit,
     val onDestination: () -> Unit = {},
 )
 
@@ -139,12 +132,6 @@ fun HomeScreen(actions: HomeActions) {
                     onClick = actions.onConnectWireless,
                 )
                 ActionCard(
-                    icon = IconCar,
-                    title = stringResource(R.string.ui_system_info_title),
-                    subtitle = stringResource(R.string.ui_system_info_subtitle),
-                    onClick = actions.onSystemInfo,
-                )
-                ActionCard(
                     icon = IconDiagnostics,
                     title = stringResource(R.string.ui_home_tool_diagnostics),
                     subtitle = stringResource(R.string.ui_dashboard_diagnostics_sub),
@@ -186,8 +173,24 @@ private fun DashboardStatusCard(snapshot: ConnectionSnapshot, onConnect: () -> U
     val context = LocalContext.current
     val savedCarName = remember(snapshot) { app.x3pro.settings.AppSettings.wirelessCar(context)?.name }
     val displayCar = snapshot.carName ?: savedCarName ?: stringResource(R.string.ui_status_your_car)
+    // Hidden unlock for Settings > Advanced: 30 quick taps on the status card,
+    // like Android's developer options. Deliberately no ripple/feedback.
+    val taps = remember { intArrayOf(0) }
+    val lastTap = remember { longArrayOf(0L) }
+    val noRipple = remember { MutableInteractionSource() }
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().clickable(interactionSource = noRipple, indication = null) {
+            val now = android.os.SystemClock.elapsedRealtime()
+            taps[0] = if (now - lastTap[0] > TAP_GAP_MS) 1 else taps[0] + 1
+            lastTap[0] = now
+            if (taps[0] >= UNLOCK_TAPS) {
+                taps[0] = 0
+                if (!app.x3pro.settings.SettingsActivity.isAdvancedUnlocked(context)) {
+                    app.x3pro.settings.SettingsActivity.setAdvancedUnlocked(context)
+                    android.widget.Toast.makeText(context, R.string.set_advanced_unlocked, android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }
+        },
         shape = RoundedCornerShape(26.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
@@ -293,85 +296,6 @@ private fun ActionCard(
 
 private data class StatusUi(val title: String, val subtitle: String, val color: Color, val icon: ImageVector, val busy: Boolean)
 
-/** Big centred status circle + text, with the Wi-Fi alternative underneath. */
-@Composable
-private fun StatusHero(s: ConnectionSnapshot, circle: Dp, onConnectWireless: () -> Unit) {
-    val ui = statusUi(s)
-    val context = LocalContext.current
-    // Hidden unlock for Settings > Advanced: 30 quick taps on the status, like
-    // Android's developer options. Deliberately no ripple/feedback per tap.
-    val taps = remember { intArrayOf(0) }
-    val lastTap = remember { longArrayOf(0L) }
-    val noRipple = remember { MutableInteractionSource() }
-    Column(
-        Modifier.fillMaxWidth().padding(vertical = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-      Column(
-        Modifier.fillMaxWidth().clickable(interactionSource = noRipple, indication = null) {
-            val now = android.os.SystemClock.elapsedRealtime()
-            taps[0] = if (now - lastTap[0] > TAP_GAP_MS) 1 else taps[0] + 1
-            lastTap[0] = now
-            if (taps[0] >= UNLOCK_TAPS) {
-                taps[0] = 0
-                if (!app.x3pro.settings.SettingsActivity.isAdvancedUnlocked(context)) {
-                    app.x3pro.settings.SettingsActivity.setAdvancedUnlocked(context)
-                    android.widget.Toast.makeText(context, R.string.set_advanced_unlocked, android.widget.Toast.LENGTH_SHORT).show()
-                }
-            }
-        },
-        horizontalAlignment = Alignment.CenterHorizontally,
-      ) {
-        Box(contentAlignment = Alignment.Center) {
-            // soft halo in the status colour
-            Box(Modifier.size(circle * 1.18f).clip(CircleShape).background(ui.color.copy(alpha = 0.07f)))
-            Box(
-                Modifier
-                    .size(circle)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surface)
-                    .border(3.dp, ui.color.copy(alpha = if (ui.busy) 0.18f else 0.7f), CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(ui.icon, null, tint = ui.color, modifier = Modifier.size(circle * 0.42f))
-            }
-            if (ui.busy) {
-                CircularProgressIndicator(color = ui.color, strokeWidth = 3.dp, modifier = Modifier.size(circle))
-            }
-        }
-        Spacer(Modifier.height(20.dp))
-        Text(
-            ui.title,
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.SemiBold,
-            textAlign = TextAlign.Center,
-        )
-        Text(
-            ui.subtitle,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 6.dp, start = 12.dp, end = 12.dp),
-        )
-      }
-        if (s.phase != ConnectionPhase.STREAMING) {
-            Spacer(Modifier.height(20.dp))
-            OutlinedButton(
-                onClick = onConnectWireless,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(50),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
-            ) {
-                Icon(IconWifi, null, modifier = Modifier.size(20.dp))
-                Spacer(Modifier.size(10.dp))
-                Text(stringResource(R.string.ui_home_or_connect_wifi), fontSize = 15.sp, maxLines = 1, softWrap = false)
-            }
-        }
-    }
-}
-
 private const val UNLOCK_TAPS = 30
 /** A pause longer than this between taps restarts the count. */
 private const val TAP_GAP_MS = 1500L
@@ -414,18 +338,3 @@ private fun SectionLabel(text: String) {
 }
 
 @Composable
-private fun ToolRow(icon: ImageVector, title: String, onClick: () -> Unit, subtitle: String? = null) {
-    androidx.compose.material3.Surface(onClick = onClick, color = Color.Transparent, modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(horizontal = 18.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
-            Spacer(Modifier.size(16.dp))
-            Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleMedium)
-                if (subtitle != null) {
-                    Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
-                }
-            }
-            Icon(IconArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
-}

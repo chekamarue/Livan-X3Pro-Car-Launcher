@@ -93,26 +93,6 @@
     <string name="ui_dashboard_link">Lien voiture</string>
     <string name="ui_dashboard_active">Actif</string>
     <string name="ui_dashboard_standby">En veille</string>
-    <string name="ui_system_info_title">Informations de l’écran voiture</string>
-    <string name="ui_system_info_subtitle">Données signalées par l’écran et état de la connexion</string>
-    <string name="ui_system_info_section_device">Identité de l’accessoire</string>
-    <string name="ui_system_info_section_display">Données d’affichage</string>
-    <string name="ui_system_info_section_link">État de la connexion</string>
-    <string name="ui_system_info_manufacturer">Fabricant de l’accessoire</string>
-    <string name="ui_system_info_model">Modèle de l’accessoire</string>
-    <string name="ui_system_info_resolution">Résolution signalée</string>
-    <string name="ui_system_info_orientation">Orientation de l’écran</string>
-    <string name="ui_system_info_landscape">Paysage</string>
-    <string name="ui_system_info_portrait">Portrait</string>
-    <string name="ui_system_info_connection">Type de connexion</string>
-    <string name="ui_system_info_status">État de session</string>
-    <string name="ui_system_info_bytes_in">Données reçues</string>
-    <string name="ui_system_info_bytes_out">Données envoyées</string>
-    <string name="ui_system_info_unavailable">Non communiqué actuellement par l’écran</string>
-    <string name="ui_system_info_unknown">Inconnu</string>
-    <string name="ui_system_info_not_connected">Non connectée</string>
-    <string name="ui_system_info_source_note">Seules les données réellement transmises par l’écran sont affichées. L’identité de l’accessoire USB ne confirme pas les caractéristiques Android internes de l’écran.</string>
-    <string name="ui_system_info_back">Retour</string>
 
     <string name="ui_dashboard_shortcuts">Accès rapide</string>
     <string name="ui_dashboard_diagnostics_sub">Vérifier la disponibilité et consulter le dernier rapport</string>

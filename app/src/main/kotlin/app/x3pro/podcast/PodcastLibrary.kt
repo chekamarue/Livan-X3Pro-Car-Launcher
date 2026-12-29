@@ -79,7 +79,7 @@ object PodcastLibrary {
     // iTunes Search has no page token/offset for podcasts; repeat category refreshes are cached for 24h.
     /** Drop discovery entries older than 2 days, keeping at most 20 freshest. */
     private fun pruneDiscovery(p: android.content.SharedPreferences, now: Long) {
-        val entries = p.all.entries.filterKeys { it.startsWith(KEY_DISCOVERY_PREFIX) && !it.endsWith("_time") }
+        val entries = p.all.filterKeys { it.startsWith(KEY_DISCOVERY_PREFIX) && !it.endsWith("_time") }.entries
         val stale = entries.filter { now - p.getLong("${it.key}_time", 0) > 2 * DAY_MS }
         val fresh = entries.filter { it !in stale }.sortedByDescending { p.getLong("${it.key}_time", 0) }
         val excess = fresh.drop(20)

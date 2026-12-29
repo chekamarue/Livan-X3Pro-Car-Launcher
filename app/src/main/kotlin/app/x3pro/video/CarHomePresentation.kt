@@ -467,6 +467,16 @@ fun buildHomeContent(
         val label = if (PodcastPlayerHolder.isActive) context.getString(R.string.car_tile_podcast) else "YouTube Music"
         tiles.firstOrNull { it.label == label }?.onTap?.invoke()
     }
+    // Keep the YouTube Music WebView attached to a hidden host view on the home
+    // screen so Chromium keeps its audio pipeline running after the user leaves
+    // the full YouTube Music screen. Without this the WebView detaches from the
+    // window and its audio stops even though the holder still has the session.
+    val ytMusicHiddenHost = FrameLayout(context).apply {
+        setBackgroundColor(Color.TRANSPARENT)
+        isClickable = false
+        isFocusable = false
+        isSaveEnabled = false
+    }
     mediaSourceIcon.setOnClickListener { openActiveMedia() }
     val mediaTextCol = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
@@ -787,6 +797,16 @@ fun buildHomeContent(
     // statusView is required by CarHomeContent but not used in this design
     val statusView = label(0f, colors.text).apply { visibility = View.GONE }
 
+    // Hidden YouTube Music host: the WebView is reparented here when the user
+    // leaves the full YouTube Music screen, so Chromium keeps its audio
+    // pipeline running instead of pausing on window detach. The host sits
+    // behind the visible content but above the wallpaper, and never takes
+    // touches.
+    frame.addView(ytMusicHiddenHost, FrameLayout.LayoutParams(match, match))
+    frame.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+        override fun onViewAttachedToWindow(v: View) { YouTubeMusicHolder.attachBackgroundHost(ytMusicHiddenHost) }
+        override fun onViewDetachedFromWindow(v: View) {}
+    })
     frame.addView(FitHeightCanvas(context, dp(designHeightDp)).apply { addView(root) }, FrameLayout.LayoutParams(match, match))
     return CarHomeContent(frame, statusView)
 }

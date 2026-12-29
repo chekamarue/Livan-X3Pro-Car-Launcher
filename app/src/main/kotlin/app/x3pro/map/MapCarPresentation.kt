@@ -61,6 +61,8 @@ class MapCarPresentation(
     private var initialFixDone = false
     private var styleReady = false
     private var stopped = false
+    private val watchdogHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private var watchdog: Runnable? = null
     private val logger = DiagnosticLogger(context.applicationContext, "map")
 
     /**
@@ -80,6 +82,11 @@ class MapCarPresentation(
             setBackgroundColor(android.graphics.Color.argb(150, 0, 0, 0))
             setPadding(dp(12), dp(8), dp(12), dp(8))
         }
+        // MapLibre 10.3.7 renders with a GL surface. On this VirtualDisplay the
+        // renderer can die a few seconds in (driver/dongle GPU quirks), which
+        // takes the whole process down. Guard the risky calls and tear the map
+        // down cleanly instead of letting it crash the car session.
+        val safeMap: ((() -> Unit) -> Unit) = { block -> runCatching(block).onFailure { logger.log("maplibre call failed: ${it.javaClass.simpleName}") } }
         mapView = MapView(context).apply {
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -88,35 +95,38 @@ class MapCarPresentation(
             onCreate(savedInstanceState)
             getMapAsync(object : OnMapReadyCallback {
                 override fun onMapReady(mapboxMap: MapboxMap) {
+                    if (stopped) return
                     map = mapboxMap
                     logger.log("map ready; loading style")
                     // MapLibre 10.3.7's setStyle has no failure callback: if
                     // tiles.openfreemap.org is unreachable the UI would sit on
                     // "waiting" forever. A watchdog surfaces it instead.
-                    val handler = android.os.Handler(android.os.Looper.getMainLooper())
-                    val watchdog = Runnable {
+                    val w = Runnable {
                         if (!stopped && !styleReady) {
                             status.text = context.getString(app.x3pro.R.string.car_map_style_failed)
                             logger.log("style load timed out")
                         }
                     }
-                    handler.postDelayed(watchdog, 15_000L)
-                    mapboxMap.setStyle(styleUrl()) { style ->
-                        styleReady = true
-                        handler.removeCallbacks(watchdog)
-                        if (stopped) return@setStyle
-                        logger.log("style loaded")
-                        runCatching {
-                            if (!hasLocationPermission()) {
-                                status.text = context.getString(app.x3pro.R.string.car_map_location_permission)
-                                logger.log("location permission missing")
-                                return@setStyle
-                            }
-                            if (style.getSource(LOCATION_SOURCE_ID) == null) addLocationDot(style)
-                            LocationProvider.lastLocation(context)?.let { updateLocation(it, animate = false) }
-                            showRouteOn(mapboxMap, style, status)
-                            startLocationUpdates(status)
-                        }.onFailure { logger.log("style init failed: ${it.javaClass.simpleName}: ${it.message}") }
+                    watchdog = w
+                    watchdogHandler.postDelayed(w, 15_000L)
+                    safeMap {
+                        mapboxMap.setStyle(styleUrl()) { style ->
+                            styleReady = true
+                            watchdog?.let { watchdogHandler.removeCallbacks(it) }
+                            if (stopped) return@setStyle
+                            logger.log("style loaded")
+                            runCatching {
+                                if (!hasLocationPermission()) {
+                                    status.text = context.getString(app.x3pro.R.string.car_map_location_permission)
+                                    logger.log("location permission missing")
+                                    return@setStyle
+                                }
+                                if (style.getSource(LOCATION_SOURCE_ID) == null) addLocationDot(style)
+                                LocationProvider.lastLocation(context)?.let { updateLocation(it, animate = false) }
+                                showRouteOn(mapboxMap, style, status)
+                                startLocationUpdates(status)
+                            }.onFailure { logger.log("style init failed: ${it.javaClass.simpleName}: ${it.message}") }
+                        }
                     }
                 }
             })
@@ -133,13 +143,14 @@ class MapCarPresentation(
 
     override fun onStart() {
         super.onStart()
-        mapView?.onStart()
-        mapView?.onResume()
+        runCatching { mapView?.onStart(); mapView?.onResume() }
         logger.log("start")
     }
 
     override fun onStop() {
         stopped = true
+        watchdog?.let { watchdogHandler.removeCallbacks(it) }
+        watchdog = null
         logger.log("stop")
         // Stop the listener before destroying MapLibre so no GPS callback can
         // touch the renderer while the car presentation is being dismissed.

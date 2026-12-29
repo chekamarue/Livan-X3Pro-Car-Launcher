@@ -145,7 +145,7 @@ class MapCarPresentation(
         runCatching { mapView?.onLowMemory() }
     }
 
-    override fun onSaveInstanceState(outState: Bundle?) {
+    override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         runCatching { mapView?.onSaveInstanceState(outState) }
     }

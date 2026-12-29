@@ -100,7 +100,7 @@ class DiagnosticLogger(private val context: Context, private val tag: String) {
         // never waits on disk. The fields below are touched on that thread only.
         // Bounded: a slow disk must not grow memory without limit; drop with a marker instead.
         private val writer = ThreadPoolExecutor(1, 1, 0L, TimeUnit.MILLISECONDS,
-            java.util.concurrent.ArrayBlockingQueue(1000),
+            java.util.concurrent.ArrayBlockingQueue(4096),
             { r -> Thread(r, "DiagnosticLogger").apply { isDaemon = true } },
             java.util.concurrent.ThreadPoolExecutor.AbortPolicy()
         )

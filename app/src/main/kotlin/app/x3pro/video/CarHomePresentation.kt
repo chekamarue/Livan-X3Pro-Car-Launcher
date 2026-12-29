@@ -775,9 +775,14 @@ fun buildHomeContent(
                 }
                 val progFrac = if (podcastActive) PodcastPlayerHolder.progressFraction else YouTubeMusicHolder.progressFraction
                 if (progFrac >= 0f) {
-                    (mediaProgressFill.layoutParams as LinearLayout.LayoutParams).weight = progFrac.coerceAtLeast(0.01f)
-                    (mediaProgressRest.layoutParams as LinearLayout.LayoutParams).weight = (1f - progFrac).coerceAtLeast(0.01f)
-                    mediaProgressTrack.requestLayout()
+                    val fillLp = mediaProgressFill.layoutParams as LinearLayout.LayoutParams
+                    val restLp = mediaProgressRest.layoutParams as LinearLayout.LayoutParams
+                    val newFill = progFrac.coerceAtLeast(0.01f)
+                    if (fillLp.weight != newFill) {
+                        fillLp.weight = newFill
+                        restLp.weight = (1f - progFrac).coerceAtLeast(0.01f)
+                        mediaProgressTrack.requestLayout()
+                    }
                     mediaProgressTrack.visibility = View.VISIBLE
                 } else {
                     mediaProgressTrack.visibility = View.GONE

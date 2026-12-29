@@ -175,6 +175,7 @@ class WirelessLink(
     /** When the phone owns the group, the car's address only comes from its _EasyConn._tcp record. */
     private fun findCarByMdns() {
         stopNsd()
+        main.postDelayed({ if (nsdListener != null) { logger.log("mDNS: timeout, no car found"); stopNsd() } }, MDNS_TIMEOUT_MS)
         var reported = false
         val l = object : NsdManager.DiscoveryListener {
             override fun onDiscoveryStarted(type: String) = logger.log("mDNS: looking for $type")
@@ -214,6 +215,7 @@ class WirelessLink(
 
     companion object {
         private const val RESCAN_MS = 8_000L
+        private const val MDNS_TIMEOUT_MS = 15_000L
 
         /** The phone's own address on the Wi-Fi Direct interface, so the hello leaves through it. */
         fun p2pAddress(): Inet4Address? = runCatching {

@@ -178,6 +178,7 @@ class AaTlsChannel(
      */
     @Synchronized
     private fun unwrap(record: ByteArray): ByteArray {
+        if (pending.size + record.size > MAX_PENDING_BYTES) throw IllegalStateException("TLS pending buffer overflow")
         pending += record
         val out = ByteArrayOutputStream()
         while (pending.isNotEmpty()) {
@@ -234,5 +235,6 @@ class AaTlsChannel(
          * still bounding a malformed peer's allocation to a sane spike.
          */
         internal const val MAX_MESSAGE_BYTES = 8 * 1024 * 1024
+        private const val MAX_PENDING_BYTES = 1 * 1024 * 1024
     }
 }

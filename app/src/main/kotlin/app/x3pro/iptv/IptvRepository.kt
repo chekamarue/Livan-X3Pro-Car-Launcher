@@ -13,6 +13,9 @@ object IptvRepository {
     @Volatile private var cacheUrl: String? = null
     @Volatile private var cache: List<IptvChannel>? = null
     @Volatile private var cacheEpgUrl: String = ""
+    @Volatile private var epgCache: List<EpgProgramme>? = null
+    @Volatile private var epgCacheUrl: String = ""
+    @Volatile private var epgCacheAt: Long = 0
 
     fun channels(context: Context): List<IptvChannel> {
         if (StalkerClient.configured(context)) {
@@ -45,12 +48,17 @@ object IptvRepository {
     fun epg(context: Context): List<EpgProgramme> {
         val url = cacheEpgUrl
         if (url.isBlank()) return emptyList()
-        return runCatching {
+        if (epgCache != null && epgCacheUrl == url && System.currentTimeMillis() - epgCacheAt < EPG_TTL_MS) return epgCache!!
+        val parsed = runCatching {
             XmltvParser.parse(
                 HttpGet.text(url, connectMs = 10_000, readMs = 30_000, maxBytes = 8 * 1024 * 1024, accept = null, followRedirects = true),
             )
         }.getOrDefault(emptyList())
+        epgCache = parsed; epgCacheUrl = url; epgCacheAt = System.currentTimeMillis()
+        return parsed
     }
+
+    private const val EPG_TTL_MS = 30 * 60 * 1000L
 
     /** Custom M3U playback headers (User-Agent / Referer); empty map when unset. */
     fun playbackHeaders(context: Context): Map<String, String> {
@@ -91,6 +99,7 @@ object IptvRepository {
         cacheUrl = null
         cache = null
         cacheEpgUrl = ""
+        epgCache = null; epgCacheUrl = ""; epgCacheAt = 0
         StalkerClient.clear()
     }
 

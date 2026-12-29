@@ -197,11 +197,10 @@ class MainActivity : androidx.activity.ComponentActivity() {
         val car = uri.getQueryParameter("car")
         val address = uri.getQueryParameter("address")
         Log.i(TAG, "handleConnectIntent: car='$car' address='$address'")
-        val target = when {
-            address != null -> app.x3pro.wireless.RememberedCar(car ?: address, address)
-            car != null -> AppSettings.wirelessCar(this)?.let { if (it.name == car) it else null }
-            else -> null
-        }
+        // Deep links may only target the remembered car; arbitrary addresses
+        // from external intents are rejected.
+        val target = car?.let { AppSettings.wirelessCar(this)?.takeIf { saved -> saved.name == it } }
+            ?: address?.let { addr -> AppSettings.wirelessCar(this)?.takeIf { it.address == addr } }
         if (target == null) {
             Log.w(TAG, "handleConnectIntent: no matching car found")
             Toast.makeText(this, getString(R.string.ui_connect_not_found), Toast.LENGTH_SHORT).show()

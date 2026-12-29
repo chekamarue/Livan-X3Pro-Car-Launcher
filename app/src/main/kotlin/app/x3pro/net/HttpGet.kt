@@ -39,7 +39,7 @@ internal object HttpGet {
     /** GETs [url]; on success passes the connection to [onOpen] and returns its result. */
     inline fun <T> open(url: String, connectMs: Int, readMs: Int, accept: String? = null, followRedirects: Boolean = false, headers: Map<String, String> = emptyMap(), onOpen: (HttpURLConnection) -> T): T =
         openAny(url, connectMs, readMs, accept, followRedirects, headers) { conn ->
-            if (conn.responseCode !in 200..299) throw IOException("HTTP ${conn.responseCode} for $url")
+            if (conn.responseCode !in 200..299) throw IOException("HTTP ${conn.responseCode}")
             onOpen(conn)
         }
 

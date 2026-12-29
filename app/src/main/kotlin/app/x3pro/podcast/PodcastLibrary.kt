@@ -53,6 +53,7 @@ object PodcastLibrary {
         val cached = p.getString(key, null)
         if (cached != null && now - p.getLong("${key}_time", 0) < DAY_MS) return decodeItems(cached)
         return runCatching { fetchDiscover(context, term) }.onSuccess {
+            pruneDiscovery(p, now)
             p.edit().putString(key, encodeItems(it)).putLong("${key}_time", now).apply()
         }.getOrElse { cached?.let(::decodeItems).orEmpty() }
     }
@@ -76,6 +77,19 @@ object PodcastLibrary {
     }
 
     // iTunes Search has no page token/offset for podcasts; repeat category refreshes are cached for 24h.
+    /** Drop discovery entries older than 2 days, keeping at most 20 freshest. */
+    private fun pruneDiscovery(p: android.content.SharedPreferences, now: Long) {
+        val entries = p.all.entries.filterKeys { it.startsWith(KEY_DISCOVERY_PREFIX) && !it.endsWith("_time") }
+        val stale = entries.filter { now - p.getLong("${it.key}_time", 0) > 2 * DAY_MS }
+        val fresh = entries.filter { it !in stale }.sortedByDescending { p.getLong("${it.key}_time", 0) }
+        val excess = fresh.drop(20)
+        val remove = (stale + excess).map { it.key }.toSet()
+        if (remove.isEmpty()) return
+        val editor = p.edit()
+        remove.forEach { editor.remove(it).remove("${it}_time") }
+        editor.apply()
+    }
+
     private fun prefs(context: Context) = PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
 
     private fun langTag(context: Context): String = PodcastSearchLanguages.find(AppSettings.podcastSearchLanguage(context)).code

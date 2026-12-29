@@ -1149,6 +1149,7 @@ private class PatternCardDrawable(
     private val edgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val clip = Path()
     private val rect = RectF()
+    private var lattice: android.graphics.Bitmap? = null
 
     override fun onBoundsChange(b: Rect) {
         rect.set(b)
@@ -1158,15 +1159,24 @@ private class PatternCardDrawable(
         edgePaint.strokeWidth = edge
         clip.reset()
         clip.addRoundRect(rect, radius, radius, Path.Direction.CW)
+        // Render the lattice once per bounds change, not per draw.
+        lattice?.recycle(); lattice = null
+        if (b.width() > 0 && b.height() > 0) {
+            val bmp = android.graphics.Bitmap.createBitmap(b.width(), b.height(), android.graphics.Bitmap.Config.ARGB_8888)
+            val c = Canvas(bmp)
+            drawLattice(c, b.width().toFloat(), b.height().toFloat(), step, Color.argb(24, 227, 197, 107), edge)
+            lattice = bmp
+        }
     }
 
     override fun draw(canvas: Canvas) {
         canvas.drawRoundRect(rect, radius, radius, fill)
-        canvas.save()
-        canvas.clipPath(clip)
-        canvas.translate(rect.left, rect.top)
-        drawLattice(canvas, rect.width(), rect.height(), step, Color.argb(24, 227, 197, 107), edge)
-        canvas.restore()
+        lattice?.let {
+            canvas.save()
+            canvas.clipPath(clip)
+            canvas.drawBitmap(it, rect.left, rect.top, null)
+            canvas.restore()
+        }
         val inset = edge / 2
         canvas.drawRoundRect(RectF(rect.left + inset, rect.top + inset, rect.right - inset, rect.bottom - inset), radius, radius, edgePaint)
     }

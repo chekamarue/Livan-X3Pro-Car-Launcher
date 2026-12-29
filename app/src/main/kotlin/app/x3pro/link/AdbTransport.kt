@@ -94,6 +94,7 @@ class AdbTransport(
     }
 
     private val running = AtomicBoolean(false)
+    private val stopping = AtomicBoolean(false)
     private val streams = ConcurrentHashMap<Int, Stream>()
     private val nextLocalId = AtomicInteger(1)
     private val writeLock = Any()
@@ -102,6 +103,7 @@ class AdbTransport(
 
     fun start() {
         if (!running.compareAndSet(false, true)) return
+        stopping.set(false)
         readThread = Thread({
             // One reversible experiment, not a confirmed fix (chatgpt-status.md
             // "External repo review for the EIO lead"): BLECarbitlink's own
@@ -275,7 +277,8 @@ class AdbTransport(
             }
         } catch (e: IOException) {
             logger.log("write failed: ${e.message}")
-            Thread { stop("write failed: ${e.message}") }.start()
+            // stop() is CAS-guarded; first failure wins, later ones no-op.
+            if (stopping.compareAndSet(false, true)) Thread { stop("write failed: ${e.message}") }.start()
         }
     }
 

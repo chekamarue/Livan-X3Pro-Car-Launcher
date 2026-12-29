@@ -30,10 +30,14 @@ class PxcChannel(
 
     override fun onClose(stream: MirrorStream) {
         buffers.remove(stream.localId)
-        if (channelOf.remove(stream.localId) == P2C_CHANNEL) stopHeartbeat(stream)
+        if (channelOf.remove(stream.localId) == P2C_CHANNEL) {
+            if (p2cStream === stream) p2cStream = null
+            stopHeartbeat(stream)
+        }
     }
 
     private var heartbeat: Thread? = null
+    private var heartbeatStream: MirrorStream? = null
     @Volatile private var p2cStream: MirrorStream? = null
 
     /** Sends a phone-to-car request on the P2C channel; false if it isn't open. */
@@ -50,7 +54,9 @@ class PxcChannel(
      * sends us. Without it the car drops the session ~5 s in.
      */
     private fun startHeartbeat(stream: MirrorStream) {
-        heartbeat?.interrupt()
+        heartbeat?.interrupt() // stop any previous stream's heartbeat, whichever it was
+        heartbeat = null
+        heartbeatStream = stream
         heartbeat = Thread({
             try {
                 while (!stream.closed) {
@@ -63,8 +69,10 @@ class PxcChannel(
     }
 
     private fun stopHeartbeat(stream: MirrorStream) {
+        if (heartbeatStream !== stream) return
         heartbeat?.interrupt()
         heartbeat = null
+        heartbeatStream = null
     }
 
     override fun onData(stream: MirrorStream, data: ByteArray) {

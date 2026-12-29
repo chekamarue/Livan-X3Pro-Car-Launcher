@@ -324,7 +324,11 @@ class CarSession(
         }
         aaWatchdog.removeCallbacks(aaWatchdogTick)
         statsHandler.removeCallbacks(streamHealthTick)
-        app.x3pro.aa.AaReconnectBus.onVideoSettingsChanged = null
+        watchdog.removeCallbacksAndMessages(null)
+        // Only clear if we still own the callback (showAaSurface armed it).
+        if (app.x3pro.aa.AaReconnectBus.onVideoSettingsChanged === aaSettingsCallback) {
+            app.x3pro.aa.AaReconnectBus.onVideoSettingsChanged = null
+        }
         app.x3pro.aa.AaSessionProbe.active?.stop()
         aaDecoder?.stop()
         aaDecoder = null
@@ -539,28 +543,17 @@ class CarSession(
         }
     }
 
+    private val aaSettingsCallback: () -> Unit = {
+        logger.log("AA video settings changed -- reconnecting session")
+        app.x3pro.aa.AaSessionProbe.active?.stop()
+        // Warm restart: give gearhead a moment to tear down before reconnecting.
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ openAndroidAuto() }, 1500)
+    }
+
     private fun showAaSurface() {
         aaWatchdog.removeCallbacks(aaWatchdogTick)
         aaWatchdog.postDelayed(aaWatchdogTick, AA_WATCHDOG_CHECK_MS)
-        // No mid-session resolution/DPI renegotiation exists in AA (confirmed,
-        // see roadmap.md) -- the only way to apply a changed video setting is
-        // a full reconnect, so arm the bus SettingsActivity signals through.
-        app.x3pro.aa.AaReconnectBus.onVideoSettingsChanged = {
-            logger.log("AA video settings changed -- reconnecting session")
-            app.x3pro.aa.AaSessionProbe.active?.stop()
-            // Confirmed from a real log: reconnecting immediately after
-            // stop() got a healthy TCP connect but then silence -- no
-            // VERSION_RESPONSE ever, watchdog restarting every 10s with the
-            // same result, needing a full app/server restart to recover.
-            // This is a *warm* restart (gearhead had a live session we just
-            // yanked away), not the cold-start "service not up yet" case --
-            // it likely needs a moment to actually tear down the old
-            // session before it's ready to service a new one. A brief
-            // grace period before reconnecting, same idea as the existing
-            // accessibility-auto-start delay, gives it that room instead of
-            // racing it.
-            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ openAndroidAuto() }, 1500)
-        }
+        app.x3pro.aa.AaReconnectBus.onVideoSettingsChanged = aaSettingsCallback
         val config = app.x3pro.aa.AaServiceDiscovery.configFromSettings(context)
         val fillMode = app.x3pro.settings.AppSettings.aaFillMode(context)
         logger.log(
@@ -814,6 +807,7 @@ class CarSession(
     override fun onDataStreamClosed(stream: MirrorStream) {
         synchronized(frameLock) { if (dataStream === stream) dataStream = null }
         statsHandler.removeCallbacks(streamHealthTick)
+        watchdog.removeCallbacksAndMessages(null)
         logger.log("data stream closed; requests=$frameRequests sent=$framesSent encoded=$framesEncoded")
     }
 

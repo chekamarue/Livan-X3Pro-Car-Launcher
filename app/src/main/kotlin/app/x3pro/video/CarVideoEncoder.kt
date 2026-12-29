@@ -121,7 +121,7 @@ class CarVideoEncoder(
         released = true
         runCatching { codec.stop() }
         runCatching { codec.release() }
-        runCatching { inputSurface.release() }
+        if (::inputSurface.isInitialized) runCatching { inputSurface.release() }
         thread.quitSafely()
     }
 

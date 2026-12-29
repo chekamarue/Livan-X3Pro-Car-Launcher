@@ -29,10 +29,7 @@ data class EpgProgramme(
  * skipped, never fatal. Callers cap input size and parse off the main thread.
  */
 object XmltvParser {
-    private val DATE_FORMATS = listOf(
-        SimpleDateFormat("yyyyMMddHHmmss Z", Locale.US),
-        SimpleDateFormat("yyyyMMddHHmmss", Locale.US),
-    )
+    private val DATE_PATTERNS = listOf("yyyyMMddHHmmss Z", "yyyyMMddHHmmss")
 
     fun parse(xml: String): List<EpgProgramme> {
         val handler = Handler()
@@ -48,8 +45,9 @@ object XmltvParser {
     fun currentFor(programmes: List<EpgProgramme>, channelId: String, now: Date): EpgProgramme? =
         programmes.firstOrNull { it.channelId == channelId && it.isCurrent(now) }
 
-    private fun parseDate(value: String): Date? = DATE_FORMATS.firstNotNullOfOrNull {
-        runCatching { it.parse(value.trim()) }.getOrNull()
+    // SimpleDateFormat is not thread-safe; create per-parse instances.
+    private fun parseDate(value: String): Date? = DATE_PATTERNS.firstNotNullOfOrNull { pattern ->
+        runCatching { SimpleDateFormat(pattern, Locale.US).parse(value.trim()) }.getOrNull()
     }
 
     private class Handler : DefaultHandler() {

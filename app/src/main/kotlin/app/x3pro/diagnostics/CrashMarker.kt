@@ -18,7 +18,10 @@ object CrashMarker {
 
     fun recordCrash(context: Context, threadName: String, throwable: Throwable) {
         val summary = "${throwable.javaClass.simpleName}: ${throwable.message} (on $threadName)"
-        val trace = Log.getStackTraceString(throwable)
+        // Keep only app frames, capped: the full trace may contain sensitive paths/tokens.
+        val trace = Log.getStackTraceString(throwable).lineSequence()
+            .filter { it.contains("app.x3pro") || it.startsWith("Caused by") }.take(30).joinToString("\n")
+            .take(4000)
         runCatching {
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .edit().putString(KEY_SUMMARY, summary).putString(KEY_TRACE, trace).apply()

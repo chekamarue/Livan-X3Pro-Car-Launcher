@@ -169,5 +169,9 @@ class SocketTransport(
         /** Connections the car opened; the hello fallback waits on it. */
         @Volatile
         var accepted = 0
+            internal set
+
+        /** Reset the accept counter for a new session so stale counts can't fake a hello answer. */
+        internal fun resetAccepted() { accepted = 0 }
     }
 }

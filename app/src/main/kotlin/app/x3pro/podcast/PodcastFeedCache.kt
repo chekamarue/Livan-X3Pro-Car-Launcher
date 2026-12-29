@@ -32,14 +32,31 @@ object PodcastFeedCache {
             prefs.edit().putString(url, JSONObject(cached?.toString() ?: "{}").put("time", now).toString()).apply()
             return file.readText()
         }
-        if (response.code !in 200..299) error("HTTP ${response.code} for $url")
+        if (response.code !in 200..299) error("HTTP ${response.code}")
         file.writeText(response.body)
+        prune(prefs, file.parentFile)
         prefs.edit().putString(url, JSONObject()
             .put("time", now)
             .put("etag", response.etag.orEmpty())
             .put("lastModified", response.lastModified.orEmpty())
             .toString()).apply()
         return response.body
+    }
+
+    /** Keep at most 8 feed files and drop pref entries whose file is gone. */
+    private fun prune(prefs: android.content.SharedPreferences, dir: File?) {
+        val files = dir?.listFiles()?.filter { it.extension == "xml" }.orEmpty()
+            .sortedByDescending { it.lastModified() }
+        files.drop(8).forEach { runCatching { it.delete() } }
+        val editor = prefs.edit()
+        var changed = false
+        prefs.all.keys.forEach { key ->
+            val entry = runCatching { JSONObject(prefs.getString(key, null).orEmpty()) }.getOrNull()
+            if (entry != null && System.currentTimeMillis() - entry.optLong("time") > 24 * 60 * 60 * 1000L) {
+                editor.remove(key); changed = true
+            }
+        }
+        if (changed) editor.apply()
     }
 
     private fun sha256(value: String): String = MessageDigest.getInstance("SHA-256")

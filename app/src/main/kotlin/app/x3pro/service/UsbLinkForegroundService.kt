@@ -114,6 +114,7 @@ class UsbLinkForegroundService : Service() {
     private var wirelessAutoReconnect = false
     private var wirelessLaunchAutostart = false
     private var wirelessTimeout: Runnable? = null
+    private var wirelessRetry: Runnable? = null
 
     private val stateListener: (ConnectionSnapshot) -> Unit = { updateNotification(it) }
 
@@ -567,8 +568,10 @@ class UsbLinkForegroundService : Service() {
     }
 
     private fun startWirelessSession() {
+        cancelWirelessRetry()
         session?.stop()
         session = null
+        SocketTransport.resetAccepted()
         lateinit var s: CarSession
         s = CarSession(this, null, phoneActions) { reason -> handler.post { if (session === s) onWirelessSessionEnded(reason) } }
         session = s
@@ -732,11 +735,19 @@ class UsbLinkForegroundService : Service() {
             onAttemptFailed()
             return
         }
-        handler.postDelayed({
-            if (stopping || wirelessLink == null) return@postDelayed
+        val retry = Runnable {
+            wirelessRetry = null
+            if (stopping || wirelessLink == null) return@Runnable
             startWirelessSession()
             sendHello(host.first, host.second, preferCarbitLink = true)
-        }, WIRELESS_SESSION_RETRY_DELAY_MS)
+        }
+        wirelessRetry = retry
+        handler.postDelayed(retry, WIRELESS_SESSION_RETRY_DELAY_MS)
+    }
+
+    private fun cancelWirelessRetry() {
+        wirelessRetry?.let { handler.removeCallbacks(it) }
+        wirelessRetry = null
     }
 
     private fun endWireless(phase: WirelessPhase) {
@@ -758,6 +769,7 @@ class UsbLinkForegroundService : Service() {
 
     private fun closeWireless(disconnect: Boolean) {
         cancelWirelessTimeout()
+        cancelWirelessRetry()
         wirelessLink?.let { if (disconnect) it.disconnect(); it.close() }
         wirelessLink = null
         wirelessTarget = null

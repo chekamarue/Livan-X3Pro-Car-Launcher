@@ -98,9 +98,13 @@ class DiagnosticLogger(private val context: Context, private val tag: String) {
 
         // One thread owns the file and callers only enqueue, so the AA receive loop
         // never waits on disk. The fields below are touched on that thread only.
-        private val writer = ThreadPoolExecutor(1, 1, 0L, TimeUnit.MILLISECONDS, LinkedBlockingQueue()) { r ->
-            Thread(r, "DiagnosticLogger").apply { isDaemon = true }
-        }
+        // Bounded: a slow disk must not grow memory without limit; drop with a marker instead.
+        private val writer = ThreadPoolExecutor(1, 1, 0L, TimeUnit.MILLISECONDS,
+            java.util.concurrent.ArrayBlockingQueue(1000),
+            { r -> Thread(r, "DiagnosticLogger").apply { isDaemon = true } },
+            java.util.concurrent.ThreadPoolExecutor.AbortPolicy()
+        )
+        private val dropped = java.util.concurrent.atomic.AtomicLong(0)
 
         @Volatile
         private var currentFileRef: File? = null
@@ -128,8 +132,16 @@ class DiagnosticLogger(private val context: Context, private val tag: String) {
             return file.also { currentFileRef = it }
         }
 
-        private fun write(context: Context, timeMs: Long, line: String) = writer.execute {
-            runCatching {
+        private fun write(context: Context, timeMs: Long, line: String) {
+            try {
+                writer.execute {
+                runCatching {
+                val droppedCount = dropped.getAndSet(0)
+                if (droppedCount > 0) {
+                    currentFile(context)
+                    val marker = "${TIMESTAMP_FORMAT.format(Date(timeMs))}  [log] dropped $droppedCount lines (queue full)\n"
+                    out?.write(marker); bytesWritten += marker.length; out?.flush()
+                }
                 currentFile(context)
                 val text = "${TIMESTAMP_FORMAT.format(Date(timeMs))}  $line\n"
                 out?.write(text)
@@ -138,6 +150,10 @@ class DiagnosticLogger(private val context: Context, private val tag: String) {
                 // self-logcat capture writes continuously, so a crash used to
                 // lose exactly its last seconds -- what diagnostics exist for.
                 out?.flush()
+                }
+                }
+            } catch (_: java.util.concurrent.RejectedExecutionException) {
+                dropped.incrementAndGet()
             }
         }
 

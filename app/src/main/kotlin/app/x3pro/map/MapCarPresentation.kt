@@ -19,18 +19,18 @@ import com.mapbox.mapboxsdk.camera.CameraPosition
 import com.mapbox.mapboxsdk.camera.CameraUpdateFactory
 import com.mapbox.mapboxsdk.geometry.LatLng
 import com.mapbox.mapboxsdk.geometry.LatLngBounds
-import com.mapbox.mapboxsdk.location.LocationComponentActivationOptions
-import com.mapbox.mapboxsdk.location.modes.CameraMode
-import com.mapbox.mapboxsdk.location.modes.RenderMode
 import com.mapbox.mapboxsdk.maps.MapView
 import com.mapbox.mapboxsdk.maps.MapboxMap
 import com.mapbox.mapboxsdk.maps.OnMapReadyCallback
 import com.mapbox.mapboxsdk.maps.Style
+import com.mapbox.mapboxsdk.style.layers.CircleLayer
 import com.mapbox.mapboxsdk.style.layers.LineLayer
 import com.mapbox.mapboxsdk.style.layers.PropertyFactory
 import com.mapbox.mapboxsdk.style.layers.SymbolLayer
 import com.mapbox.mapboxsdk.style.sources.GeoJsonSource
 import com.mapbox.geojson.Feature
+import com.mapbox.geojson.Point
+import app.x3pro.diagnostics.DiagnosticLogger
 import app.x3pro.video.CarScreenPresentation
 import app.x3pro.video.LocationProvider
 import java.util.concurrent.atomic.AtomicBoolean
@@ -54,9 +54,12 @@ class MapCarPresentation(
 
     private var mapView: MapView? = null
     private var map: MapboxMap? = null
+    private var locationSource: GeoJsonSource? = null
     private var locationManager: LocationManager? = null
     private var locationListener: LocationListener? = null
     private var started = false
+    private var stopped = false
+    private val logger = DiagnosticLogger(context.applicationContext, "map")
 
     /**
      * True once a route preview (if any) is drawn and fitted. GPS follow then
@@ -67,6 +70,7 @@ class MapCarPresentation(
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        logger.log("create display=${display.displayId}")
         Mapbox.getInstance(context.applicationContext)
         val status = TextView(context).apply {
             text = context.getString(app.x3pro.R.string.car_map_waiting_location)
@@ -80,26 +84,19 @@ class MapCarPresentation(
                 ViewGroup.LayoutParams.MATCH_PARENT,
             )
             onCreate(savedInstanceState)
-            onStart()
-            onResume()
             getMapAsync(object : OnMapReadyCallback {
                 override fun onMapReady(mapboxMap: MapboxMap) {
                     map = mapboxMap
+                    logger.log("map ready; loading style")
                     mapboxMap.setStyle(styleUrl()) { style ->
+                        if (stopped) return@setStyle
+                        logger.log("style loaded")
                         if (!hasLocationPermission()) {
                             status.text = context.getString(app.x3pro.R.string.car_map_location_permission)
+                            logger.log("location permission missing")
                             return@setStyle
                         }
-                        runCatching {
-                            mapboxMap.locationComponent.activateLocationComponent(
-                                LocationComponentActivationOptions.builder(context, style).build(),
-                            )
-                            mapboxMap.locationComponent.isLocationComponentEnabled = true
-                            mapboxMap.locationComponent.renderMode = RenderMode.GPS
-                            mapboxMap.locationComponent.cameraMode = CameraMode.TRACKING_GPS
-                            mapboxMap.locationComponent.zoomWhileTracking(17.0)
-                            mapboxMap.locationComponent.tiltWhileTracking(45.0)
-                        }
+                        addLocationDot(style)
                         val last = LocationProvider.lastLocation(context)
                         if (last != null) updateLocation(last, animate = false)
                         showRouteOn(mapboxMap, style, status)
@@ -118,10 +115,18 @@ class MapCarPresentation(
         })
     }
 
+    override fun onStart() {
+        super.onStart()
+        mapView?.onStart()
+        mapView?.onResume()
+        logger.log("start")
+    }
+
     override fun onStop() {
-        // Stop the listener FIRST: when the car link drops the presentation
-        // window can be torn down without onStop ever running, and the GPS
-        // callback must never touch a dead MapView afterwards.
+        stopped = true
+        logger.log("stop")
+        // Stop the listener before destroying MapLibre so no GPS callback can
+        // touch the renderer while the car presentation is being dismissed.
         stopLocationUpdates()
         runCatching {
             mapView?.onPause()
@@ -130,6 +135,7 @@ class MapCarPresentation(
         }
         mapView = null
         map = null
+        locationSource = null
         super.onStop()
     }
 
@@ -146,6 +152,21 @@ class MapCarPresentation(
     private fun styleUrl(): String {
         val light = app.x3pro.ui.theme.ThemeColors.forTheme(context, app.x3pro.ui.theme.AppTheme.current(context)).isLight
         return if (light) "https://tiles.openfreemap.org/styles/liberty" else "https://tiles.openfreemap.org/styles/dark"
+    }
+
+    /** A simple style layer avoids LocationComponent's renderer/camera lifecycle on VirtualDisplay. */
+    private fun addLocationDot(style: Style) {
+        val source = GeoJsonSource(LOCATION_SOURCE_ID)
+        style.addSource(source)
+        style.addLayer(
+            CircleLayer(LOCATION_LAYER_ID, LOCATION_SOURCE_ID).withProperties(
+                PropertyFactory.circleRadius(8f),
+                PropertyFactory.circleColor("#4C9EEB"),
+                PropertyFactory.circleStrokeColor("#FFFFFF"),
+                PropertyFactory.circleStrokeWidth(2f),
+            ),
+        )
+        locationSource = source
     }
 
     /**
@@ -185,7 +206,6 @@ class MapCarPresentation(
         } else null
         if (bounds == null) return
         routeOnScreen.set(true)
-        runCatching { mapboxMap.locationComponent.cameraMode = CameraMode.NONE }
         runCatching { mapboxMap.moveCamera(CameraUpdateFactory.newLatLngBounds(bounds, dp(48))) }
         status.text = context.getString(app.x3pro.R.string.car_map_following)
     }
@@ -196,13 +216,9 @@ class MapCarPresentation(
         started = true
         locationManager = context.getSystemService(LocationManager::class.java)
         val listener = LocationListener { loc ->
+            if (stopped) return@LocationListener
             status.text = context.getString(app.x3pro.R.string.car_map_following)
-            if (routeOnScreen.get()) {
-                // Keep the blue dot current but leave the fitted route camera alone.
-                map?.locationComponent?.forceLocationUpdate(loc)
-            } else {
-                updateLocation(loc, animate = true)
-            }
+            updateLocation(loc, animate = !routeOnScreen.get())
         }
         locationListener = listener
         val providers = runCatching { locationManager?.getProviders(true).orEmpty() }.getOrDefault(emptyList())
@@ -213,11 +229,8 @@ class MapCarPresentation(
     }
 
     private fun updateLocation(loc: Location, animate: Boolean) {
-        // No custom marker here: the LocationComponent (RenderMode.GPS +
-        // TRACKING_GPS) draws the blue dot itself and drives the camera.
-        // forceLocationUpdate() feeds it the fix; a second marker on top
-        // only duplicated the dot and fought its tracking (the "blinking").
-        map?.locationComponent?.forceLocationUpdate(loc)
+        if (stopped) return
+        locationSource?.setGeoJson(Feature.fromGeometry(Point.fromLngLat(loc.longitude, loc.latitude)))
         val update = CameraUpdateFactory.newCameraPosition(
             CameraPosition.Builder()
                 .target(LatLng(loc.latitude, loc.longitude))
@@ -236,6 +249,8 @@ class MapCarPresentation(
     private fun dp(value: Int): Int = app.x3pro.ui.dp(context, value)
 
     private companion object {
+        const val LOCATION_SOURCE_ID = "x3pro-location"
+        const val LOCATION_LAYER_ID = "x3pro-location-dot"
         const val ROUTE_SOURCE_ID = "x3pro-route"
         const val ROUTE_LAYER_ID = "x3pro-route-line"
         const val ROUTE_DEST_SOURCE_ID = "x3pro-route-dest"

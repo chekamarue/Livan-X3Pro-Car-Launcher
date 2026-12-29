@@ -43,13 +43,27 @@ internal object ValhallaRoute {
             )
             .toString()
 
-    /** Extracts the first trip's first leg; throws when the server returned no route. */
+    /**
+     * Live Valhalla demo returns OSRM shape: `routes[0].geometry` (polyline6),
+     * `distance` (m) / `duration` (s). Fall back to the legacy `trip` shape
+     * (first leg `shape` + `summary`) if an endpoint variant ever serves it.
+     */
     internal fun parseRoute(json: JSONObject, destination: Point): RoutePreview {
-        val route = json.optJSONArray("trip")?.optJSONObject(0)?.optJSONArray("legs")?.optJSONObject(0)
+        json.optJSONArray("routes")?.optJSONObject(0)?.let { route ->
+            val geometry = route.optString("geometry")
+            if (geometry.isNotEmpty()) return RoutePreview(
+                name = "",
+                destination = destination,
+                geometry = LineString.fromPolyline(geometry, 6),
+                distanceMeters = route.optDouble("distance", 0.0),
+                durationSeconds = route.optDouble("duration", 0.0),
+            )
+        }
+        val leg = json.optJSONArray("trip")?.optJSONObject(0)?.optJSONArray("legs")?.optJSONObject(0)
             ?: throw IllegalStateException("no route returned")
-        val summary = route.optJSONObject("summary") ?: JSONObject()
-        val geometry = route.optString("shape")
+        val geometry = leg.optString("shape")
         if (geometry.isEmpty()) throw IllegalStateException("no route geometry")
+        val summary = leg.optJSONObject("summary") ?: JSONObject()
         return RoutePreview(
             name = "",
             destination = destination,

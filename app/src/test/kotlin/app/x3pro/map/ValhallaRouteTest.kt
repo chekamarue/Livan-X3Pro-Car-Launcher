@@ -57,6 +57,29 @@ class ValhallaRouteTest {
     }
 
     @Test
+    fun `parses the live OSRM routes shape`() {
+        // Live valhalla1.openstreetmap.de response: routes[0].geometry/distance/duration.
+        val response = JSONObject()
+            .put("routes", org.json.JSONArray().put(
+                JSONObject()
+                    .put("geometry", "o`~d|AocqnC_r`@~unB")
+                    .put("distance", 6543.2)
+                    .put("duration", 721.5),
+            ))
+        val route = ValhallaRoute.parseRoute(response, Point.fromLngLat(2.2950, 48.8738))
+        assertEquals(6543.2, route.distanceMeters, 1e-6)
+        assertEquals(721.5, route.durationSeconds, 1e-6)
+        assertEquals(2, route.geometry.coordinates().size)
+        assertEquals(2.3522, route.geometry.coordinates()[0].longitude(), 1e-5)
+    }
+
+    @Test
+    fun `throws when the live shape has no geometry`() {
+        val response = JSONObject().put("routes", org.json.JSONArray().put(JSONObject()))
+        assertTrue(runCatching { ValhallaRoute.parseRoute(response, Point.fromLngLat(0.0, 0.0)) }.isFailure)
+    }
+
+    @Test
     fun `throws when the server returns no route`() {
         val r = runCatching { ValhallaRoute.parseRoute(JSONObject(), Point.fromLngLat(0.0, 0.0)) }
         assertTrue(r.isFailure)

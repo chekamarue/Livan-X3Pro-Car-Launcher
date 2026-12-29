@@ -14,6 +14,7 @@
     <string name="car_map_destination">Destination</string>
     <string name="car_map_location_permission">Autorisation de position requise</string>
     <string name="car_map_location_off">Position désactivée</string>
+    <string name="car_map_style_failed">Impossible de charger les tuiles — vérifiez la connexion</string>
 
     <!-- Home screen -->
     <string name="car_home_all_times">Tous les horaires  ›</string>

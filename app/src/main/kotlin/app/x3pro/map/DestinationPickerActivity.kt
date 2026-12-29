@@ -70,6 +70,14 @@ class DestinationPickerActivity : ComponentActivity() {
     private val searchGeneration = AtomicInteger(0)
     private val pickGeneration = AtomicInteger(0)
 
+    override fun onDestroy() {
+        // Invalidate in-flight search/route threads so they cannot touch state
+        // (or finish() a destroyed activity) after teardown.
+        searchGeneration.incrementAndGet()
+        pickGeneration.incrementAndGet()
+        super.onDestroy()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val granted = checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) ==
@@ -108,7 +116,9 @@ class DestinationPickerActivity : ComponentActivity() {
                 it == android.location.LocationManager.GPS_PROVIDER ||
                     it == android.location.LocationManager.NETWORK_PROVIDER
             } ?: return null
-            lm.requestLocationUpdates(provider, 0L, 0f, listener)
+            // Main looper: a plain worker thread has no Looper, so the
+            // no-Looper overload would drop the one-shot callback.
+            lm.requestLocationUpdates(provider, 0L, 0f, listener, android.os.Looper.getMainLooper())
             latch.await(10, java.util.concurrent.TimeUnit.SECONDS)
             fix
         } catch (e: SecurityException) {
@@ -144,9 +154,11 @@ class DestinationPickerActivity : ComponentActivity() {
             val o = arr.getJSONObject(i)
             val address = o.optJSONObject("address")
             val road = address?.optString("road").orEmpty().trim()
-            val city = (address?.optString("city").orEmpty() + address.optString("town") +
-                address.optString("village") + address.optString("municipality")).trim()
-            val short = listOf(road, city).filter { it.isNotBlank() }.joinToString(", ")
+            // First locality present, not all concatenated ("Parissuburb").
+            val locality = listOfNotNull(address)
+                .flatMap { a -> listOf("city", "town", "village", "municipality").map { a.optString(it).trim() } }
+                .firstOrNull { it.isNotBlank() }.orEmpty()
+            val short = listOf(road, locality).filter { it.isNotBlank() }.joinToString(", ")
             Place(
                 name = short.ifBlank { o.optString("display_name") },
                 latitude = o.getDouble("lat"),

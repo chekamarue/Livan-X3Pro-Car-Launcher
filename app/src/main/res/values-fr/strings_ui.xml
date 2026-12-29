@@ -163,4 +163,5 @@
     <string name="ui_destination_no_results">Aucun résultat</string>
     <string name="ui_destination_route_failed">Impossible de calculer l\'itinéraire</string>
     <string name="ui_destination_ready">Itinéraire prêt — ouvrez la carte sur la voiture</string>
+    <string name="ui_destination_no_location">Aucun emplacement actuel — activez la localisation et réessayez</string>
 </resources>

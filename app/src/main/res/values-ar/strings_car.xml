@@ -14,6 +14,7 @@
     <string name="car_map_destination">الوجهة</string>
     <string name="car_map_location_permission">يلزم إذن الموقع</string>
     <string name="car_map_location_off">الموقع متوقف</string>
+    <string name="car_map_style_failed">تعذّر تحميل خريطة البلاط — تحقق من الاتصال</string>
 
     <!-- Home screen -->
     <string name="car_home_all_times">كل المواقيت  ›</string>

@@ -58,6 +58,8 @@ class MapCarPresentation(
     private var locationManager: LocationManager? = null
     private var locationListener: LocationListener? = null
     private var started = false
+    private var initialFixDone = false
+    private var styleReady = false
     private var stopped = false
     private val logger = DiagnosticLogger(context.applicationContext, "map")
 
@@ -88,19 +90,33 @@ class MapCarPresentation(
                 override fun onMapReady(mapboxMap: MapboxMap) {
                     map = mapboxMap
                     logger.log("map ready; loading style")
+                    // MapLibre 10.3.7's setStyle has no failure callback: if
+                    // tiles.openfreemap.org is unreachable the UI would sit on
+                    // "waiting" forever. A watchdog surfaces it instead.
+                    val handler = android.os.Handler(android.os.Looper.getMainLooper())
+                    val watchdog = Runnable {
+                        if (!stopped && !styleReady) {
+                            status.text = context.getString(app.x3pro.R.string.car_map_style_failed)
+                            logger.log("style load timed out")
+                        }
+                    }
+                    handler.postDelayed(watchdog, 15_000L)
                     mapboxMap.setStyle(styleUrl()) { style ->
+                        styleReady = true
+                        handler.removeCallbacks(watchdog)
                         if (stopped) return@setStyle
                         logger.log("style loaded")
-                        if (!hasLocationPermission()) {
-                            status.text = context.getString(app.x3pro.R.string.car_map_location_permission)
-                            logger.log("location permission missing")
-                            return@setStyle
-                        }
-                        addLocationDot(style)
-                        val last = LocationProvider.lastLocation(context)
-                        if (last != null) updateLocation(last, animate = false)
-                        showRouteOn(mapboxMap, style, status)
-                        startLocationUpdates(status)
+                        runCatching {
+                            if (!hasLocationPermission()) {
+                                status.text = context.getString(app.x3pro.R.string.car_map_location_permission)
+                                logger.log("location permission missing")
+                                return@setStyle
+                            }
+                            if (style.getSource(LOCATION_SOURCE_ID) == null) addLocationDot(style)
+                            LocationProvider.lastLocation(context)?.let { updateLocation(it, animate = false) }
+                            showRouteOn(mapboxMap, style, status)
+                            startLocationUpdates(status)
+                        }.onFailure { logger.log("style init failed: ${it.javaClass.simpleName}: ${it.message}") }
                     }
                 }
             })
@@ -120,6 +136,18 @@ class MapCarPresentation(
         mapView?.onStart()
         mapView?.onResume()
         logger.log("start")
+    }
+
+    // Forwarded from Presentation/ComponentCallbacks: without these the
+    // renderer can keep GPU memory / stale state across low-memory pressure.
+    override fun onLowMemory() {
+        super.onLowMemory()
+        runCatching { mapView?.onLowMemory() }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle?) {
+        super.onSaveInstanceState(outState)
+        runCatching { mapView?.onSaveInstanceState(outState) }
     }
 
     override fun onStop() {
@@ -177,7 +205,11 @@ class MapCarPresentation(
      */
     private fun showRouteOn(mapboxMap: MapboxMap, style: Style, status: TextView) {
         val route = MapRouteStore.route ?: return
-        runCatching {
+        // Style callbacks can fire more than once; re-adding a source/layer
+        // id throws and would otherwise leave the route half-drawn.
+        if (style.getSource(ROUTE_SOURCE_ID) != null) {
+            style.getSourceAs<GeoJsonSource>(ROUTE_SOURCE_ID)?.setGeoJson(route.geometry)
+        } else {
             style.addSource(GeoJsonSource(ROUTE_SOURCE_ID, route.geometry))
             style.addLayer(
                 LineLayer(ROUTE_LAYER_ID, ROUTE_SOURCE_ID)
@@ -186,6 +218,10 @@ class MapCarPresentation(
                         PropertyFactory.lineWidth(6f),
                     ),
             )
+        }
+        if (style.getSource(ROUTE_DEST_SOURCE_ID) != null) {
+            style.getSourceAs<GeoJsonSource>(ROUTE_DEST_SOURCE_ID)?.setGeoJson(Feature.fromGeometry(route.destination))
+        } else {
             style.addSource(GeoJsonSource(ROUTE_DEST_SOURCE_ID, Feature.fromGeometry(route.destination)))
             style.addLayer(
                 SymbolLayer(ROUTE_DEST_LAYER_ID, ROUTE_DEST_SOURCE_ID)
@@ -217,15 +253,21 @@ class MapCarPresentation(
         locationManager = context.getSystemService(LocationManager::class.java)
         val listener = LocationListener { loc ->
             if (stopped) return@LocationListener
+            // Drop stale/cached fixes: only live GPS moves the dot/camera.
+            if (loc.time < System.currentTimeMillis() - 60_000L) return@LocationListener
             status.text = context.getString(app.x3pro.R.string.car_map_following)
             updateLocation(loc, animate = !routeOnScreen.get())
         }
         locationListener = listener
         val providers = runCatching { locationManager?.getProviders(true).orEmpty() }.getOrDefault(emptyList())
+        var subscribed = false
         providers.forEach { provider ->
-            runCatching { locationManager?.requestLocationUpdates(provider, 1_000L, 1f, listener) }
+            subscribed = runCatching { locationManager?.requestLocationUpdates(provider, 1_000L, 1f, listener) }.isSuccess || subscribed
         }
-        if (providers.isEmpty()) status.text = context.getString(app.x3pro.R.string.car_map_location_off)
+        if (!subscribed) {
+            started = false
+            status.text = context.getString(app.x3pro.R.string.car_map_location_off)
+        }
     }
 
     private fun updateLocation(loc: Location, animate: Boolean) {
@@ -239,7 +281,12 @@ class MapCarPresentation(
                 .bearing(loc.bearing.toDouble())
                 .build(),
         )
-        if (animate) map?.animateCamera(update, 700) else map?.moveCamera(update)
+        // animate=false: first fix centers the map; later fixes (route fitted)
+        // update only the dot so they never steal the route-fit camera.
+        when {
+            animate -> map?.animateCamera(update, 700)
+            !initialFixDone -> { initialFixDone = true; map?.moveCamera(update) }
+        }
     }
 
     private fun hasLocationPermission(): Boolean =

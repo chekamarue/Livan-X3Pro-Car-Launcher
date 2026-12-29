@@ -503,7 +503,8 @@ fun buildHomeContent(
         setOnClickListener { onTap() }
     }
     val mediaPrevBtn = mediaBtn("‹", 34) { YouTubeMusicHolder.prevTrack() }
-    val mediaPlayPauseBtn = mediaBtn("⏸", 36, primary = true) {
+    lateinit var mediaPlayPauseBtn: TextView
+    mediaPlayPauseBtn = mediaBtn("⏸", 36, primary = true) {
         YouTubeMusicHolder.togglePlayPause()
         mediaPlayPauseBtn.text = if (YouTubeMusicHolder.isPlaying) "⏸" else "▶"
     }

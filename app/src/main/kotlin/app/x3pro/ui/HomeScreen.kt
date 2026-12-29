@@ -358,5 +358,3 @@ private fun SectionLabel(text: String) {
         modifier = Modifier.padding(start = 4.dp, bottom = 10.dp),
     )
 }
-
-@Composable

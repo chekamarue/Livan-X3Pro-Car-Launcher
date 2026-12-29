@@ -54,10 +54,11 @@ class PodcastDiscoveryActivity : ComponentActivity() {
         super.attachBaseContext(app.x3pro.i18n.AppLanguage.wrap(newBase))
     }
 
-    private var selected by mutableStateOf(AppSettings.podcastSearchLanguage(this))
+    private var selected by mutableStateOf("fr")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        selected = AppSettings.podcastSearchLanguage(this)
         setContent { X3ProTheme { LanguageScreen(selected, onSelect = ::select, onBack = { finish() }) } }
     }
 

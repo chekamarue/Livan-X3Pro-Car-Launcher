@@ -41,6 +41,104 @@ import app.x3pro.settings.AppSettings
  * [app.x3pro.podcast.PodcastDiscoveryActivity] picks the search language; this
  * screen never subscribes -- the selected feed stays where the user set it.
  */
+object PodcastPlayerHolder {
+    private var player: ExoPlayer? = null
+    private var audio: CarAudioRouter? = null
+    private var appContext: Context? = null
+    private var episodes: List<Episode> = emptyList()
+    private var currentUrl: String? = null
+
+    var title: String? = null
+        private set
+    var podcastTitle: String? = null
+        private set
+
+    val isActive: Boolean get() = player != null
+    val isPlaying: Boolean
+        get() = player?.let { it.playWhenReady && it.playbackState != Player.STATE_ENDED } == true
+    val progressFraction: Float
+        get() {
+            val p = player ?: return -1f
+            val duration = p.duration
+            return if (duration > 0) (p.currentPosition.toFloat() / duration).coerceIn(0f, 1f) else -1f
+        }
+
+    fun currentAudioUrl(): String? = currentUrl
+    fun currentIndex(): Int = currentUrl?.let { url -> episodes.indexOfFirst { it.audioUrl == url } } ?: -1
+    fun canStep(delta: Int): Boolean = episodes.getOrNull(currentIndex() + delta) != null
+
+    fun setQueue(items: List<Episode>, feedTitle: String) {
+        episodes = items
+        podcastTitle = feedTitle
+    }
+
+    fun play(context: Context, episode: Episode, resumeMs: Long = 0) {
+        if (episode.audioUrl.isBlank()) return
+        YouTubeMusicHolder.stop()
+        savePosition()
+        player?.release()
+        val application = context.applicationContext
+        appContext = application
+        val router = audio ?: CarAudioRouter(application).also { audio = it }
+        router.start()
+        val mediaSourceFactory = DefaultMediaSourceFactory(
+            DefaultHttpDataSource.Factory()
+                .setUserAgent("X3Pro/${app.x3pro.BuildConfig.VERSION_NAME}")
+                .setAllowCrossProtocolRedirects(true),
+        )
+        val next = ExoPlayer.Builder(application).setMediaSourceFactory(mediaSourceFactory).build()
+        runCatching { next.setPreferredAudioDevice(router.preferredDevice()) }
+        next.setMediaItem(MediaItem.fromUri(episode.audioUrl))
+        next.prepare()
+        if (resumeMs > 0) next.seekTo(resumeMs)
+        next.playWhenReady = true
+        player = next
+        currentUrl = episode.audioUrl
+        title = episode.title
+    }
+
+    fun togglePlayPause() {
+        val p = player ?: return
+        when {
+            p.playWhenReady -> p.pause()
+            p.playbackState == Player.STATE_ENDED -> { p.seekTo(0); p.play() }
+            else -> { if (p.playbackState == Player.STATE_IDLE) p.prepare(); p.play() }
+        }
+    }
+
+    fun seekBy(deltaMs: Long) {
+        val p = player ?: return
+        val duration = p.duration.takeIf { it > 0 } ?: Long.MAX_VALUE
+        p.seekTo((p.currentPosition + deltaMs).coerceIn(0, duration))
+    }
+
+    fun step(delta: Int) {
+        val context = appContext ?: return
+        episodes.getOrNull(currentIndex() + delta)?.let { play(context, it) }
+    }
+
+    fun savePosition() {
+        val context = appContext ?: return
+        val p = player ?: return
+        val url = currentUrl ?: return
+        context.getSharedPreferences("podcast", Context.MODE_PRIVATE)
+            .edit().putString("last_url", url).putLong("last_pos", p.currentPosition).apply()
+    }
+
+    fun stop() {
+        savePosition()
+        player?.release()
+        player = null
+        audio?.stop()
+        audio = null
+        appContext = null
+        episodes = emptyList()
+        currentUrl = null
+        title = null
+        podcastTitle = null
+    }
+}
+
 class PodcastCarPresentation(
     context: Context,
     display: Display,
@@ -69,21 +167,16 @@ fun buildPodcastContent(context: Context): RadioContent {
     fun dp(v: Int) = app.x3pro.ui.dp(context, v)
     val main = Handler(Looper.getMainLooper())
     val icons = IconLoader()
-    val audio = CarAudioRouter(context)
     val prefs = context.getSharedPreferences("podcast", Context.MODE_PRIVATE)
     val root = FrameLayout(context).apply { setBackgroundColor(Color.parseColor("#0A0F12")) }
 
     var alive = true
-    var player: ExoPlayer? = null
     var episodes: List<Episode> = emptyList()
     var feedImage = ""
-    var currentUrl: String? = null
-    var resumed = false
+    var feedTitle = ""
+    // Reopening the screen must not restart an episode already playing in the holder.
+    var resumed = PodcastPlayerHolder.isActive
     var refreshPlayBtn: () -> Unit = {}
-
-    val mediaSourceFactory = DefaultMediaSourceFactory(
-        DefaultHttpDataSource.Factory().setUserAgent("X3Pro/${app.x3pro.BuildConfig.VERSION_NAME}").setAllowCrossProtocolRedirects(true),
-    )
 
     val adapter = RowAdapter(icons) { dp(it) }
     val recycler = RecyclerView(context).apply {
@@ -146,7 +239,6 @@ fun buildPodcastContent(context: Context): RadioContent {
         addView(controls, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     }
 
-    fun currentIndex(): Int = currentUrl?.let { url -> episodes.indexOfFirst { it.audioUrl == url } } ?: -1
     // Assigned after play() is declared; renderEpisodes needs it for row taps.
     var playEpisode: (Episode, Long) -> Unit = { _, _ -> }
     fun renderEpisodes() {
@@ -154,73 +246,43 @@ fun buildPodcastContent(context: Context): RadioContent {
             setStatus(context.getString(R.string.car_podcast_no_episodes))
         } else {
             render(episodes.map { e ->
-                Row((if (e.audioUrl == currentUrl) "▶  " else "") + e.title, e.subtitle.ifBlank { null }, feedImage) { playEpisode(e, 0) }
+                Row((if (e.audioUrl == PodcastPlayerHolder.currentAudioUrl()) "▶  " else "") + e.title, e.subtitle.ifBlank { null }, feedImage) { playEpisode(e, 0) }
             })
         }
         refreshPlayBtn()
     }
-    fun savePosition() {
-        val p = player ?: return
-        val url = currentUrl ?: return
-        prefs.edit().putString("last_url", url).putLong("last_pos", p.currentPosition).apply()
-    }
     fun stopPlayer() {
-        savePosition()
-        player?.release(); player = null
-        currentUrl = null
+        PodcastPlayerHolder.stop()
         nowPlayingBar.visibility = View.GONE
         renderEpisodes()
     }
     fun play(episode: Episode, resumeMs: Long = 0) {
-        if (episode.audioUrl.isBlank()) return
-        savePosition() // persist the outgoing episode before releasing it
-        player?.release()
-        val p = ExoPlayer.Builder(context).setMediaSourceFactory(mediaSourceFactory).build()
-        runCatching { p.setPreferredAudioDevice(audio.preferredDevice()) }
-        p.setMediaItem(MediaItem.fromUri(episode.audioUrl)); p.prepare()
-        if (resumeMs > 0) p.seekTo(resumeMs)
-        p.playWhenReady = true
-        player = p
-        currentUrl = episode.audioUrl
+        PodcastPlayerHolder.setQueue(episodes, feedTitle)
+        PodcastPlayerHolder.play(context, episode, resumeMs)
         nowPlaying.text = "▶  ${episode.title}"
         nowPlayingBar.visibility = View.VISIBLE
         refreshPlayBtn()
         renderEpisodes()
     }
     playEpisode = { episode, resumeMs -> play(episode, resumeMs) }
-    fun togglePlay() {
-        val p = player ?: return
-        when {
-            p.isPlaying -> p.pause()
-            p.playbackState == Player.STATE_ENDED -> { p.seekTo(0); p.play() }
-            else -> { if (p.playbackState == Player.STATE_IDLE) p.prepare(); p.play() }
-        }
-        refreshPlayBtn()
-    }
-    fun step(delta: Int) {
-        val next = episodes.getOrNull(currentIndex() + delta) ?: return
-        play(next)
-    }
-    fun seekBy(deltaMs: Long) {
-        val p = player ?: return
-        p.seekTo((p.currentPosition + deltaMs).coerceAtLeast(0))
-    }
     refreshPlayBtn = {
-        val p = player
-        val playing = p != null && p.playWhenReady && p.playbackState != Player.STATE_ENDED
-        playBtn.text = context.getString(if (playing) R.string.car_radio_pause else R.string.car_radio_play)
-        playBtn.isEnabled = p != null
-        val idx = currentIndex()
-        prevBtn.isEnabled = idx > 0
-        nextBtn.isEnabled = idx in 0 until episodes.size - 1
-        back30Btn.isEnabled = p != null
-        fwd30Btn.isEnabled = p != null
+        val active = PodcastPlayerHolder.isActive
+        playBtn.text = context.getString(if (PodcastPlayerHolder.isPlaying) R.string.car_radio_pause else R.string.car_radio_play)
+        playBtn.isEnabled = active
+        prevBtn.isEnabled = PodcastPlayerHolder.canStep(-1)
+        nextBtn.isEnabled = PodcastPlayerHolder.canStep(1)
+        back30Btn.isEnabled = active
+        fwd30Btn.isEnabled = active
+        if (active) {
+            nowPlaying.text = "▶  ${PodcastPlayerHolder.title.orEmpty()}"
+            nowPlayingBar.visibility = View.VISIBLE
+        }
     }
-    playBtn.setOnClickListener { togglePlay() }
-    prevBtn.setOnClickListener { step(-1) }
-    nextBtn.setOnClickListener { step(1) }
-    back30Btn.setOnClickListener { seekBy(-30_000) }
-    fwd30Btn.setOnClickListener { seekBy(30_000) }
+    playBtn.setOnClickListener { PodcastPlayerHolder.togglePlayPause(); refreshPlayBtn() }
+    prevBtn.setOnClickListener { PodcastPlayerHolder.step(-1); refreshPlayBtn(); renderEpisodes() }
+    nextBtn.setOnClickListener { PodcastPlayerHolder.step(1); refreshPlayBtn(); renderEpisodes() }
+    back30Btn.setOnClickListener { PodcastPlayerHolder.seekBy(-30_000) }
+    fwd30Btn.setOnClickListener { PodcastPlayerHolder.seekBy(30_000) }
     stopBtn.setOnClickListener { stopPlayer() }
 
     val header = TextView(context).apply {
@@ -243,11 +305,6 @@ fun buildPodcastContent(context: Context): RadioContent {
     }
     root.addView(contentColumn, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
     addFrameTicker(root, 0xFF0A0F12.toInt())
-    root.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
-        override fun onViewAttachedToWindow(v: View) { audio.start() }
-        override fun onViewDetachedFromWindow(v: View) { audio.stop() }
-    })
-
     // --- navigation (Radio-style): root list (categories + subscriptions +
     // all shows) -> shows of a category -> latest episode of a show. ---
     var onBack: (() -> Unit)? = null
@@ -278,6 +335,7 @@ fun buildPodcastContent(context: Context): RadioContent {
     }
     fun renderFeed(feed: PodcastFeed) {
         feedImage = feed.imageUrl
+        feedTitle = feed.title
         episodes = feed.episodes
         when {
             episodes.isEmpty() -> setStatus(context.getString(R.string.car_podcast_no_episodes))
@@ -336,10 +394,11 @@ fun buildPodcastContent(context: Context): RadioContent {
 
     showRoot()
 
+    refreshPlayBtn()
+
     return RadioContent(root, back = { onBack?.let { it(); true } ?: false }) {
         alive = false
-        stopPlayer()
-        audio.stop()
+        PodcastPlayerHolder.savePosition()
         icons.shutdown()
     }
 }

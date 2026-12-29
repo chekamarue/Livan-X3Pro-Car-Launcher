@@ -431,10 +431,9 @@ fun buildHomeContent(
     duaCard.addView(duaAr, LinearLayout.LayoutParams(wrap, wrap))
     duaCard.addView(duaEn, LinearLayout.LayoutParams(wrap, wrap).apply { topMargin = dp(10) })
 
-    // ===== compact floating media capsule (YouTube Music mini-player) =====
-    // Shows while YouTube Music has a live session (even in the background,
-    // where YouTubeMusicHolder keeps its WebView playing); tapping the icon
-    // or the text re-opens the music screen, the rest are transport controls.
+    // ===== compact floating media capsule =====
+    // Shows the one active background source. Podcast playback takes priority;
+    // starting either source stops the other, so controls never target both.
     val mediaBar = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         gravity = Gravity.CENTER_HORIZONTAL
@@ -464,17 +463,17 @@ fun buildHomeContent(
         isClickable = true
         isFocusable = true
     }
-    mediaSourceIcon.setOnClickListener {
-        tiles.firstOrNull { it.label == "YouTube Music" }?.onTap?.invoke()
+    fun openActiveMedia() {
+        val label = if (PodcastPlayerHolder.isActive) context.getString(R.string.car_tile_podcast) else "YouTube Music"
+        tiles.firstOrNull { it.label == label }?.onTap?.invoke()
     }
+    mediaSourceIcon.setOnClickListener { openActiveMedia() }
     val mediaTextCol = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         gravity = Gravity.CENTER_VERTICAL
         isClickable = true
         isFocusable = true
-        setOnClickListener {
-            tiles.firstOrNull { it.label == "YouTube Music" }?.onTap?.invoke()
-        }
+        setOnClickListener { openActiveMedia() }
     }
     val mediaTitleTv = label(13f, colors.text, bold = true).apply {
         maxLines = 1
@@ -502,13 +501,18 @@ fun buildHomeContent(
         isFocusable = true
         setOnClickListener { onTap() }
     }
-    val mediaPrevBtn = mediaBtn("‹", 34) { YouTubeMusicHolder.prevTrack() }
+    val mediaPrevBtn = mediaBtn("‹", 34) {
+        if (PodcastPlayerHolder.isActive) PodcastPlayerHolder.seekBy(-30_000) else YouTubeMusicHolder.prevTrack()
+    }
     lateinit var mediaPlayPauseBtn: TextView
     mediaPlayPauseBtn = mediaBtn("⏸", 36, primary = true) {
-        YouTubeMusicHolder.togglePlayPause()
-        mediaPlayPauseBtn.text = if (YouTubeMusicHolder.isPlaying) "⏸" else "▶"
+        if (PodcastPlayerHolder.isActive) PodcastPlayerHolder.togglePlayPause() else YouTubeMusicHolder.togglePlayPause()
+        val playing = if (PodcastPlayerHolder.isActive) PodcastPlayerHolder.isPlaying else YouTubeMusicHolder.isPlaying
+        mediaPlayPauseBtn.text = if (playing) "⏸" else "▶"
     }
-    val mediaNextBtn = mediaBtn("›", 34) { YouTubeMusicHolder.nextTrack() }
+    val mediaNextBtn = mediaBtn("›", 34) {
+        if (PodcastPlayerHolder.isActive) PodcastPlayerHolder.seekBy(30_000) else YouTubeMusicHolder.nextTrack()
+    }
     mediaRow.addView(mediaSourceIcon, LinearLayout.LayoutParams(dp(34), dp(34)).apply { marginEnd = dp(10) })
     mediaRow.addView(mediaTextCol, LinearLayout.LayoutParams(dp(190), wrap).apply { marginEnd = dp(10) })
     mediaRow.addView(mediaPrevBtn, LinearLayout.LayoutParams(dp(34), dp(34)).apply { marginEnd = dp(6) })
@@ -743,14 +747,23 @@ fun buildHomeContent(
             if (!root.isAttachedToWindow) return
             refreshTrip()
             refreshWeather()
-            // YouTube Music mini-player: the WebView may be detached here
-            // (playing in the background), so refresh its state first.
             YouTubeMusicHolder.refreshState()
-            if (YouTubeMusicHolder.isActive()) {
-                mediaTitleTv.text = YouTubeMusicHolder.title?.takeIf { it.isNotBlank() } ?: "YouTube Music"
-                mediaSubTv.text = YouTubeMusicHolder.artist?.takeIf { it.isNotBlank() } ?: "YouTube Music"
-                mediaPlayPauseBtn.text = if (YouTubeMusicHolder.isPlaying) "⏸" else "▶"
-                val progFrac = YouTubeMusicHolder.progressFraction
+            val podcastActive = PodcastPlayerHolder.isActive
+            if (podcastActive || YouTubeMusicHolder.isActive()) {
+                if (podcastActive) {
+                    mediaSourceIcon.setImageResource(R.drawable.ic_tile_podcast)
+                    mediaTitleTv.text = PodcastPlayerHolder.title?.takeIf { it.isNotBlank() }
+                        ?: context.getString(R.string.car_tile_podcast)
+                    mediaSubTv.text = PodcastPlayerHolder.podcastTitle?.takeIf { it.isNotBlank() }
+                        ?: context.getString(R.string.car_tile_podcast)
+                    mediaPlayPauseBtn.text = if (PodcastPlayerHolder.isPlaying) "⏸" else "▶"
+                } else {
+                    mediaSourceIcon.setImageResource(R.drawable.ic_tile_youtube_music)
+                    mediaTitleTv.text = YouTubeMusicHolder.title?.takeIf { it.isNotBlank() } ?: "YouTube Music"
+                    mediaSubTv.text = YouTubeMusicHolder.artist?.takeIf { it.isNotBlank() } ?: "YouTube Music"
+                    mediaPlayPauseBtn.text = if (YouTubeMusicHolder.isPlaying) "⏸" else "▶"
+                }
+                val progFrac = if (podcastActive) PodcastPlayerHolder.progressFraction else YouTubeMusicHolder.progressFraction
                 if (progFrac >= 0f) {
                     (mediaProgressFill.layoutParams as LinearLayout.LayoutParams).weight = progFrac.coerceAtLeast(0.01f)
                     (mediaProgressRest.layoutParams as LinearLayout.LayoutParams).weight = (1f - progFrac).coerceAtLeast(0.01f)

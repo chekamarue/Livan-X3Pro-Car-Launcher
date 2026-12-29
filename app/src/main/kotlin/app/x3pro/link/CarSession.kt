@@ -320,6 +320,7 @@ class CarSession(
         // on-car stop button, so don't leave it playing on the phone speaker.
         android.os.Handler(android.os.Looper.getMainLooper()).post {
             app.x3pro.video.YouTubeMusicHolder.stop()
+            app.x3pro.video.PodcastPlayerHolder.stop()
         }
         aaWatchdog.removeCallbacks(aaWatchdogTick)
         statsHandler.removeCallbacks(streamHealthTick)
@@ -638,6 +639,8 @@ class CarSession(
     }
 
     private fun openYouTubeMusic() {
+        // Only one background media source owns the car audio route at a time.
+        app.x3pro.video.PodcastPlayerHolder.stop()
         // Audio only; keep the low-latency (non-video) encoder regime like radio.
         display.showWeb(YOUTUBE_MUSIC_URL)
         setVideoMode(false)

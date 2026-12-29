@@ -138,18 +138,6 @@ class MapCarPresentation(
         logger.log("start")
     }
 
-    // Forwarded from Presentation/ComponentCallbacks: without these the
-    // renderer can keep GPU memory / stale state across low-memory pressure.
-    override fun onLowMemory() {
-        super.onLowMemory()
-        runCatching { mapView?.onLowMemory() }
-    }
-
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        runCatching { mapView?.onSaveInstanceState(outState) }
-    }
-
     override fun onStop() {
         stopped = true
         logger.log("stop")

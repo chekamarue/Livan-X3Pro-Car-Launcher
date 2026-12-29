@@ -225,6 +225,9 @@ class AaPreviewActivity : Activity() {
         web?.destroy(); web = null
         radio?.destroy(); radio = null
         quran?.destroy(); quran = null
+        // The preview shares the YouTube Music holder with the car; drop any
+        // background session so the phone's speaker doesn't keep playing it.
+        app.x3pro.video.YouTubeMusicHolder.stop()
         super.onDestroy()
     }
 }

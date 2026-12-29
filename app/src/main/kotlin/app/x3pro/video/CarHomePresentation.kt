@@ -62,6 +62,7 @@ class CarHomePresentation(
     ) {
         fun iconTint(default: Int): Int = when (label) {
             "YouTube" -> Color.parseColor("#FF3B30")
+            "YouTube Music" -> Color.parseColor("#FF0033")
             "Android Auto" -> Color.parseColor("#7A8CFF")
             "Radio" -> Color.parseColor("#55C2FF")
             "Quran" -> Color.parseColor("#2FC38A")
@@ -430,6 +431,118 @@ fun buildHomeContent(
     duaCard.addView(duaAr, LinearLayout.LayoutParams(wrap, wrap))
     duaCard.addView(duaEn, LinearLayout.LayoutParams(wrap, wrap).apply { topMargin = dp(10) })
 
+    // ===== compact floating media capsule (YouTube Music mini-player) =====
+    // Shows while YouTube Music has a live session (even in the background,
+    // where YouTubeMusicHolder keeps its WebView playing); tapping the icon
+    // or the text re-opens the music screen, the rest are transport controls.
+    val mediaBar = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER_HORIZONTAL
+        setPadding(dp(10), dp(6), dp(10), dp(4))
+        background = GradientDrawable().apply {
+            cornerRadius = dp(24).toFloat()
+            setColor(Color.argb(235, 17, 22, 29))
+            setStroke(dp(1), Color.argb(160, 53, 69, 84))
+        }
+        elevation = dp(4).toFloat()
+        visibility = View.GONE
+    }
+    val mediaRow = LinearLayout(context).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+    }
+    val mediaSourceIcon = ImageView(context).apply {
+        scaleType = ImageView.ScaleType.FIT_CENTER
+        setPadding(dp(6), dp(6), dp(6), dp(6))
+        background = GradientDrawable().apply {
+            cornerRadius = dp(17).toFloat()
+            setColor(Color.argb(235, 26, 34, 45))
+            setStroke(dp(1), Color.argb(160, 46, 58, 75))
+        }
+        setImageResource(R.drawable.ic_tile_youtube_music)
+        setColorFilter(colors.accent)
+        isClickable = true
+        isFocusable = true
+    }
+    mediaSourceIcon.setOnClickListener {
+        tiles.firstOrNull { it.label == "YouTube Music" }?.onTap?.invoke()
+    }
+    val mediaTextCol = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER_VERTICAL
+        isClickable = true
+        isFocusable = true
+        setOnClickListener {
+            tiles.firstOrNull { it.label == "YouTube Music" }?.onTap?.invoke()
+        }
+    }
+    val mediaTitleTv = label(13f, colors.text, bold = true).apply {
+        maxLines = 1
+        ellipsize = TextUtils.TruncateAt.END
+    }
+    val mediaSubTv = label(10.5f, colors.textLo).apply {
+        maxLines = 1
+        ellipsize = TextUtils.TruncateAt.END
+    }
+    mediaTextCol.addView(mediaTitleTv, LinearLayout.LayoutParams(match, wrap))
+    mediaTextCol.addView(mediaSubTv, LinearLayout.LayoutParams(match, wrap))
+
+    fun mediaBtn(sym: String, sizeDp: Int, primary: Boolean = false, onTap: () -> Unit) = TextView(context).apply {
+        text = sym
+        setTextColor(if (primary) colors.bg else colors.text)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+        typeface = AppFonts.bold(context)
+        gravity = Gravity.CENTER
+        background = GradientDrawable().apply {
+            cornerRadius = dp(sizeDp / 2).toFloat()
+            setColor(if (primary) colors.accent else Color.argb(235, 28, 36, 48))
+            setStroke(dp(1), if (primary) colors.accent else Color.argb(160, 43, 54, 70))
+        }
+        isClickable = true
+        isFocusable = true
+        setOnClickListener { onTap() }
+    }
+    val mediaPrevBtn = mediaBtn("‹", 34) { YouTubeMusicHolder.prevTrack() }
+    val mediaPlayPauseBtn = mediaBtn("⏸", 36, primary = true) {
+        YouTubeMusicHolder.togglePlayPause()
+        mediaPlayPauseBtn.text = if (YouTubeMusicHolder.isPlaying) "⏸" else "▶"
+    }
+    val mediaNextBtn = mediaBtn("›", 34) { YouTubeMusicHolder.nextTrack() }
+    mediaRow.addView(mediaSourceIcon, LinearLayout.LayoutParams(dp(34), dp(34)).apply { marginEnd = dp(10) })
+    mediaRow.addView(mediaTextCol, LinearLayout.LayoutParams(dp(190), wrap).apply { marginEnd = dp(10) })
+    mediaRow.addView(mediaPrevBtn, LinearLayout.LayoutParams(dp(34), dp(34)).apply { marginEnd = dp(6) })
+    mediaRow.addView(mediaPlayPauseBtn, LinearLayout.LayoutParams(dp(36), dp(36)).apply { marginEnd = dp(6) })
+    mediaRow.addView(mediaNextBtn, LinearLayout.LayoutParams(dp(34), dp(34)))
+    mediaBar.addView(mediaRow, LinearLayout.LayoutParams(wrap, wrap))
+
+    val mediaProgressFill = View(context).apply {
+        background = GradientDrawable().apply {
+            cornerRadius = dp(1).toFloat()
+            setColor(colors.accent)
+        }
+    }
+    val mediaProgressRest = View(context)
+    val mediaProgressTrack = LinearLayout(context).apply {
+        orientation = LinearLayout.HORIZONTAL
+        setPadding(dp(12), 0, dp(12), 0)
+        background = GradientDrawable().apply {
+            cornerRadius = dp(1).toFloat()
+            setColor(Color.argb(160, 36, 48, 64))
+        }
+        addView(mediaProgressFill, LinearLayout.LayoutParams(0, match, 0f))
+        addView(mediaProgressRest, LinearLayout.LayoutParams(0, match, 1f))
+        visibility = View.GONE
+    }
+    mediaBar.addView(mediaProgressTrack, LinearLayout.LayoutParams(match, dp(2)).apply {
+        topMargin = dp(4)
+        marginStart = dp(10)
+        marginEnd = dp(10)
+    })
+    root.addView(mediaBar, FrameLayout.LayoutParams(wrap, wrap).apply {
+        gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+        topMargin = dp(4)
+    })
+
     // ===== TRANSPARENT MENU (above the cards, along the bottom) =====
     val menu = HorizontalScrollView(context).apply {
         isHorizontalScrollBarEnabled = false
@@ -629,6 +742,26 @@ fun buildHomeContent(
             if (!root.isAttachedToWindow) return
             refreshTrip()
             refreshWeather()
+            // YouTube Music mini-player: the WebView may be detached here
+            // (playing in the background), so refresh its state first.
+            YouTubeMusicHolder.refreshState()
+            if (YouTubeMusicHolder.isActive()) {
+                mediaTitleTv.text = YouTubeMusicHolder.title?.takeIf { it.isNotBlank() } ?: "YouTube Music"
+                mediaSubTv.text = YouTubeMusicHolder.artist?.takeIf { it.isNotBlank() } ?: "YouTube Music"
+                mediaPlayPauseBtn.text = if (YouTubeMusicHolder.isPlaying) "⏸" else "▶"
+                val progFrac = YouTubeMusicHolder.progressFraction
+                if (progFrac >= 0f) {
+                    (mediaProgressFill.layoutParams as LinearLayout.LayoutParams).weight = progFrac.coerceAtLeast(0.01f)
+                    (mediaProgressRest.layoutParams as LinearLayout.LayoutParams).weight = (1f - progFrac).coerceAtLeast(0.01f)
+                    mediaProgressTrack.requestLayout()
+                    mediaProgressTrack.visibility = View.VISIBLE
+                } else {
+                    mediaProgressTrack.visibility = View.GONE
+                }
+                mediaBar.visibility = View.VISIBLE
+            } else {
+                mediaBar.visibility = View.GONE
+            }
             liveTickHandler.postDelayed(this, 3000)
         }
     }

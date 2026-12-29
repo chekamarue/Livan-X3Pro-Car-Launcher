@@ -12,6 +12,7 @@ import app.x3pro.diagnostics.HeadUnitInspectorStore
 import app.x3pro.usb.UsbAccessoryConnection
 import app.x3pro.video.CarDisplay
 import app.x3pro.video.CarHomePresentation
+import app.x3pro.video.YOUTUBE_MUSIC_URL
 import app.x3pro.video.YOUTUBE_URL
 import app.x3pro.video.CarVideoEncoder
 import app.x3pro.video.VideoEncoder
@@ -66,6 +67,7 @@ class CarSession(
             "android_auto" to { openAndroidAuto() },
             "phone_screen" to { openMirror() },
             "youtube" to { openYouTube() },
+            "youtube_music" to { openYouTubeMusic() },
             "contacts" to { openContacts() },
             "radio" to { openRadio() },
             "iptv" to { openIptv() },
@@ -313,6 +315,12 @@ class CarSession(
     }
 
     private fun release() {
+        // The YouTube Music WebView survives leaving its screen (the home
+        // mini-player controls it); once the car link is gone there is no
+        // on-car stop button, so don't leave it playing on the phone speaker.
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            app.x3pro.video.YouTubeMusicHolder.stop()
+        }
         aaWatchdog.removeCallbacks(aaWatchdogTick)
         statsHandler.removeCallbacks(streamHealthTick)
         app.x3pro.aa.AaReconnectBus.onVideoSettingsChanged = null
@@ -627,6 +635,12 @@ class CarSession(
     private fun openYouTube() {
         display.showWeb(YOUTUBE_URL)
         setVideoMode(true)
+    }
+
+    private fun openYouTubeMusic() {
+        // Audio only; keep the low-latency (non-video) encoder regime like radio.
+        display.showWeb(YOUTUBE_MUSIC_URL)
+        setVideoMode(false)
     }
 
     private fun openContacts() {

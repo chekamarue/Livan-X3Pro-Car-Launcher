@@ -24,6 +24,7 @@ object CarHomeTiles {
         Entry("android_auto", "Android Auto", R.drawable.ic_tile_android_auto),
         Entry("phone_screen", ui.getString(R.string.car_tile_phone_screen), R.drawable.ic_tile_phone_screen),
         Entry("youtube", "YouTube", R.drawable.ic_tile_youtube),
+        Entry("youtube_music", "YouTube Music", R.drawable.ic_tile_youtube_music),
         Entry("contacts", ui.getString(R.string.car_tile_contacts), R.drawable.ic_tile_contacts),
         Entry("radio", ui.getString(R.string.car_tile_radio), R.drawable.ic_tile_radio),
         Entry("iptv", ui.getString(R.string.car_tile_iptv), R.drawable.ic_tile_iptv),

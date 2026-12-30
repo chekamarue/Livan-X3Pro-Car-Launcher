@@ -60,7 +60,8 @@ class MapCarPresentation(
     private var started = false
     private var initialFixDone = false
     private var styleReady = false
-    private var stopped = false
+    @Volatile private var stopped = false
+    private var tornDown = false
     private val watchdogHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private var watchdog: Runnable? = null
     private val logger = DiagnosticLogger(context.applicationContext, "map")
@@ -87,6 +88,10 @@ class MapCarPresentation(
         // takes the whole process down. Guard the risky calls and tear the map
         // down cleanly instead of letting it crash the car session.
         val safeMap: ((() -> Unit) -> Unit) = { block -> runCatching(block).onFailure { logger.log("maplibre call failed: ${it.javaClass.simpleName}") } }
+        // Every MapLibre call goes through safeMap, including ones that fire
+        // from the GPS listener every second: a dying GL renderer throws
+        // (e.g. "no current context"), and an unguarded throw from the
+        // LocationManager callback would take the presentation window down.
         mapView = MapView(context).apply {
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -96,24 +101,24 @@ class MapCarPresentation(
             getMapAsync(object : OnMapReadyCallback {
                 override fun onMapReady(mapboxMap: MapboxMap) {
                     if (stopped) return
-                    map = mapboxMap
-                    logger.log("map ready; loading style")
-                    // MapLibre 10.3.7's setStyle has no failure callback: if
-                    // tiles.openfreemap.org is unreachable the UI would sit on
-                    // "waiting" forever. A watchdog surfaces it instead.
-                    val w = Runnable {
-                        if (!stopped && !styleReady) {
-                            status.text = context.getString(app.x3pro.R.string.car_map_style_failed)
-                            logger.log("style load timed out")
-                        }
-                    }
-                    watchdog = w
-                    watchdogHandler.postDelayed(w, 15_000L)
                     safeMap {
+                        map = mapboxMap
+                        logger.log("map ready; loading style")
+                        // MapLibre 10.3.7's setStyle has no failure callback: if
+                        // tiles.openfreemap.org is unreachable the UI would sit on
+                        // "waiting" forever. A watchdog surfaces it instead.
+                        val w = Runnable {
+                            if (!stopped && !styleReady) {
+                                status.text = context.getString(app.x3pro.R.string.car_map_style_failed)
+                                logger.log("style load timed out")
+                            }
+                        }
+                        watchdog = w
+                        watchdogHandler.postDelayed(w, 15_000L)
                         mapboxMap.setStyle(styleUrl()) { style ->
+                            if (stopped) return@setStyle
                             styleReady = true
                             watchdog?.let { watchdogHandler.removeCallbacks(it) }
-                            if (stopped) return@setStyle
                             logger.log("style loaded")
                             runCatching {
                                 if (!hasLocationPermission()) {
@@ -148,6 +153,25 @@ class MapCarPresentation(
     }
 
     override fun onStop() {
+        teardown()
+        super.onStop()
+    }
+
+    /**
+     * Fallback teardown for a Presentation dismissed without onStop firing
+     * (window removed while the display was going away): without this, the
+     * GPS listener, the MapView and its GL thread outlive the window and a
+     * later create stacks a second live MapLibre instance on the same
+     * VirtualDisplay. Idempotent -- [onStop] and this both run the same path.
+     */
+    override fun dismiss() {
+        teardown()
+        super.dismiss()
+    }
+
+    private fun teardown() {
+        if (tornDown) return
+        tornDown = true
         stopped = true
         watchdog?.let { watchdogHandler.removeCallbacks(it) }
         watchdog = null
@@ -159,11 +183,10 @@ class MapCarPresentation(
             mapView?.onPause()
             mapView?.onStop()
             mapView?.onDestroy()
-        }
+        }.onFailure { logger.log("map teardown failed: ${it.javaClass.simpleName}") }
         mapView = null
         map = null
         locationSource = null
-        super.onStop()
     }
 
     private fun stopLocationUpdates() {
@@ -255,7 +278,11 @@ class MapCarPresentation(
             // Drop stale/cached fixes: only live GPS moves the dot/camera.
             if (loc.time < System.currentTimeMillis() - 60_000L) return@LocationListener
             status.text = context.getString(app.x3pro.R.string.car_map_following)
-            updateLocation(loc, animate = !routeOnScreen.get())
+            // Never let a renderer error reach the LocationManager callback --
+            // an uncaught throw here (GL context lost, MapView destroyed mid
+            // update) takes the whole car presentation window down.
+            runCatching { updateLocation(loc, animate = !routeOnScreen.get()) }
+                .onFailure { logger.log("map update failed: ${it.javaClass.simpleName}") }
         }
         locationListener = listener
         val providers = runCatching { locationManager?.getProviders(true).orEmpty() }.getOrDefault(emptyList())

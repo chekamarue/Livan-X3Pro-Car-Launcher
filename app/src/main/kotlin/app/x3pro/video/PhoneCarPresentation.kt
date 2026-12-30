@@ -129,7 +129,7 @@ class PhoneCarPresentation(
         fun card() = pill(colors.card, 24).apply { setStroke(dp(1), colors.outline) }
         fun pressedBg(base: Int) = StateListDrawable().apply {
             addState(intArrayOf(android.R.attr.state_pressed), pill(colors.cardPressed, 24))
-            addState(intArrayOf()), pill(base, 24)
+            addState(intArrayOf(), pill(base, 24))
         }
 
         val root = LinearLayout(ui).apply { setBackgroundColor(colors.bg) }

@@ -189,10 +189,12 @@
     <!-- Dialer (Phase 3.3) -->
     <string name="car_phone_tab_contacts">Contacts</string>
     <string name="car_phone_tab_recents">Récents</string>
+    <string name="car_phone_tab_favorites">Favoris</string>
     <string name="car_phone_search_hint">Rechercher nom ou numéro</string>
     <string name="car_phone_call">Appeler</string>
     <string name="car_phone_no_contacts">Aucun contact</string>
     <string name="car_phone_no_recents">Aucun appel récent</string>
+    <string name="car_phone_no_favorites">Aucun contact favori</string>
     <string name="car_phone_no_matches">Aucun résultat</string>
     <string name="car_phone_permission_contacts">Autorisation Contacts requise. Accordez-la dans l\'application, puis rouvrez Téléphone.</string>
     <string name="car_phone_permission_calls">Appels récents indisponibles : autorisation journal d\'appels refusée</string>

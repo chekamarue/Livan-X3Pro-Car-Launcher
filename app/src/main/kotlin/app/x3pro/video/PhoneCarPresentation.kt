@@ -40,12 +40,13 @@ class PhoneCarPresentation(
     onExit: () -> Unit,
 ) : CarScreenPresentation(context, display, onExit) {
 
-    private enum class Tab { CONTACTS, RECENTS }
+    private enum class Tab { CONTACTS, RECENTS, FAVORITES }
 
     private val main = Handler(Looper.getMainLooper())
     private var alive = true
     private var tab = Tab.CONTACTS
     private var contacts: List<PhoneRepository.Contact> = emptyList()
+    private var favorites: List<PhoneRepository.Contact> = emptyList()
     private var recents: List<PhoneRepository.RecentCall> = emptyList()
     private lateinit var listAdapter: PhoneRowAdapter
     private lateinit var emptyView: TextView
@@ -73,11 +74,13 @@ class PhoneCarPresentation(
         if (!granted(Manifest.permission.READ_CONTACTS)) return // contactsView shows the denial notice
         Thread({
             val c = PhoneRepository.contacts(context)
+            val f = PhoneRepository.contacts(context, starredOnly = true)
             val r = if (granted(Manifest.permission.READ_CALL_LOG)) PhoneRepository.recents(context) else emptyList()
             if (!alive) return@Thread
             main.post {
                 if (!alive) return@post
                 contacts = c
+                favorites = f
                 recents = r
                 listAdapter.submit(rows())
                 emptyView.text = emptyText()
@@ -91,6 +94,7 @@ class PhoneCarPresentation(
             return ui().getString(R.string.car_phone_permission_calls)
         return if (searchBox.text.isNotBlank()) ui().getString(R.string.car_phone_no_matches)
         else if (tab == Tab.RECENTS) ui().getString(R.string.car_phone_no_recents)
+        else if (tab == Tab.FAVORITES) ui().getString(R.string.car_phone_no_favorites)
         else ui().getString(R.string.car_phone_no_contacts)
     }
 
@@ -99,12 +103,15 @@ class PhoneCarPresentation(
     private fun rows(): List<PhoneRow> {
         val q = searchBox.text.toString().trim()
         return when (tab) {
-            Tab.CONTACTS -> contacts.filter {
-                q.isEmpty() || it.name.contains(q, true) || it.number.contains(q)
-            }.map { PhoneRow(it.name, it.number, it.number) { call(it.number) } }
+            Tab.CONTACTS -> contactRows(contacts, q)
+            Tab.FAVORITES -> contactRows(favorites, q)
             Tab.RECENTS -> recents.map { PhoneRow(it.name, it.number, it.detail, it.missed) { call(it.number) } }
         }
     }
+
+    private fun contactRows(items: List<PhoneRepository.Contact>, q: String) = items.filter {
+        q.isEmpty() || it.name.contains(q, true) || it.number.contains(q)
+    }.map { PhoneRow(it.name, it.number, it.detail) { call(it.number) } }
 
     private fun call(number: String) {
         PhoneRepository.dial(context, number)
@@ -157,6 +164,7 @@ class PhoneCarPresentation(
         }
         tabViews[Tab.CONTACTS]?.text = ui.getString(R.string.car_phone_tab_contacts)
         tabViews[Tab.RECENTS]?.text = ui.getString(R.string.car_phone_tab_recents)
+        tabViews[Tab.FAVORITES]?.text = ui.getString(R.string.car_phone_tab_favorites)
         tabViews[tab]?.setTextColor(colors.accent)
         left.addView(tabs)
 

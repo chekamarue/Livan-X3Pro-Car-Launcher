@@ -207,10 +207,12 @@
     <!-- Dialer (Phase 3.3) -->
     <string name="car_phone_tab_contacts">جهات الاتصال</string>
     <string name="car_phone_tab_recents">الأخيرة</string>
+    <string name="car_phone_tab_favorites">المفضلة</string>
     <string name="car_phone_search_hint">ابحث بالاسم أو الرقم</string>
     <string name="car_phone_call">اتصال</string>
     <string name="car_phone_no_contacts">لا توجد جهات اتصال</string>
     <string name="car_phone_no_recents">لا توجد مكالمات حديثة</string>
+    <string name="car_phone_no_favorites">لا توجد جهات اتصال مفضلة</string>
     <string name="car_phone_no_matches">لا نتائج</string>
     <string name="car_phone_permission_contacts">يلزم إذن جهات الاتصال. امنحه في تطبيق الهاتف ثم أعد فتح الهاتف.</string>
     <string name="car_phone_permission_calls">المكالمات الأخيرة غير متاحة: إذن سجل المكالمات مرفوض</string>

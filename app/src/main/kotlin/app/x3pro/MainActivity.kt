@@ -93,6 +93,14 @@ class MainActivity : androidx.activity.ComponentActivity() {
                 android.Manifest.permission.ACCESS_COARSE_LOCATION,
             ), 8)
         }
+        // Phone screen (contacts/recents) reads these; denial shows a notice in the screen.
+        val phonePerms = arrayOf(
+            android.Manifest.permission.READ_CONTACTS,
+            android.Manifest.permission.READ_CALL_LOG,
+        ).filter {
+            checkSelfPermission(it) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        }
+        if (phonePerms.isNotEmpty()) requestPermissions(phonePerms.toTypedArray(), 12)
     }
 
     /**

@@ -640,11 +640,11 @@ class CarSession(
     }
 
     private fun openContacts() {
-        // Opens a phone-side permission/dialog flow; calls use ACTION_DIAL, not
-        // CALL_PHONE, so Bluetooth call audio remains the system's job.
-        context.startActivity(android.content.Intent(context, app.x3pro.contacts.ContactsDialActivity::class.java).apply {
-            addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-        })
+        // The native car Phone screen (F-Auto port): contacts, recents and
+        // dial pad on the VirtualDisplay; calls use ACTION_DIAL so
+        // Bluetooth call audio stays the system's job.
+        display.showPhone()
+        setVideoMode(false)
     }
 
     private fun openRadio() {

@@ -34,7 +34,7 @@ class CarDisplay(
     /** Strings in the app language (see AppLanguage.uiContext); re-read so a language switch applies. */
     private val ui: Context get() = app.x3pro.i18n.AppLanguage.uiContext(context)
 
-    enum class Mode { HOME, MIRROR, AA, WEB, RADIO, IPTV, PODCAST, MAP, QURAN }
+    enum class Mode { HOME, MIRROR, AA, WEB, RADIO, IPTV, PODCAST, MAP, QURAN, PHONE }
 
     private val main = Handler(Looper.getMainLooper())
     private var carDisplay: VirtualDisplay? = null
@@ -218,6 +218,12 @@ class CarDisplay(
         showCurrent()
     }
 
+    /** Shows the Phone screen (contacts, recents, dial pad) on the car. */
+    fun showPhone() = main.post {
+        mode = Mode.PHONE
+        showCurrent()
+    }
+
     /** Shows the Quran player (reciters -> surahs) on the car. */
     fun showQuran() = main.post {
         mode = Mode.QURAN
@@ -243,6 +249,7 @@ class CarDisplay(
                 mode == Mode.PODCAST -> PodcastCarPresentation(context, display, onExit = onExit)
                 mode == Mode.MAP -> app.x3pro.map.MapCarPresentation(context, display, onExit = onExit)
                 mode == Mode.QURAN -> QuranCarPresentation(context, display, onExit = onExit)
+                mode == Mode.PHONE -> PhoneCarPresentation(context, display, onExit = onExit)
                 else -> {
                     mode = Mode.HOME
                     mirrorDisplay?.surface = null

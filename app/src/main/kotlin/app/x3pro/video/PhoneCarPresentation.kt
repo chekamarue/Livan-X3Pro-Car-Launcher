@@ -294,7 +294,8 @@ internal class PhoneRowAdapter(private val dp: (Int) -> Int) : RecyclerView.Adap
 
     override fun getItemCount() = rows.size
 
-    class VH(val root: LinearLayout, val avatar: TextView, val title: TextView, val detail: TextView)
+    class VH(val root: LinearLayout, val avatar: TextView, val title: TextView, val detail: TextView) :
+        RecyclerView.ViewHolder(root)
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
         val ui = parent.context

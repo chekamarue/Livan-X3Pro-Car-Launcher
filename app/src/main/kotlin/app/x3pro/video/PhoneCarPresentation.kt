@@ -243,7 +243,7 @@ class PhoneCarPresentation(
             isClickable = true
             background = StateListDrawable().apply {
                 addState(intArrayOf(android.R.attr.state_pressed), pill(colors.positive, 28))
-                addState(intArrayOf()), pill(colors.accent, 28)
+                addState(intArrayOf(), pill(colors.accent, 28))
             }
             setOnClickListener { call(dialed) }
         }
@@ -309,9 +309,9 @@ internal class PhoneRowAdapter(private val dp: (Int) -> Int) : RecyclerView.Adap
                 addState(intArrayOf(android.R.attr.state_pressed), GradientDrawable().apply {
                     cornerRadius = dp(20).toFloat(); setColor(colors.cardPressed)
                 })
-                addState(intArrayOf()), GradientDrawable().apply {
+                addState(intArrayOf(), GradientDrawable().apply {
                     cornerRadius = dp(20).toFloat(); setColor(Color.TRANSPARENT)
-                }
+                })
             }
             layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         }

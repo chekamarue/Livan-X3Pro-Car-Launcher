@@ -125,7 +125,13 @@ class CarSession(
     private fun buildAndAttachEncoder(config: CaptureConfig, bitRate: Int): Boolean {
         val fps = targetFps(config)
         encoder?.release()
-        val enc: VideoEncoder = CarVideoEncoder(config.encodeWidth, config.encodeHeight, fps, bitRate, ::onEncoderOutput)
+        encoder = null
+        val enc: VideoEncoder = try {
+            CarVideoEncoder(config.encodeWidth, config.encodeHeight, fps, bitRate, ::onEncoderOutput)
+        } catch (e: Exception) {
+            logger.log("encoder create failed: $e")
+            return false
+        }
         try {
             enc.start()
         } catch (e: Exception) {
@@ -133,7 +139,7 @@ class CarSession(
             // Don't leave the released encoder wired up, and don't commit the
             // config below -- otherwise the car's periodic identical CONFIG_CAPTURE
             // is deduped away and the session can never rebuild a working encoder.
-            encoder = null
+            runCatching { enc.release() }
             return false
         }
         synchronized(frameLock) {
@@ -314,7 +320,10 @@ class CarSession(
         logger.log("Screen capture granted (showMirror=$show)")
     }
 
+    @Volatile private var released = false
+
     private fun release() {
+        released = true
         // The YouTube Music WebView survives leaving its screen (the home
         // mini-player controls it); once the car link is gone there is no
         // on-car stop button, so don't leave it playing on the phone speaker.
@@ -322,7 +331,10 @@ class CarSession(
             app.x3pro.video.YouTubeMusicHolder.stop()
             app.x3pro.video.PodcastPlayerHolder.stop()
         }
-        aaWatchdog.removeCallbacks(aaWatchdogTick)
+        aaCheckThread?.interrupt()
+        aaCheckThread = null
+        aaWatchdog.removeCallbacksAndMessages(null)
+        aaMainHandler.removeCallbacksAndMessages(null)
         statsHandler.removeCallbacks(streamHealthTick)
         watchdog.removeCallbacksAndMessages(null)
         // Only clear if we still own the callback (showAaSurface armed it).
@@ -373,8 +385,11 @@ class CarSession(
     // Connection reset, immediately after that tap, logged live).
     @Volatile private var openingAa = false
     private val aaServerRecoveryRequested = AtomicBoolean(false)
+    @Volatile private var aaCheckThread: Thread? = null
+    private val aaMainHandler = android.os.Handler(android.os.Looper.getMainLooper())
 
     private fun openAndroidAuto() {
+        if (released) return
         if (app.x3pro.aa.AaSessionProbe.active != null) {
             display.setStatus(ui.getString(R.string.car_status_aa_running))
             showAaSurface()
@@ -389,8 +404,9 @@ class CarSession(
         }
         display.setStatus(ui.getString(R.string.car_status_aa_checking))
         logger.log("openAndroidAuto: checking 127.0.0.1:5277 before starting")
-        Thread({
+        Thread(check@{
             try {
+                if (released) return@check
                 fun serverUp() = isListening(5277)
                 var up = serverUp()
                 if (!up) {
@@ -399,7 +415,8 @@ class CarSession(
                         // the server is off. A failed TCP probe alone must never
                         // trigger a Stop action on an enabled server.
                         logger.log("openAndroidAuto: server not accepting TCP -- requesting safe start")
-                        android.os.Handler(android.os.Looper.getMainLooper()).post {
+                        aaMainHandler.post {
+                            if (released) return@post
                             display.setStatus(ui.getString(R.string.car_status_aa_starting))
                             app.x3pro.accessibility.HeadUnitServerLauncher.start(context)
                         }
@@ -413,12 +430,14 @@ class CarSession(
                         // Just tell them, same notification the "service not enabled"
                         // path already uses, no accessibility automation triggered.
                         logger.log("openAndroidAuto: server not listening, auto-start disabled -- notifying only")
-                        android.os.Handler(android.os.Looper.getMainLooper()).post {
+                        aaMainHandler.post {
+                            if (released) return@post
                             display.setStatus(ui.getString(R.string.car_status_aa_start_manually))
                             app.x3pro.accessibility.HeadUnitServerLauncher.notifyOpenAndroidAutoManually(context)
                         }
                     }
                 }
+                if (released) return@check
                 // Confirmed from a real logcat capture: exiting AA closes our
                 // socket, which kicks off gearhead's OWN teardown of the whole
                 // car-projection session (releases automotive projection, tears
@@ -433,34 +452,43 @@ class CarSession(
                 // our new probe had already started). Give it the same grace
                 // window the accessibility-retry path already gets.
                 if (up) Thread.sleep(2000)
+                if (released) return@check
                 logger.log("openAndroidAuto: starting AA session probe")
                 val probe = app.x3pro.aa.AaSessionProbe(context)
                 probe.onInitialConnectionFailure = { error ->
-                    val canRecover = app.x3pro.settings.AppSettings.autoStartHeadUnitServer(context) &&
-                        app.x3pro.accessibility.HeadUnitServerLauncher.isAccessibilityServiceEnabled(context)
-                    if (canRecover && aaServerRecoveryRequested.compareAndSet(false, true)) {
-                        logger.log("AA startup handshake failed (${error.javaClass.simpleName}) -- requesting one state-aware server recovery")
-                        val main = android.os.Handler(android.os.Looper.getMainLooper())
-                        main.post { app.x3pro.accessibility.HeadUnitServerLauncher.recover(context) }
-                        // Give accessibility automation time to read the menu,
-                        // perform at most one Stop/Start cycle, and let Gearhead
-                        // reopen its listener before the next protocol attempt.
-                        main.postDelayed({
-                            if (display.mode == CarDisplay.Mode.AA && app.x3pro.aa.AaSessionProbe.active == null) {
-                                openAndroidAuto()
+                    if (!released) {
+                        val canRecover = app.x3pro.settings.AppSettings.autoStartHeadUnitServer(context) &&
+                            app.x3pro.accessibility.HeadUnitServerLauncher.isAccessibilityServiceEnabled(context)
+                        if (canRecover && aaServerRecoveryRequested.compareAndSet(false, true)) {
+                            logger.log("AA startup handshake failed (${error.javaClass.simpleName}) -- requesting one state-aware server recovery")
+                            aaMainHandler.post {
+                                if (!released) app.x3pro.accessibility.HeadUnitServerLauncher.recover(context)
                             }
-                        }, AA_SERVER_RECOVERY_RETRY_MS)
-                        true
+                            // Give accessibility automation time to read the menu,
+                            // perform at most one Stop/Start cycle, and let Gearhead
+                            // reopen its listener before the next protocol attempt.
+                            aaMainHandler.postDelayed({
+                                if (!released && display.mode == CarDisplay.Mode.AA && app.x3pro.aa.AaSessionProbe.active == null) {
+                                    openAndroidAuto()
+                                }
+                            }, AA_SERVER_RECOVERY_RETRY_MS)
+                            true
+                        } else false
                     } else false
                 }
+                if (released) return@check
                 probe.start()
+                if (released) probe.stop()
+            } catch (_: InterruptedException) {
             } finally {
                     // If anything above threw, openingAa used to stay true forever and
                     // silently swallow every later AA open for the whole session.
                     openingAa = false
                 }
-                android.os.Handler(android.os.Looper.getMainLooper()).post { showAaSurface() }
-        }, "AA-server-check").start()
+            if (!released) {
+                aaMainHandler.post { if (!released) showAaSurface() }
+            }
+        }, "AA-server-check").also { aaCheckThread = it; it.start() }
     }
 
     /**
@@ -487,6 +515,7 @@ class CarSession(
     private var watchdogRestartStreak = 0
     private val aaWatchdogTick = object : Runnable {
         override fun run() {
+            if (released) return
             val probe = app.x3pro.aa.AaSessionProbe.active
             if (display.mode == CarDisplay.Mode.AA) {
                 if (probe == null) {
@@ -517,7 +546,7 @@ class CarSession(
                             app.x3pro.diagnostics.PerfStats.aaReconnects++
                             watchdogRestartStreak++
                             probe.stop()
-                            aaWatchdog.postDelayed({ openAndroidAuto() }, AA_TEARDOWN_RESTART_DELAY_MS)
+                            aaWatchdog.postDelayed({ if (!released) openAndroidAuto() }, AA_TEARDOWN_RESTART_DELAY_MS)
                         }
                         aaWatchdog.postDelayed(this, AA_WATCHDOG_CHECK_MS)
                         return
@@ -530,7 +559,7 @@ class CarSession(
                         app.x3pro.diagnostics.PerfStats.aaReconnects++
                         watchdogRestartStreak++
                         probe.stop()
-                        aaWatchdog.postDelayed({ openAndroidAuto() }, AA_TEARDOWN_RESTART_DELAY_MS)
+                        aaWatchdog.postDelayed({ if (!released) openAndroidAuto() }, AA_TEARDOWN_RESTART_DELAY_MS)
                     } else if (staleMs < AA_WATCHDOG_CHECK_MS) {
                         // A frame actually arrived since the last tick -- the
                         // session is genuinely healthy again, not just early
@@ -544,10 +573,12 @@ class CarSession(
     }
 
     private val aaSettingsCallback: () -> Unit = {
-        logger.log("AA video settings changed -- reconnecting session")
-        app.x3pro.aa.AaSessionProbe.active?.stop()
-        // Warm restart: give gearhead a moment to tear down before reconnecting.
-        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ openAndroidAuto() }, 1500)
+        if (!released) {
+            logger.log("AA video settings changed -- reconnecting session")
+            app.x3pro.aa.AaSessionProbe.active?.stop()
+            // Warm restart: give gearhead a moment to tear down before reconnecting.
+            aaMainHandler.postDelayed({ if (!released) openAndroidAuto() }, 1500)
+        }
     }
 
     private fun showAaSurface() {
@@ -694,11 +725,6 @@ class CarSession(
         this.config = config
         CarScreenInfo.update(config.width, config.height)
         ConnectionStateHolder.update { it.copy(carScreenWidth = config.width, carScreenHeight = config.height) }
-        // Keep videoMode in sync with what's actually on the car screen, so a
-        // CONFIG_CAPTURE that lands mid-playback rebuilds at the video frame
-        // cap, not the full pull cadence. The actual fps choice lives in
-        // targetFps() / buildAndAttachEncoder().
-        videoMode = display.mode == CarDisplay.Mode.WEB
         // Settings > Video > bitrate used to be decorative -- nothing ever
         // read it, the encoder always used either the car's own requested
         // bitrate or DEFAULT_BITRATE. Now it's a floor: the car's request

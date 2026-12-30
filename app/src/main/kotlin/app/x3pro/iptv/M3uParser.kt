@@ -45,7 +45,14 @@ object M3uParser {
 
     private fun parseExtinf(line: String): Pending {
         val attrs = attr.findAll(line).associate { it.groupValues[1].lowercase() to it.groupValues[2].trim() }
-        val comma = line.indexOf(',')
+        var inQuotes = false
+        var comma = -1
+        for (i in line.indices) {
+            when (line[i]) {
+                '"' -> inQuotes = !inQuotes
+                ',' -> if (!inQuotes) { comma = i; break }
+            }
+        }
         return Pending(
             name = if (comma >= 0) line.substring(comma + 1).trim() else attrs["tvg-name"].orEmpty(),
             group = attrs["group-title"].orEmpty().ifBlank { "Other" },

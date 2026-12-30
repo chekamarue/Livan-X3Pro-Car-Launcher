@@ -7,6 +7,7 @@ import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothSocket
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.Build
 import android.util.Log
 import app.x3pro.settings.AppSettings
 import java.io.IOException
@@ -172,7 +173,8 @@ class ObdTransport(private val context: Context) {
     private fun command(text: String): ByteArray = (text + "\r").toByteArray(Charsets.US_ASCII)
 
     private fun hasConnectPermission(): Boolean =
-        context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+            context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
 
     private fun fail(listener: Listener, message: String): Boolean {
         Log.w(TAG, message)

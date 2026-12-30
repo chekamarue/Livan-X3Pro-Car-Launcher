@@ -81,7 +81,7 @@ class PxcChannel(
             val bb = ByteBuffer.wrap(buf, 0, 16).order(ByteOrder.LITTLE_ENDIAN)
             val cmd = bb.getInt(0)
             val total = bb.getInt(4)
-            if (cmd xor total != bb.getInt(8) || total < 16) {
+            if (cmd xor total != bb.getInt(8) || total < 16 || total > MAX_MESSAGE_BYTES) {
                 logger.log("PXC bad head on ${stream.localId}, dropping ${buf.size} bytes")
                 buf = ByteArray(0)
                 break
@@ -156,6 +156,7 @@ class PxcChannel(
     private fun hex(v: Int) = "%08X".format(v)
 
     companion object {
+        private const val MAX_MESSAGE_BYTES = 4 * 1024 * 1024
         const val CLIENT_INFO = 0x10010
         const val P2C_CHANNEL = 0x20000
         const val HEARTBEAT = 0x70000000

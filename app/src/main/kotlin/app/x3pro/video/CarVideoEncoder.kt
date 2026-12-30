@@ -21,8 +21,8 @@ class CarVideoEncoder(
     private val bitRate: Int,
     private val onFrame: (data: ByteArray, isConfig: Boolean, isKey: Boolean) -> Unit,
 ) : VideoEncoder {
-    private val thread = HandlerThread("CarVideoEncoder").also { it.start() }
     private val codec: MediaCodec = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
+    private val thread = HandlerThread("CarVideoEncoder").also { it.start() }
     override lateinit var inputSurface: Surface
         private set
     @Volatile private var released = false

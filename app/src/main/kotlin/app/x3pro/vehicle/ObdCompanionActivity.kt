@@ -1,5 +1,6 @@
 package app.x3pro.vehicle
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.bluetooth.BluetoothManager
@@ -7,6 +8,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.content.res.ColorStateList
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -164,6 +166,12 @@ class ObdCompanionActivity : Activity() {
             Toast.makeText(this, getString(R.string.ui_dev_obd_opt_in_required), Toast.LENGTH_LONG).show()
             return
         }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), 4711)
+            return
+        }
         val manager = getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
         val adapter = manager?.adapter
         if (adapter == null) {
@@ -173,10 +181,6 @@ class ObdCompanionActivity : Activity() {
         val paired = adapter.bondedDevices
         if (paired.isNullOrEmpty()) {
             Toast.makeText(this, getString(R.string.ui_dev_obd_no_devices), Toast.LENGTH_LONG).show()
-            return
-        }
-        if (checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(android.Manifest.permission.BLUETOOTH_CONNECT), 4711)
             return
         }
 

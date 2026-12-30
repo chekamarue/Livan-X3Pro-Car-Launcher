@@ -43,6 +43,9 @@ class CarFeatures(private val context: Context) {
             }
             started = true
         } catch (_: SecurityException) {
+            runCatching { lm.removeUpdates(listener) }
+        } catch (_: IllegalArgumentException) {
+            runCatching { lm.removeUpdates(listener) }
         }
     }
 

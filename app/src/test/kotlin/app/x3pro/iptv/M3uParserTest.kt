@@ -21,4 +21,15 @@ class M3uParserTest {
         assertEquals("bbc.uk", channels[0].tvgId)
         assertEquals("http://example.com/sport.ts", channels[1].url)
     }
+
+    @Test fun ignoresCommasInsideQuotedAttributes() {
+        val channels = M3uParser.parse("""
+            #EXTINF:-1 group-title="News, World" tvg-name="A, B",BBC News
+            https://example.com/bbc.m3u8
+        """.trimIndent())
+
+        assertEquals(1, channels.size)
+        assertEquals("BBC News", channels[0].name)
+        assertEquals("News, World", channels[0].group)
+    }
 }

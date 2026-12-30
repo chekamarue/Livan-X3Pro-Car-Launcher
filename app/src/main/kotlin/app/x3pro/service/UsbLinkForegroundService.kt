@@ -261,8 +261,10 @@ class UsbLinkForegroundService : Service() {
         // manufacturer/model pair -- matching a saved profile's identity
         // (see CarProfiles.saveProfile) is all we can key on.
         autoLoadProfileFor("${accessory.manufacturer}/${accessory.model}")
-        val s = CarSession(this, accessory, phoneActions) { reason ->
+        lateinit var s: CarSession
+        s = CarSession(this, accessory, phoneActions) { reason ->
             handler.post {
+                if (session !== s) return@post
                 Log.i(TAG, "session ended: $reason")
                 session = null
                 if (!stopping && isTransportIoFailure(reason) && pendingAccessory != null) {
@@ -275,7 +277,6 @@ class UsbLinkForegroundService : Service() {
         session = s
         if (!s.start()) {
             session = null
-            ConnectionStateHolder.update { it.copy(phase = ConnectionPhase.ERROR, lastError = "openAccessory() returned null") }
             // openAccessory() can fail this way for a beat right after a
             // physical USB-C reconnect (uevent port0-partner "add" lands a
             // few hundred ms before the accessory is actually openable) --
@@ -290,6 +291,7 @@ class UsbLinkForegroundService : Service() {
             } else {
                 stopSelfCleanly()
             }
+            ConnectionStateHolder.update { it.copy(phase = ConnectionPhase.ERROR, lastError = "openAccessory() returned null") }
             return
         }
         pendingProjection?.let { (code, data) ->
@@ -357,6 +359,9 @@ class UsbLinkForegroundService : Service() {
     }
 
     override fun onDestroy() {
+        stopping = true
+        transportReconnectRunnable?.let { handler.removeCallbacks(it) }
+        transportReconnectRunnable = null
         session?.stop()
         session = null
         ConnectionStateHolder.removeListener(stateListener)
@@ -406,7 +411,11 @@ class UsbLinkForegroundService : Service() {
         // State listeners fire on the transport read thread; stopSelfCleanly()
         // does session/stopForeground/stopSelf lifecycle work and used to run
         // unsynchronized there, racing the main-thread teardown.
-        handler.post { stopSelfCleanly() }
+        handler.post {
+            // A live session owns its own error path (onEnded decides retry vs
+            // stop); only stop here when nothing is running or about to retry.
+            if (!stopping && session == null && transportReconnectRunnable == null) stopSelfCleanly()
+        }
     }
 
     /** Transport-level read/write failure, as opposed to a clean close or a real unplug. */
@@ -434,6 +443,7 @@ class UsbLinkForegroundService : Service() {
     }
 
     private fun stopSelfCleanly() {
+        stopping = true
         transportReconnectRunnable?.let { handler.removeCallbacks(it) }
         transportReconnectRunnable = null
         closeWireless(disconnect = true)

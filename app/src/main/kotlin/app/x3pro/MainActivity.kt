@@ -256,8 +256,7 @@ class MainActivity : androidx.activity.ComponentActivity() {
         }
         val snapshot = ConnectionStateHolder.snapshot
         if (snapshot.link == app.x3pro.connection.CarLink.WIRELESS ||
-            (snapshot.phase == app.x3pro.connection.ConnectionPhase.STREAMING &&
-                snapshot.link != app.x3pro.connection.CarLink.NONE)
+            snapshot.phase == app.x3pro.connection.ConnectionPhase.STREAMING
         ) {
             // A wireless session is already running (or was mid-reconnect);
             // starting a second one would fight it. Said aloud because this

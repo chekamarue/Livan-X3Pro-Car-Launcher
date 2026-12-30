@@ -228,7 +228,7 @@ class PhoneCarPresentation(
                     background = pressedBg(colors.card)
                     layoutDirection = View.LAYOUT_DIRECTION_LTR
                     setOnClickListener { if (dialed.length < 20) { dialed += k; numberView.text = dialed } }
-                }, LinearLayout.LayoutParams(0, dp(58), 1f).apply { margin = dp(4) })
+                }, LinearLayout.LayoutParams(0, dp(58), 1f).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) })
             }
             right.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
@@ -247,7 +247,7 @@ class PhoneCarPresentation(
             }
             setOnClickListener { call(dialed) }
         }
-        actions.addView(callBtn, LinearLayout.LayoutParams(0, dp(56), 1f).apply { margin = dp(4) })
+        actions.addView(callBtn, LinearLayout.LayoutParams(0, dp(56), 1f).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) })
         val delBtn = TextView(ui).apply {
             text = "⌫"
             gravity = Gravity.CENTER
@@ -259,7 +259,7 @@ class PhoneCarPresentation(
             layoutDirection = View.LAYOUT_DIRECTION_LTR
             setOnClickListener { dialed = dialed.dropLast(1); numberView.text = dialed }
         }
-        actions.addView(delBtn, LinearLayout.LayoutParams(0, dp(56), 1f).apply { margin = dp(4) })
+        actions.addView(delBtn, LinearLayout.LayoutParams(0, dp(56), 1f).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) })
         right.addView(actions, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
             topMargin = dp(8)
         })

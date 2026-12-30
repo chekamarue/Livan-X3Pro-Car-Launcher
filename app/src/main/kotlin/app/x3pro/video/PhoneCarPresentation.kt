@@ -270,9 +270,9 @@ class PhoneCarPresentation(
         return root
     }
 
-    override fun onDismiss() {
+    override fun dismiss() {
         alive = false
-        super.onDismiss()
+        super.dismiss()
     }
 }
 

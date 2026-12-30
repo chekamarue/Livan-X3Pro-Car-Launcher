@@ -1,6 +1,9 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="48dp" android:height="48dp"
     android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="@android:color/white"
-        android:pathData="M12,2 a6,6 0,0 0,-6 6 c0,4.5 6,14 6,14 s6,-9.5 6,-14 a6,6 0,0 0,-6 -6 Z M12,11 a3,3 0,1 1,0 -6 a3,3 0,1 1,0 6 Z" />
+    <!-- Lucide Map Pinned, ISC license. -->
+    <path android:fillColor="@android:color/transparent"
+        android:strokeColor="@android:color/white" android:strokeWidth="2"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M18,8 C18,11.613 14.131,15.429 12.607,16.795 A1,1 0,0 1,11.393 16.795 C9.87,15.429 6,11.613 6,8 A6,6 0,0 1,18 8 M4.474,15 L4.277,15 A1,1 0,0 0,3.308 15.753 L2.211,20.103 A1.5,1.5 0,0 0,3.655 22.001 L20.344,22 A1.5,1.5 0,0 0,21.79 20.103 L20.692,15.753 A1,1 0,0 0,19.723 15 L19.526,15 M12,6 A2,2 0,1 1,12 10 A2,2 0,1 1,12 6" />
 </vector>

@@ -1,8 +1,9 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="48dp" android:height="48dp"
     android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="@android:color/white"
-        android:pathData="M3,5 h18 a2,2 0,0 1,2 2 v10 a2,2 0,0 1,-2 2 H3 a2,2 0,0 1,-2 -2 V7 a2,2 0,0 1,2 -2 Z M3,7 v10 h18 V7 Z" />
-    <path android:fillColor="#0A0F12"
-        android:pathData="M10,9 L16,12 L10,15 Z" />
+    <!-- Lucide TV, ISC license. -->
+    <path android:fillColor="@android:color/transparent"
+        android:strokeColor="@android:color/white" android:strokeWidth="2"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M17,2 L12,7 L7,2 M4,7 L20,7 A2,2 0,0 1,22 9 L22,20 A2,2 0,0 1,20 22 L4,22 A2,2 0,0 1,2 20 L2,9 A2,2 0,0 1,4 7 Z" />
 </vector>

@@ -1,8 +1,7 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="48dp" android:height="48dp"
     android:viewportWidth="24" android:viewportHeight="24">
-    <!-- YouTube Music glyph: rounded square with a musical note cut out (evenOdd). -->
+    <!-- Official YouTube Music silhouette from Simple Icons (CC0). -->
     <path android:fillColor="@android:color/white"
-        android:fillType="evenOdd"
-        android:pathData="M5,2 L19,2 A3,3 0 0 1 22,5 L22,19 A3,3 0 0 1 19,22 L5,22 A3,3 0 0 1 2,19 L2,5 A3,3 0 0 1 5,2 Z M16,6 L10,7.2 L10,14.6 C9.7,14.5 9.4,14.5 9,14.6 C7.6,14.9 6.7,16 7,17.1 C7.3,18.2 8.7,18.8 10.1,18.5 C11.3,18.2 12.1,17.3 12,16.3 L12,10.4 L16,9.6 Z" />
+        android:pathData="M12,0 C5.376,0 0,5.376 0,12 C0,18.624 5.376,24 12,24 C18.624,24 24,18.624 24,12 C24,5.376 18.624,0 12,0 Z M12,19.104 C8.076,19.104 4.896,15.924 4.896,12 C4.896,8.076 8.076,4.896 12,4.896 C15.924,4.896 19.104,8.076 19.104,12 C19.104,15.924 15.924,19.104 12,19.104 Z M12,5.772 C8.568,5.772 5.772,8.568 5.772,12 C5.772,15.432 8.568,18.228 12,18.228 C15.432,18.228 18.228,15.432 18.228,12 C18.228,8.568 15.432,5.772 12,5.772 Z M9.684,15.54 L9.684,8.46 L15.816,12 Z" />
 </vector>

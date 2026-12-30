@@ -233,10 +233,12 @@ class CarSession(
     // fallback response the freshest thing the car has already seen, rather
     // than yanking the picture back to an arbitrarily older keyframe.
     private var lastSentFrame: ByteArray? = null
-    // At most one starvation replay per encoded frame. Re-sending the same
-    // cached H.264 access unit on every pull can make moving scenes visibly
-    // loop/stutter while the encoder is behind.
-    private var lastStarvationRepeat: ByteArray? = null
+    // One starvation check in flight at a time; each reply schedules the next
+    // after ENCODER_STALL_MS. Pacing (not one replay per encoded frame) keeps
+    // moving scenes from looping on every pull while still feeding a car that
+    // drops the link after ~5s without a frame when the encoder goes silent
+    // (static screen, or a device ignoring KEY_REPEAT_PREVIOUS_FRAME_AFTER).
+    private var starvationCheckPending = false
 
     // Periodic one-line stream-health log while a data stream is live. This is
     // the signal that identified the pull-queue-overflow glitch: it prints the
@@ -814,7 +816,8 @@ class CarSession(
             // prevent on the normal (non-starvation) send path.
             lastSentFrame = null
             lastKeyFrame = null
-            lastStarvationRepeat = null
+            starvationCheckPending = false
+            watchdog.removeCallbacksAndMessages(null)
             discardingUntilKeyframe = false
         }
         logger.log("data stream open; encoded so far=$framesEncoded, requesting keyframe")
@@ -830,7 +833,12 @@ class CarSession(
     }
 
     override fun onDataStreamClosed(stream: MirrorStream) {
-        synchronized(frameLock) { if (dataStream === stream) dataStream = null }
+        synchronized(frameLock) {
+            if (dataStream === stream) {
+                dataStream = null
+                starvationCheckPending = false
+            }
+        }
         statsHandler.removeCallbacks(streamHealthTick)
         watchdog.removeCallbacksAndMessages(null)
         logger.log("data stream closed; requests=$frameRequests sent=$framesSent encoded=$framesEncoded")
@@ -853,7 +861,7 @@ class CarSession(
                 // letting the encoder's normal GOP structure run -- wasted
                 // bandwidth that could've gone to actual picture quality.
                 maybeRequestKeyFrame()
-                scheduleStarvationCheck(stream)
+                scheduleStarvationCheckLocked(stream)
                 return
             }
             sendFrameLocked(stream, next)
@@ -877,16 +885,20 @@ class CarSession(
      * sent so the car never times out -- but never before this stream's own
      * first real keyframe has actually arrived ([waitingForKey]); until then
      * the pending request just stays pending rather than risk handing the
-     * decoder a frame from before this stream existed. Caller holds no lock
-     * on entry; the watchdog callback below takes [frameLock] itself.
+     * decoder a frame from before this stream existed. Caller holds
+     * [frameLock]; the watchdog callback below takes it itself.
      */
-    private fun scheduleStarvationCheck(stream: MirrorStream) {
+    private fun scheduleStarvationCheckLocked(stream: MirrorStream) {
+        if (starvationCheckPending) return
+        starvationCheckPending = true
         watchdog.postDelayed({
             // The encoder missing its window repeatedly is a sign it's
             // genuinely behind, not a one-off -- nudge it toward a fresh IDR
             // instead of only ever resending old data (chatgpt-status.md
             // "Not yet confirmed" lead from the OpenCFLink comparison).
             synchronized(frameLock) {
+                starvationCheckPending = false
+                if (dataStream !== stream || pendingRequests <= 0) return@synchronized
                 // Never fall back to any cached frame while still waiting for
                 // this stream's own first real keyframe -- lastKeyFrame is
                 // now cleared on reopen, so this is the empty-stream case,
@@ -898,29 +910,24 @@ class CarSession(
                     // it twice (corrupt picture). Answer "no frame" (int32 0,
                     // CarbitLink's own reply when it has nothing, see
                     // roadmap.md "Mirror data") and let the car pull again.
-                    if (pendingRequests > 0 && dataStream === stream) {
-                        pendingRequests--
-                        stream.write(MirrorDataChannel.NO_FRAME)
-                        directNoFrames++
-                    }
-                    return@synchronized
-                }
-                maybeRequestKeyFrame()
-                val repeat = lastSentFrame ?: lastKeyFrame
-                if (pendingRequests > 0 && dataStream === stream && repeat != null && repeat !== lastStarvationRepeat) {
+                    pendingRequests--
+                    stream.write(MirrorDataChannel.NO_FRAME)
+                    directNoFrames++
+                } else {
+                    maybeRequestKeyFrame()
+                    val repeat = lastSentFrame ?: return@synchronized
                     pendingRequests--
                     sendFrameLocked(stream, repeat)
-                    lastStarvationRepeat = repeat
                 }
+                // Keep answering while the encoder stays silent; the next
+                // check is one ENCODER_STALL_MS away, so replays stay paced.
+                if (pendingRequests > 0) scheduleStarvationCheckLocked(stream)
             }
         }, ENCODER_STALL_MS)
     }
 
     /** Caller holds [frameLock]. Codec config always precedes the first frame. */
     private fun sendFrameLocked(stream: MirrorStream, frame: ByteArray) {
-        // A real/newly selected frame makes one subsequent starvation replay
-        // eligible; encoding alone does not if pull mode hasn't delivered it.
-        lastStarvationRepeat = null
         val cfg = codecConfig
         if (!configSent && cfg != null) {
             stream.write(MirrorDataChannel.frame(cfg) + MirrorDataChannel.frame(frame))
@@ -986,7 +993,6 @@ class CarSession(
             pullQueue.clear()
             lastSentFrame = null
             lastKeyFrame = null
-            lastStarvationRepeat = null
         }
         pullQueueLimit = DIRECT_PULL_QUEUE
         logger.log("direct video ON: AA ${config.resolution.width}x${config.resolution.height} " +
@@ -1006,7 +1012,6 @@ class CarSession(
             pullQueue.clear()
             lastSentFrame = null
             lastKeyFrame = null
-            lastStarvationRepeat = null
         }
         pullQueueLimit = if (videoMode) VIDEO_PULL_QUEUE else MAX_PULL_QUEUE
         encoder?.requestKeyFrame()

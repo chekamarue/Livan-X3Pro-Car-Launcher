@@ -17,7 +17,7 @@ import android.text.format.DateUtils
  */
 object PhoneRepository {
 
-    data class Contact(val name: String, val number: String, val detail: String)
+    data class Contact(val name: String, val number: String, val detail: String = number)
 
     data class RecentCall(val name: String, val number: String, val detail: String, val type: Int) {
         val missed: Boolean get() = type == CallLog.Calls.MISSED_TYPE

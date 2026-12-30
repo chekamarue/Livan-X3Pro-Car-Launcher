@@ -32,7 +32,7 @@ import app.x3pro.phone.PhoneRepository
  * The car's Phone screen (native, replaces the old phone-side contacts
  * popup): contacts + search on the left, recents on the right, a favourites
  * row and a dial pad. Queries are ported from F-Auto's PhoneScreen.kt;
- * calls go through ACTION_DIAL so Bluetooth HFP audio stays the system's.
+ * calls use ACTION_CALL when permitted, otherwise ACTION_DIAL fallback.
  */
 class PhoneCarPresentation(
     context: Context,

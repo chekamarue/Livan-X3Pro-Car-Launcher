@@ -640,9 +640,8 @@ class CarSession(
     }
 
     private fun openContacts() {
-        // The native car Phone screen (F-Auto port): contacts, recents and
-        // dial pad on the VirtualDisplay; calls use ACTION_DIAL so
-        // Bluetooth call audio stays the system's job.
+        // The native car Phone screen (F-Auto port): contacts, recents,
+        // favourites and dial pad on the VirtualDisplay.
         display.showPhone()
         setVideoMode(false)
     }

@@ -97,6 +97,7 @@ class MainActivity : androidx.activity.ComponentActivity() {
         val phonePerms = arrayOf(
             android.Manifest.permission.READ_CONTACTS,
             android.Manifest.permission.READ_CALL_LOG,
+            android.Manifest.permission.CALL_PHONE,
         ).filter {
             checkSelfPermission(it) != android.content.pm.PackageManager.PERMISSION_GRANTED
         }

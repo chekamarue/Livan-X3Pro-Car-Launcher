@@ -13,7 +13,7 @@ import android.text.format.DateUtils
  * Phone data + calling for the car Phone screen, ported from F-Auto's
  * PhoneScreen.kt queries (references/F-Auto): contacts, starred
  * favourites and call log with per-number dedupe. Calls go through
- * ACTION_DIAL, so Bluetooth call audio stays the system's job.
+ * ACTION_CALL when allowed, with ACTION_DIAL as the safe fallback.
  */
 object PhoneRepository {
 
@@ -75,14 +75,17 @@ object PhoneRepository {
         out
     }.getOrDefault(emptyList())
 
-    /** Opens the dialer pre-filled with [number]; the phone system places the call. */
+    /** Places the call when permitted; otherwise opens the dialer pre-filled with [number]. */
     fun dial(ctx: Context, number: String) {
         if (number.isBlank()) return
+        val uri = Uri.parse("tel:${Uri.encode(number)}")
+        val action = if (has(ctx, Manifest.permission.CALL_PHONE)) Intent.ACTION_CALL else Intent.ACTION_DIAL
         runCatching {
-            ctx.startActivity(
-                Intent(Intent.ACTION_DIAL, Uri.parse("tel:${Uri.encode(number)}"))
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            )
+            ctx.startActivity(Intent(action, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }.onFailure {
+            if (action == Intent.ACTION_CALL) {
+                runCatching { ctx.startActivity(Intent(Intent.ACTION_DIAL, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            }
         }
     }
 }

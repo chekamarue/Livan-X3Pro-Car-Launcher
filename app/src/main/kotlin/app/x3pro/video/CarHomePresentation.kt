@@ -67,7 +67,7 @@ class CarHomePresentation(
             "Radio" -> Color.parseColor("#55C2FF")
             "Quran" -> Color.parseColor("#2FC38A")
             "Phone screen" -> Color.parseColor("#37C978")
-            "Contacts" -> Color.parseColor("#3EC7B8")
+            "Dialler" -> Color.parseColor("#3EC7B8")
             else -> default
         }
     }

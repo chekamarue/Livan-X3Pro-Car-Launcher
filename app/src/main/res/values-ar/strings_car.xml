@@ -3,7 +3,7 @@
 <resources>
     <!-- Home tiles -->
     <string name="car_tile_phone_screen">شاشة الهاتف</string>
-    <string name="car_tile_contacts">جهات الاتصال</string>
+    <string name="car_tile_contacts">Dialler</string>
     <string name="car_tile_radio">الراديو</string>
     <string name="car_tile_iptv">IPTV</string>
     <string name="car_tile_podcast">البودكاست</string>

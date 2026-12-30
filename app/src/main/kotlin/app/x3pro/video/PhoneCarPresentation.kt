@@ -40,11 +40,11 @@ class PhoneCarPresentation(
     onExit: () -> Unit,
 ) : CarScreenPresentation(context, display, onExit) {
 
-    private enum class Tab { CONTACTS, RECENTS, FAVORITES }
+    private enum class Tab { RECENTS, CONTACTS, FAVORITES }
 
     private val main = Handler(Looper.getMainLooper())
     private var alive = true
-    private var tab = Tab.CONTACTS
+    private var tab = Tab.RECENTS
     private var contacts: List<PhoneRepository.Contact> = emptyList()
     private var favorites: List<PhoneRepository.Contact> = emptyList()
     private var recents: List<PhoneRepository.RecentCall> = emptyList()

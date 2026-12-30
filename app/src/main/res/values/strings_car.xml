@@ -3,7 +3,7 @@
 <resources>
     <!-- Home tiles (brand names such as Android Auto and YouTube stay in code, untranslated) -->
     <string name="car_tile_phone_screen">Phone screen</string>
-    <string name="car_tile_contacts">Contacts</string>
+    <string name="car_tile_contacts">Dialler</string>
     <string name="car_tile_radio">Radio</string>
     <string name="car_tile_iptv">IPTV</string>
     <string name="car_tile_podcast">Podcasts</string>

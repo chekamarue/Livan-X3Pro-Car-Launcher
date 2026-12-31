@@ -20,6 +20,7 @@ import com.mapbox.mapboxsdk.camera.CameraUpdateFactory
 import com.mapbox.mapboxsdk.geometry.LatLng
 import com.mapbox.mapboxsdk.geometry.LatLngBounds
 import com.mapbox.mapboxsdk.maps.MapView
+import com.mapbox.mapboxsdk.maps.MapboxMapOptions
 import com.mapbox.mapboxsdk.maps.MapboxMap
 import com.mapbox.mapboxsdk.maps.OnMapReadyCallback
 import com.mapbox.mapboxsdk.maps.Style
@@ -38,10 +39,11 @@ import java.util.concurrent.atomic.AtomicBoolean
 /**
  * MapLibre PROTOTYPE (WS-D): car VirtualDisplay map + live GPS follow and,
  * since stage 2, a Valhalla route preview (destination picked on the phone
- * side; see [MapRouteStore]). No geocoding UI in the car, no turn-by-turn
- * yet. Uses the free OpenFreeMap vector style (no API key). If this fails on
- * the real head unit, keep it isolated: remove map/ package + Mode.MAP +
- * this dependency.
+ * side; see [MapRouteStore]). Stage 3 adds a banner-level turn-by-turn
+ * pointer (next maneuver + distance). No geocoding UI in the car, no
+ * snap-to-route/off-route detection. Uses the free OpenFreeMap vector style
+ * (no API key). If this fails on the real head unit, keep it isolated: remove
+ * map/ package + Mode.MAP + this dependency.
  *
  * MapLibre 10.3.7 still ships the legacy `com.mapbox.mapboxsdk.*`
  * package names (the `org.maplibre` rename landed in 11.x).
@@ -60,6 +62,7 @@ class MapCarPresentation(
     private var started = false
     private var initialFixDone = false
     private var styleReady = false
+    private var stepIndex = 0
     @Volatile private var stopped = false
     private var tornDown = false
     private val watchdogHandler = android.os.Handler(android.os.Looper.getMainLooper())
@@ -92,7 +95,22 @@ class MapCarPresentation(
         // from the GPS listener every second: a dying GL renderer throws
         // (e.g. "no current context"), and an unguarded throw from the
         // LocationManager callback would take the presentation window down.
-        mapView = MapView(context).apply {
+        // TextureView renderer, not the default GLSurfaceView: a SurfaceView
+        // inside a Presentation on a VirtualDisplay doesn't reliably composite
+        // (the black-map report), while the mirror/AA screens that do work are
+        // TextureViews. foregroundLoadColor matching the style background
+        // avoids a black rectangle while the first frames load.
+        mapView = MapView(
+            context,
+            MapboxMapOptions()
+                .textureMode(true)
+                // Match the style's own background so the pre-first-frame
+                // overlay isn't a black (dark) or white (light) rectangle.
+                .foregroundLoadColor(
+                    if (styleUrl().endsWith("liberty")) android.graphics.Color.rgb(248, 244, 240)
+                    else android.graphics.Color.rgb(12, 12, 12),
+                ),
+        ).apply {
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -277,7 +295,21 @@ class MapCarPresentation(
             if (stopped) return@LocationListener
             // Drop stale/cached fixes: only live GPS moves the dot/camera.
             if (loc.time < System.currentTimeMillis() - 60_000L) return@LocationListener
-            status.text = context.getString(app.x3pro.R.string.car_map_following)
+            // Turn-by-turn banner: advance the maneuver pointer, then show the
+            // next instruction with its distance. Falls back to the plain
+            // "Following GPS" text when there is no route with steps.
+            val route = MapRouteStore.route
+            if (route != null && route.steps.size >= 2) {
+                stepIndex = RouteStepTracker.nextIndex(route.steps, loc.latitude, loc.longitude, stepIndex)
+                val step = route.steps[stepIndex]
+                status.text = context.getString(
+                    app.x3pro.R.string.car_map_next_maneuver,
+                    formatDistance(RouteStepTracker.distanceMeters(Point.fromLngLat(loc.longitude, loc.latitude), step.location)),
+                    step.instruction,
+                )
+            } else {
+                status.text = context.getString(app.x3pro.R.string.car_map_following)
+            }
             // Never let a renderer error reach the LocationManager callback --
             // an uncaught throw here (GL context lost, MapView destroyed mid
             // update) takes the whole car presentation window down.
@@ -318,6 +350,10 @@ class MapCarPresentation(
     private fun hasLocationPermission(): Boolean =
         ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
             ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+    /** Glanceable distance for the banner; metric (every app locale is metric). */
+    private fun formatDistance(meters: Double): String =
+        if (meters < 950) "${meters.toInt()} m" else String.format(java.util.Locale.US, "%.1f km", meters / 1000.0)
 
     private fun dp(value: Int): Int = app.x3pro.ui.dp(context, value)
 

@@ -11,6 +11,7 @@
     <string name="car_map_disabled">Map prototype is off — enable it in Settings</string>
     <string name="car_map_waiting_location">Waiting for GPS…</string>
     <string name="car_map_following">Following GPS</string>
+    <string name="car_map_next_maneuver">In %1$s — %2$s</string>
     <string name="car_map_destination">Destination</string>
     <string name="car_map_location_permission">Location permission needed</string>
     <string name="car_map_location_off">Location is off</string>

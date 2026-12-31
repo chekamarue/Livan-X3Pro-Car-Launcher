@@ -11,6 +11,7 @@
     <string name="car_map_disabled">Le prototype de carte est désactivé — activez-le dans les réglages</string>
     <string name="car_map_waiting_location">En attente du GPS…</string>
     <string name="car_map_following">Suivi GPS</string>
+    <string name="car_map_next_maneuver">Dans %1$s — %2$s</string>
     <string name="car_map_destination">Destination</string>
     <string name="car_map_location_permission">Autorisation de position requise</string>
     <string name="car_map_location_off">Position désactivée</string>

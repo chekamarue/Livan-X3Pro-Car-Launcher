@@ -11,6 +11,7 @@
     <string name="car_map_disabled">نموذج الخريطة معطّل — فعّله في الإعدادات</string>
     <string name="car_map_waiting_location">بانتظار GPS…</string>
     <string name="car_map_following">تتبع GPS</string>
+    <string name="car_map_next_maneuver">بعد %1$s — %2$s</string>
     <string name="car_map_destination">الوجهة</string>
     <string name="car_map_location_permission">يلزم إذن الموقع</string>
     <string name="car_map_location_off">الموقع متوقف</string>

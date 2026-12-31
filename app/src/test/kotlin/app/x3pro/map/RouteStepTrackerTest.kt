@@ -10,6 +10,9 @@ import org.junit.Test
  * Stage-3 turn-by-turn scaffold: the Valhalla step parse and the maneuver
  * pointer's advance rule. Snap-to-route/off-route detection stays in the
  * reference SDK and is not ported; this covers what this app actually does.
+ *
+ * The JSON is built into local vals (not one deep nesting) so the response
+ * shape stays readable and parenthesis-balanced by construction.
  */
 class RouteStepTrackerTest {
 
@@ -17,45 +20,46 @@ class RouteStepTrackerTest {
     fun `parses maneuvers from the live osrm leg shape`() {
         // Distilled from a real valhalla1.openstreetmap.de response: legs[0].steps[]
         // with maneuver.instruction / location [lon,lat] / step distance.
-        val response = JSONObject()
-            .put("routes", JSONArray().put(
-                JSONObject()
-                    .put("geometry", "o`~d|AocqnC_r`@~unB")
-                    .put("distance", 6543.2)
-                    .put("duration", 721.5)
-                    .put("legs", JSONArray().put(
-                        JSONObject().put("steps", JSONArray()
-                            .put(
-                                JSONObject()
-                                    .put("distance", 80.0)
-                                    .put("maneuver", JSONObject()
-                                        .put("instruction", "Drive east.")
-                                        .put("location", JSONArray().put(2.352183).put(48.856193))),
-                            )
-                            .put(
-                                JSONObject()
-                                    .put("distance", 77.0)
-                                    .put("maneuver", JSONObject()
-                                        .put("instruction", "Turn right onto Rue de Lobau.")
-                                        .put("location", JSONArray().put(2.353213).put(48.855949)))),
-                    )),
-            ))
+        val step1 = JSONObject().put("distance", 80.0).put(
+            "maneuver",
+            JSONObject().put("instruction", "Drive east.")
+                .put("location", JSONArray().put(2.352183).put(48.856193)),
+        )
+        val step2 = JSONObject().put("distance", 77.0).put(
+            "maneuver",
+            JSONObject().put("instruction", "Turn right onto Rue de Lobau.")
+                .put("location", JSONArray().put(2.353213).put(48.855949)),
+        )
+        val leg = JSONObject().put("steps", JSONArray().put(step1).put(step2))
+        val routeObject = JSONObject()
+            .put("geometry", "o`~d|AocqnC_r`@~unB")
+            .put("distance", 6543.2)
+            .put("duration", 721.5)
+            .put("legs", JSONArray().put(leg))
+        val response = JSONObject().put("routes", JSONArray().put(routeObject))
+
         val route = ValhallaRoute.parseRoute(response, Point.fromLngLat(2.2950, 48.8738))
         assertEquals(2, route.steps.size)
         assertEquals("Turn right onto Rue de Lobau.", route.steps[1].instruction)
         // GeoJSON order is [lon, lat] -- must not come back swapped.
         assertEquals(2.353213, route.steps[1].location.longitude(), 1e-6)
         assertEquals(48.855949, route.steps[1].location.latitude(), 1e-6)
+        assertEquals(77.0, route.steps[1].distanceMeters, 1e-6)
     }
 
     @Test
     fun `steps without a usable instruction are skipped`() {
-        val steps = JSONArray()
-            .put(JSONObject().put("maneuver", JSONObject().put("instruction", "  ").put("location", JSONArray().put(2.0).put(48.0))))
-            .put(JSONObject().put("maneuver", JSONObject().put("instruction", "No location"))))
-        val response = JSONObject()
-            .put("routes", JSONArray().put(
-                JSONObject().put("geometry", "o`~d|AocqnC_r`@~unB").put("legs", JSONArray().put(JSONObject().put("steps", steps)))))
+        val blankInstruction = JSONObject().put(
+            "maneuver",
+            JSONObject().put("instruction", "  ").put("location", JSONArray().put(2.0).put(48.0)),
+        )
+        val noLocation = JSONObject().put("maneuver", JSONObject().put("instruction", "No location"))
+        val leg = JSONObject().put("steps", JSONArray().put(blankInstruction).put(noLocation))
+        val routeObject = JSONObject()
+            .put("geometry", "o`~d|AocqnC_r`@~unB")
+            .put("legs", JSONArray().put(leg))
+        val response = JSONObject().put("routes", JSONArray().put(routeObject))
+
         val route = ValhallaRoute.parseRoute(response, Point.fromLngLat(0.0, 0.0))
         assertEquals(0, route.steps.size)
     }
@@ -69,7 +73,7 @@ class RouteStepTrackerTest {
         )
         // Departure point: nowhere near step 1 yet -> index 1.
         assertEquals(1, RouteStepTracker.nextIndex(steps, 48.8566, 2.3522, 0))
-        // ~40 m short of the turn (outside the pass radius) -> stays on 1.
+        // ~39 m short of the turn (outside the pass radius) -> stays on 1.
         assertEquals(1, RouteStepTracker.nextIndex(steps, 48.856300, 2.353213, 1))
         // Inside the 25 m pass radius of step 1 -> advances to 2.
         assertEquals(2, RouteStepTracker.nextIndex(steps, 48.855949, 2.353213, 1))

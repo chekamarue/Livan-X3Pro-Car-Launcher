@@ -59,18 +59,7 @@ class CarHomePresentation(
          */
         val icon: android.graphics.drawable.Drawable? = null,
         val onTap: () -> Unit,
-    ) {
-        fun iconTint(default: Int): Int = when (label) {
-            "YouTube" -> Color.parseColor("#FF3B30")
-            "YouTube Music" -> Color.parseColor("#FF0033")
-            "Android Auto" -> Color.parseColor("#7A8CFF")
-            "Radio" -> Color.parseColor("#55C2FF")
-            "Quran" -> Color.parseColor("#2FC38A")
-            "Phone screen" -> Color.parseColor("#37C978")
-            "Dialler" -> Color.parseColor("#3EC7B8")
-            else -> default
-        }
-    }
+    )
 
     private lateinit var statusView: TextView
 
@@ -459,7 +448,6 @@ fun buildHomeContent(
             setStroke(dp(1), Color.argb(160, 46, 58, 75))
         }
         setImageResource(R.drawable.ic_tile_youtube_music)
-        setColorFilter(colors.accent)
         isClickable = true
         isFocusable = true
     }
@@ -618,7 +606,6 @@ fun buildHomeContent(
             setOnClickListener { tile.onTap() }
             addView(ImageView(context).apply {
                 if (tile.icon != null) setImageDrawable(tile.icon) else setImageResource(tile.iconRes)
-                if (tile.icon == null) setColorFilter(tile.iconTint(colors.accent))
             }, LinearLayout.LayoutParams(dp(34), dp(34)))
             addView(label(14f, colors.text, bold = true).apply {
                 text = tile.label

@@ -413,18 +413,25 @@ class CarSession(
                 var up = serverUp()
                 if (!up) {
                     if (app.x3pro.settings.AppSettings.autoStartHeadUnitServer(context)) {
-                        // Start is state-aware: it taps only when AA's menu says
-                        // the server is off. A failed TCP probe alone must never
-                        // trigger a Stop action on an enabled server.
-                        logger.log("openAndroidAuto: server not accepting TCP -- requesting safe start")
+                        // Android only permits the UI automation when the owner enabled
+                        // our accessibility service; otherwise start() can only notify.
+                        val canAutoStart = app.x3pro.accessibility.HeadUnitServerLauncher
+                            .isAccessibilityServiceEnabled(context)
+                        logger.log(
+                            if (canAutoStart) "openAndroidAuto: server not accepting TCP -- requesting safe start"
+                            else "openAndroidAuto: server not listening and accessibility service is disabled -- notifying for manual start",
+                        )
                         aaMainHandler.post {
                             if (released) return@post
-                            display.setStatus(ui.getString(R.string.car_status_aa_starting))
+                            display.setStatus(ui.getString(if (canAutoStart) R.string.car_status_aa_starting else R.string.car_status_aa_start_manually))
                             app.x3pro.accessibility.HeadUnitServerLauncher.start(context)
                         }
                         Thread.sleep(2500)
                         up = serverUp()
-                        if (!up) logger.log("openAndroidAuto: server did not accept TCP after start request; continuing without another toggle")
+                        if (!up) logger.log(
+                            if (canAutoStart) "openAndroidAuto: server still not listening after automatic start request"
+                            else "openAndroidAuto: server still not listening after manual-start notification",
+                        )
                     } else {
                         // "Auto-start head unit server" is off (Settings > Connection) --
                         // the owner wants to flip AA's developer-mode switch themselves,

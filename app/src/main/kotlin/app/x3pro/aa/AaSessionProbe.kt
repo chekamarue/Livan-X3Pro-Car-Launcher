@@ -5,6 +5,7 @@ import android.os.SystemClock
 import android.util.Log
 import app.x3pro.diagnostics.DiagnosticLogger
 import java.io.DataInputStream
+import java.net.ConnectException
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.nio.ByteBuffer
@@ -82,6 +83,15 @@ class AaSessionProbe(
         @Volatile
         var active: AaSessionProbe? = null
             private set
+
+        internal fun failureMessage(error: Exception, elapsedMs: Long): String {
+            val detail = if (error is ConnectException && error.message?.contains("ECONNREFUSED") == true) {
+                "connection refused after ${elapsedMs}ms (AA head-unit server is not listening)"
+            } else {
+                "${error.javaClass.simpleName} after ${elapsedMs}ms: ${error.message}"
+            }
+            return "failed: $detail"
+        }
     }
 
     private val logger = DiagnosticLogger(context, "aa-session")
@@ -429,6 +439,7 @@ class AaSessionProbe(
 
     /** @return true if a full session ran (handshake + observation) rather than failing. */
     private fun attemptOnce(): Boolean {
+        val startedAt = SystemClock.elapsedRealtime()
         return try {
             val identity = AaIdentity.load(context)
             val s = Socket().apply {
@@ -850,7 +861,7 @@ class AaSessionProbe(
             }
             true
         } catch (e: Exception) {
-            logger.log("failed: ${e.javaClass.simpleName}: ${e.message}")
+            logger.log(failureMessage(e, SystemClock.elapsedRealtime() - startedAt))
             Log.w(TAG, "session failed", e)
             if (!everEstablished && running.get() && e is java.io.IOException) {
                 val recoveryStarted = runCatching { onInitialConnectionFailure?.invoke(e) == true }

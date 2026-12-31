@@ -9,6 +9,7 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.net.Uri
 import android.provider.Settings
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.preference.PreferenceManager
 import android.widget.Toast
@@ -28,6 +29,7 @@ import android.widget.Toast
  */
 object HeadUnitServerLauncher {
 
+    private const val TAG = "HeadUnitServerLauncher"
     private const val ANDROID_AUTO_PACKAGE = "com.google.android.projection.gearhead"
     private const val PREF_VERSION_TAP_GUIDED = "head_unit_server_version_guided"
 
@@ -56,6 +58,7 @@ object HeadUnitServerLauncher {
 
     private fun launch(context: Context, recoverIfRunning: Boolean) {
         if (!isAccessibilityServiceEnabled(context)) {
+            Log.w(TAG, "Accessibility service disabled -- notifying for manual head-unit-server start")
             notifyOpenAndroidAutoManually(context)
             return
         }
@@ -67,6 +70,7 @@ object HeadUnitServerLauncher {
         HeadUnitServerAccessibilityService.arm(recoverIfRunning)
 
         if (!launchAndroidAutoSettings(context)) {
+            Log.e(TAG, "Could not open Android Auto settings -- accessibility automation disarmed")
             HeadUnitServerAccessibilityService.disarm()
             Toast.makeText(
                 context,
@@ -105,7 +109,10 @@ object HeadUnitServerLauncher {
             val result = runCatching {
                 context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
-            if (result.isSuccess) return true
+            if (result.isSuccess) {
+                Log.i(TAG, "Opened Android Auto settings; waiting for accessibility automation")
+                return true
+            }
         }
         return false
     }

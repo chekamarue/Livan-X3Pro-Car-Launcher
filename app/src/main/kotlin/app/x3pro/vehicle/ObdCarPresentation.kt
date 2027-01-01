@@ -80,14 +80,22 @@ class ObdCarPresentation(
         transport?.disconnect()
         transport = ObdTransport(context).also { t ->
             val ok = t.connect(target.address, object : ObdTransport.Listener {
-                override fun onLine(line: String) = main.post { handleLine(line) }
-                override fun onClosed() = main.post {
-                    status.text = ui.getString(R.string.ui_dev_obd_closed)
-                    connectButton.isEnabled = true
+                override fun onLine(line: String) {
+                    main.post { handleLine(line) }
                 }
-                override fun onError(message: String) = main.post {
-                    status.text = ui.getString(R.string.ui_dev_obd_read_failed, message)
-                    connectButton.isEnabled = true
+
+                override fun onClosed() {
+                    main.post {
+                        status.text = ui.getString(R.string.ui_dev_obd_closed)
+                        connectButton.isEnabled = true
+                    }
+                }
+
+                override fun onError(message: String) {
+                    main.post {
+                        status.text = ui.getString(R.string.ui_dev_obd_read_failed, message)
+                        connectButton.isEnabled = true
+                    }
                 }
             })
             if (!ok) connectButton.isEnabled = true

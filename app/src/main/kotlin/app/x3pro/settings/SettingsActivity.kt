@@ -281,6 +281,20 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 app.x3pro.video.CarHomePresentation.notifyTilesChanged()
                 true
             }
+            // Per-module Enable switches (v1.17): rebuild the car home live
+            // when a tile is switched on/off while the car is connected.
+            listOf(
+                "module_android_auto_enabled", "module_phone_screen_enabled",
+                "module_youtube_enabled", "module_youtube_music_enabled",
+                "module_contacts_enabled", "module_radio_enabled",
+                "module_iptv_enabled", "module_podcast_enabled",
+                "module_quran_enabled", "map_prototype_enabled",
+            ).forEach { key ->
+                findPreference<Preference>(key)?.setOnPreferenceChangeListener { _, _ ->
+                    app.x3pro.video.CarHomePresentation.notifyTilesChanged()
+                    true
+                }
+            }
             findPreference<Preference>("developer_tools")?.setOnPreferenceClickListener {
                 startActivity(Intent(requireContext(), app.x3pro.diagnostics.DeveloperToolsActivity::class.java))
                 true

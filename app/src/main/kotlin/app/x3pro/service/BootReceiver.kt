@@ -25,6 +25,7 @@ class BootReceiver : BroadcastReceiver() {
         // auto-start of the session is off. Cheap when the feature is disabled.
         runCatching { app.x3pro.video.DynamicWallpaper.startLifecycle(context) }
         if (!PreferenceManager.getDefaultSharedPreferences(context).getBoolean(KEY, false)) return
+        if (!AppSettings.autoConnectSavedWireless(context)) return
         val car = AppSettings.wirelessCar(context)
         if (car == null) {
             Log.i(TAG, "boot: auto-start on but no wireless car remembered -- nothing to start")

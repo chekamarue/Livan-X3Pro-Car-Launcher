@@ -546,12 +546,12 @@
                 <SwitchPreferenceCompat
                     android:key="auto_connect_saved_wireless"
                     android:title="@string/set_auto_connect_title"
-                    android:summary="@string/set_enable_summary"
+                    android:summary="@string/set_auto_connect_summary"
                     android:defaultValue="true" />
                 <SwitchPreferenceCompat
                     android:key="auto_reconnect_wireless"
                     android:title="@string/set_auto_reconnect_wireless_title"
-                    android:summary="@string/set_enable_summary"
+                    android:summary="@string/set_auto_reconnect_wireless_summary"
                     android:defaultValue="true" />
                 <SwitchPreferenceCompat
                     android:key="auto_reconnect_usb"

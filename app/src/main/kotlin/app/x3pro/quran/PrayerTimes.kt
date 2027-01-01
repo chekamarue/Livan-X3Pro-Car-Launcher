@@ -52,18 +52,18 @@ data class Prayer(val name: PrayerName, val atMillis: Long)
 enum class PrayerName { FAJR, DHUHR, ASR, MAGHRIB, ISHA }
 
 data class PrayerTimes(val prayers: List<Prayer>) {
-    /** The next prayer after [now], or the first one tomorrow if today is over. */
-    fun next(now: Long): Prayer? = prayers.firstOrNull { it.atMillis > now } ?: prayers.firstOrNull()
-
     /**
-     * Minutes remaining until [next], or null when the list is empty.
-     * A wrapped (tomorrow) result gets a full day added by the caller's
-     * calendar; here it is reported as-is and the UI shows the prayer name.
+     * The next prayer strictly after [now] as an absolute time. When today's
+     * list is done, the first prayer is returned shifted to the next day, so
+     * callers can format it without doing wrap-around themselves.
      */
+    fun next(now: Long): Prayer? = prayers.firstOrNull { it.atMillis > now }
+        ?: prayers.firstOrNull()?.let { it.copy(atMillis = it.atMillis + DAY_MS) }
+
+    /** Minutes remaining until [next], or null when the list is empty. */
     fun minutesToNext(now: Long): Int? {
         val n = next(now) ?: return null
-        val delta = if (n.atMillis <= now) n.atMillis + DAY_MS - now else n.atMillis - now
-        return ((delta + 59_999) / 60_000).toInt()
+        return ((n.atMillis - now + 59_999) / 60_000).toInt()
     }
 
     companion object {
@@ -85,14 +85,15 @@ object PrayerCalc {
         cal.set(Calendar.MILLISECOND, 0)
         val dayOfYear = cal.get(Calendar.DAY_OF_YEAR)
         val tzOffsetHours = cal.timeZone.getOffset(cal.timeInMillis) / 3_600_000.0
-        val zoneMidnightUtcHours = 24.0 - tzOffsetHours // solar noon reference
 
         val g = (357.529 + 0.98560028 * dayOfYear) % 360.0                // mean anomaly
         val q = (280.459 + 0.98564736 * dayOfYear) % 360.0                // mean longitude
         val l = (q + 1.915 * sin(Math.toRadians(g)) + 0.020 * sin(Math.toRadians(2 * g)) + 360.0) % 360.0
         val decl = asin(sin(Math.toRadians(23.439)) * sin(Math.toRadians(l)))
         val ra = atan2(sin(Math.toRadians(23.439)) * sin(Math.toRadians(l)), cos(Math.toRadians(l)))
-        val eqt = normalizeHours(q / 15.0 - Math.toDegrees(ra) / 15.0)
+        // Signed: the equation of time swings about +/-15 min, so wrapping at
+        // 24 h would throw the transit half an hour off around the extremes.
+        val eqt = normalizeSignedHours(q / 15.0 - Math.toDegrees(ra) / 15.0)
 
         // Solar transit (Dhuhr) in UTC hours, then to local fractional hours.
         val transitUtc = 12.0 - lon / 15.0 - eqt
@@ -144,6 +145,14 @@ object PrayerCalc {
     private fun normalizeHours(h: Double): Double {
         var v = h % 24.0
         if (v < 0) v += 24.0
+        return v
+    }
+
+    /** Normalizes to [-12,12): equation of time is a small signed offset. */
+    private fun normalizeSignedHours(h: Double): Double {
+        var v = h % 24.0
+        if (v >= 12.0) v -= 24.0
+        if (v < -12.0) v += 24.0
         return v
     }
 }

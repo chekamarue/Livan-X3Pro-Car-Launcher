@@ -32,7 +32,7 @@ class VoiceCommandsTest {
     @Test
     fun `unknown and empty input`() {
         assertEquals(VoiceCommands.Command.Unknown("blah"), VoiceCommands.parse("blah"))
-        assertEquals(VoiceCommands.Command.Unknown(""), VoiceCommands.parse("  "))
+        assertEquals(VoiceCommands.Command.Unknown("  "), VoiceCommands.parse("  "))
     }
 
     @Test

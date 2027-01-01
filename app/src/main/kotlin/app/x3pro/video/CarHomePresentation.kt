@@ -198,7 +198,10 @@ fun buildHomeContent(
     // theme stays legible; the edge uses the palette outline.
     fun glass(color: Int) = GradientDrawable().apply {
         cornerRadius = dp(40).toFloat()
-        setColor(Color.argb(178, Color.red(color), Color.green(color), Color.blue(color)))
+        // Fully opaque: the Duaa card reads correctly because it uses the same
+        // palette without the old translucent blend over a photo. A 70% card
+        // over a bright image made the clock/weather block vanish.
+        setColor(color)
         setStroke(dp(1), colors.outline)
     }
     val masterCardBg = glass(colors.card)
@@ -256,7 +259,9 @@ fun buildHomeContent(
     })
 
     // Row 1: Trip + Battery, with hairline bottom border.
-    val cardDivider = colors.outline
+    // Mix the palette outline toward the text color so the hairlines stay
+    // readable on every palette: DAY's light outline was invisible on white.
+    val cardDivider = mix(colors.outline, colors.text, 0.35f)
     val utilityDivider = View(context).apply { setBackgroundColor(cardDivider) }
     val utilityRow = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
@@ -311,7 +316,7 @@ fun buildHomeContent(
     utilityRow.addView(batteryPct, LinearLayout.LayoutParams(wrap, wrap).apply { marginStart = dp(4) })
     utilityRow.addView(batteryCharging, LinearLayout.LayoutParams(dp(14), dp(14)).apply { marginStart = dp(4) })
     masterCard.addView(utilityRow, LinearLayout.LayoutParams(match, wrap))
-    masterCard.addView(utilityDivider, LinearLayout.LayoutParams(match, dp(1)))
+    masterCard.addView(utilityDivider, LinearLayout.LayoutParams(match, dp(2)))
 
     // Row 2: Clock & Date
     val clockBlock = LinearLayout(context).apply {
@@ -356,9 +361,9 @@ fun buildHomeContent(
         addView(weatherCond, LinearLayout.LayoutParams(wrap, wrap))
     }, LinearLayout.LayoutParams(wrap, wrap).apply { marginStart = dp(12) })
     val weatherDividerBottom = View(context).apply { setBackgroundColor(cardDivider) }
-    masterCard.addView(weatherDividerTop, LinearLayout.LayoutParams(match, dp(1)))
+    masterCard.addView(weatherDividerTop, LinearLayout.LayoutParams(match, dp(2)))
     masterCard.addView(weatherToday, LinearLayout.LayoutParams(match, wrap))
-    masterCard.addView(weatherDividerBottom, LinearLayout.LayoutParams(match, dp(1)))
+    masterCard.addView(weatherDividerBottom, LinearLayout.LayoutParams(match, dp(2)))
 
     // Row 4: 3-day forecast
     val forecastList = LinearLayout(context).apply {

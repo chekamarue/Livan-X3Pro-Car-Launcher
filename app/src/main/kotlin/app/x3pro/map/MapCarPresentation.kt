@@ -77,6 +77,7 @@ class MapCarPresentation(
     private val routeStateLock = Any()
     private var rerouting = false
     private var tts: android.speech.tts.TextToSpeech? = null
+    private var userZoom: Double? = null
     @Volatile private var stopped = false
     private var tornDown = false
     private val watchdogHandler = android.os.Handler(android.os.Looper.getMainLooper())
@@ -122,28 +123,35 @@ class MapCarPresentation(
         fun mapButton(symbol: String, desc: String, onTap: () -> Unit) = android.widget.Button(context).apply {
             text = symbol
             contentDescription = desc
-            setTextColor(android.graphics.Color.WHITE)
+            setTextColor(android.graphics.Color.rgb(21, 24, 26))
+            textSize = 22f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            minWidth = dp(60)
+            minHeight = dp(60)
             background = android.graphics.drawable.GradientDrawable().apply {
-                cornerRadius = dp(14).toFloat()
-                setColor(android.graphics.Color.argb(170, 20, 24, 30))
-                setStroke(dp(1), android.graphics.Color.argb(90, 255, 255, 255))
+                cornerRadius = dp(16).toFloat()
+                setColor(android.graphics.Color.rgb(244, 246, 247))
+                setStroke(dp(2), android.graphics.Color.rgb(84, 91, 96))
             }
-            textSize = 1.4f
-            minWidth = dp(56)
-            setPadding(dp(14), 0, dp(14), 0)
+            setPadding(0, 0, 0, 0)
             setOnClickListener { onTap() }
         }
         fun recenterToCar() {
             routeOnScreen.set(false) // follow GPS again; the route fit was manual
+            userZoom = null
             val fix = runCatching { LocationProvider.lastLocation(context) }.getOrNull()
             if (fix != null) safeMap { updateLocation(fix, animate = true) }
+            else status.text = context.getString(app.x3pro.R.string.car_map_waiting_location)
         }
         fun zoomBy(delta: Double) {
             safeMap {
+                routeOnScreen.set(false) // keep following the car; only the zoom changed
                 val cam = map?.cameraPosition ?: return@safeMap
+                val zoom = (cam.zoom + delta).coerceIn(2.0, 20.0)
+                userZoom = zoom
                 map?.animateCamera(
                     CameraUpdateFactory.newCameraPosition(
-                        CameraPosition.Builder(cam).zoom((cam.zoom + delta).coerceIn(2.0, 20.0)).build(),
+                        CameraPosition.Builder(cam).zoom(zoom).build(),
                     ),
                     250,
                 )
@@ -153,16 +161,10 @@ class MapCarPresentation(
             orientation = android.widget.LinearLayout.VERTICAL
             addView(mapButton("⌖", context.getString(app.x3pro.R.string.car_map_recenter)) { recenterToCar() })
             addView(mapButton("+", "Zoom in") { zoomBy(1.0) }.apply {
-                layoutParams = android.widget.LinearLayout.LayoutParams(
-                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
-                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
-                ).apply { topMargin = dp(8) }
+                layoutParams = android.widget.LinearLayout.LayoutParams(dp(60), dp(60)).apply { topMargin = dp(8) }
             })
             addView(mapButton("−", "Zoom out") { zoomBy(-1.0) }.apply {
-                layoutParams = android.widget.LinearLayout.LayoutParams(
-                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
-                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
-                ).apply { topMargin = dp(8) }
+                layoutParams = android.widget.LinearLayout.LayoutParams(dp(60), dp(60)).apply { topMargin = dp(8) }
             })
         }
         // MapLibre 10.3.7 renders with a GL surface. On this VirtualDisplay the
@@ -567,7 +569,7 @@ class MapCarPresentation(
         val update = CameraUpdateFactory.newCameraPosition(
             CameraPosition.Builder()
                 .target(LatLng(loc.latitude, loc.longitude))
-                .zoom(17.0)
+                .zoom(userZoom ?: 17.0)
                 .tilt(45.0)
                 .bearing(loc.bearing.toDouble())
                 .build(),

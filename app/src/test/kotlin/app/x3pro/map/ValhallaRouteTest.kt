@@ -77,10 +77,20 @@ class ValhallaRouteTest {
 
     @Test
     fun `parses every route, primary first`() {
-        val response = JSONObject().put("routes", org.json.JSONArray().put(
-            JSONObject().put("geometry", "o`~d|AocqnC_r`@~unB").put("distance", 100.0).put("duration", 60.0),
-            JSONObject().put("geometry", "o`~d|AocqnC_r`@~unB").put("distance", 200.0).put("duration", 90.0),
-        ))
+        // Flat construction: JSONArray.put has no two-arg overload, and nested
+        // inline chains here previously mis-resolved at compile time.
+        val route1 = JSONObject()
+            .put("geometry", "o`~d|AocqnC_r`@~unB")
+            .put("distance", 100.0)
+            .put("duration", 60.0)
+        val route2 = JSONObject()
+            .put("geometry", "o`~d|AocqnC_r`@~unB")
+            .put("distance", 200.0)
+            .put("duration", 90.0)
+        val routesArr = org.json.JSONArray()
+            .put(route1)
+            .put(route2)
+        val response = JSONObject().put("routes", routesArr)
         val routes = ValhallaRoute.parseRoutes(response, Point.fromLngLat(0.0, 0.0))
         assertEquals(2, routes.size)
         assertEquals(100.0, routes[0].distanceMeters, 1e-6)

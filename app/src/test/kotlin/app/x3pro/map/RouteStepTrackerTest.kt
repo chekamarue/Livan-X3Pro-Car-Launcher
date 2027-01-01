@@ -1,5 +1,6 @@
 package app.x3pro.map
 
+import com.mapbox.geojson.LineString
 import com.mapbox.geojson.Point
 import org.json.JSONArray
 import org.json.JSONObject

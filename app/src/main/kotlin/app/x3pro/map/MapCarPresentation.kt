@@ -34,16 +34,20 @@ import com.mapbox.geojson.Point
 import app.x3pro.diagnostics.DiagnosticLogger
 import app.x3pro.video.CarScreenPresentation
 import app.x3pro.video.LocationProvider
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.concurrent.thread
 
 /**
- * MapLibre PROTOTYPE (WS-D): car VirtualDisplay map + live GPS follow and,
- * since stage 2, a Valhalla route preview (destination picked on the phone
- * side; see [MapRouteStore]). Stage 3 adds a banner-level turn-by-turn
- * pointer (next maneuver + distance). No geocoding UI in the car, no
- * snap-to-route/off-route detection. Uses the free OpenFreeMap vector style
- * (no API key). If this fails on the real head unit, keep it isolated: remove
- * map/ package + Mode.MAP + this dependency.
+ * Car VirtualDisplay map: live GPS follow, Valhalla route preview (destination
+ * picked on the phone side; see [MapRouteStore]), turn-by-turn banner with
+ * maneuver glyph, spoken voice cues, ETA/speed badges, off-route detection
+ * with automatic reroute, and a traveled/remaining route split. Uses the
+ * free OpenFreeMap vector style (no API key). If this fails on the real
+ * head unit, keep it isolated: remove map/ package + Mode.MAP + this
+ * dependency.
  *
  * MapLibre 10.3.7 still ships the legacy `com.mapbox.mapboxsdk.*`
  * package names (the `org.maplibre` rename landed in 11.x).
@@ -57,12 +61,19 @@ class MapCarPresentation(
     private var mapView: MapView? = null
     private var map: MapboxMap? = null
     private var locationSource: GeoJsonSource? = null
+    private var routeSource: GeoJsonSource? = null
+    private var traveledSource: GeoJsonSource? = null
     private var locationManager: LocationManager? = null
     private var locationListener: LocationListener? = null
     private var started = false
     private var initialFixDone = false
     private var styleReady = false
     private var stepIndex = 0
+    private var lastRouteGeneration = -1
+    private val spokenCues = mutableSetOf<String>()
+    private var offRouteSince = 0L
+    private var rerouting = false
+    private var tts: android.speech.tts.TextToSpeech? = null
     @Volatile private var stopped = false
     private var tornDown = false
     private val watchdogHandler = android.os.Handler(android.os.Looper.getMainLooper())
@@ -85,6 +96,19 @@ class MapCarPresentation(
             setTextColor(android.graphics.Color.WHITE)
             setBackgroundColor(android.graphics.Color.argb(150, 0, 0, 0))
             setPadding(dp(12), dp(8), dp(12), dp(8))
+        }
+        // Bottom-right ETA + speed-limit badges, overlaid on the map.
+        val etaBadge = TextView(context).apply {
+            setTextColor(android.graphics.Color.WHITE)
+            setBackgroundColor(android.graphics.Color.argb(150, 0, 0, 0))
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            visibility = android.view.View.GONE
+        }
+        val speedBadge = TextView(context).apply {
+            setTextColor(android.graphics.Color.BLACK)
+            setBackgroundColor(android.graphics.Color.rgb(255, 235, 59))
+            setPadding(dp(10), dp(6), dp(10), dp(6))
+            visibility = android.view.View.GONE
         }
         // MapLibre 10.3.7 renders with a GL surface. On this VirtualDisplay the
         // renderer can die a few seconds in (driver/dongle GPU quirks), which
@@ -146,8 +170,8 @@ class MapCarPresentation(
                                 }
                                 if (style.getSource(LOCATION_SOURCE_ID) == null) addLocationDot(style)
                                 LocationProvider.lastLocation(context)?.let { updateLocation(it, animate = false) }
-                                showRouteOn(mapboxMap, style, status)
-                                startLocationUpdates(status)
+                                showRouteOn(mapboxMap, style, status, etaBadge, speedBadge)
+                                startLocationUpdates(status, etaBadge, speedBadge)
                             }.onFailure { logger.log("style init failed: ${it.javaClass.simpleName}: ${it.message}") }
                         }
                     }
@@ -161,6 +185,16 @@ class MapCarPresentation(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.TOP or Gravity.START,
             ).apply { leftMargin = dp(12); topMargin = dp(12) })
+            addView(etaBadge, FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM or Gravity.END,
+            ).apply { rightMargin = dp(12); bottomMargin = dp(12) })
+            addView(speedBadge, FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP or Gravity.END,
+            ).apply { rightMargin = dp(12); topMargin = dp(12) })
         })
     }
 
@@ -197,6 +231,8 @@ class MapCarPresentation(
         // Stop the listener before destroying MapLibre so no GPS callback can
         // touch the renderer while the car presentation is being dismissed.
         stopLocationUpdates()
+        runCatching { tts?.stop(); tts?.shutdown() }
+        tts = null
         runCatching {
             mapView?.onPause()
             mapView?.onStop()
@@ -205,6 +241,8 @@ class MapCarPresentation(
         mapView = null
         map = null
         locationSource = null
+        routeSource = null
+        traveledSource = null
     }
 
     private fun stopLocationUpdates() {
@@ -243,18 +281,39 @@ class MapCarPresentation(
      * because the two fight over the camera; [startLocationUpdates] keeps
      * feeding the blue dot without moving the camera.
      */
-    private fun showRouteOn(mapboxMap: MapboxMap, style: Style, status: TextView) {
+    private fun showRouteOn(mapboxMap: MapboxMap, style: Style, status: TextView, etaBadge: TextView, speedBadge: TextView) {
         val route = MapRouteStore.route ?: return
+        lastRouteGeneration = MapRouteStore.generation
+        stepIndex = 0
+        spokenCues.clear()
         // Style callbacks can fire more than once; re-adding a source/layer
         // id throws and would otherwise leave the route half-drawn.
         if (style.getSource(ROUTE_SOURCE_ID) != null) {
-            style.getSourceAs<GeoJsonSource>(ROUTE_SOURCE_ID)?.setGeoJson(route.geometry)
+            routeSource = style.getSourceAs(ROUTE_SOURCE_ID)
+            routeSource?.setGeoJson(route.geometry)
         } else {
-            style.addSource(GeoJsonSource(ROUTE_SOURCE_ID, route.geometry))
+            val src = GeoJsonSource(ROUTE_SOURCE_ID, route.geometry)
+            style.addSource(src)
+            routeSource = src
             style.addLayer(
                 LineLayer(ROUTE_LAYER_ID, ROUTE_SOURCE_ID)
                     .withProperties(
                         PropertyFactory.lineColor("#4C9EEB"),
+                        PropertyFactory.lineWidth(6f),
+                    ),
+            )
+        }
+        // Traveled portion: greyed out as the car progresses (set on GPS fixes).
+        if (style.getSource(TRAVELED_SOURCE_ID) != null) {
+            traveledSource = style.getSourceAs(TRAVELED_SOURCE_ID)
+        } else {
+            val src = GeoJsonSource(TRAVELED_SOURCE_ID)
+            style.addSource(src)
+            traveledSource = src
+            style.addLayer(
+                LineLayer(TRAVELED_LAYER_ID, TRAVELED_SOURCE_ID)
+                    .withProperties(
+                        PropertyFactory.lineColor("#9AA0A4"),
                         PropertyFactory.lineWidth(6f),
                     ),
             )
@@ -283,11 +342,41 @@ class MapCarPresentation(
         if (bounds == null) return
         routeOnScreen.set(true)
         runCatching { mapboxMap.moveCamera(CameraUpdateFactory.newLatLngBounds(bounds, dp(48))) }
+        etaBadge.visibility = android.view.View.GONE
+        speedBadge.visibility = android.view.View.GONE
         status.text = context.getString(app.x3pro.R.string.car_map_following)
     }
 
+    /** ETA + remaining distance for the bottom-right badge. */
+    private fun updateEtaBadge(route: RoutePreview, fromIndex: Int, car: Point, etaBadge: TextView) {
+        if (route.steps.isEmpty()) {
+            etaBadge.visibility = android.view.View.GONE
+            return
+        }
+        val remaining = RouteProgress.remainingDistanceMeters(route, fromIndex, car)
+        val eta = SimpleDateFormat("HH:mm", Locale.getDefault())
+            .format(Date(RouteProgress.etaMillis(route, remaining, System.currentTimeMillis())))
+        etaBadge.text = context.getString(
+            app.x3pro.R.string.car_map_eta,
+            RouteProgress.formatDistance(remaining),
+            RouteProgress.formatDuration(RouteProgress.remainingSeconds(route, remaining)),
+            eta,
+        )
+        etaBadge.visibility = android.view.View.VISIBLE
+    }
+
+    private fun updateSpeedBadge(route: RoutePreview, fromIndex: Int, speedBadge: TextView) {
+        val limit = route.steps.drop(fromIndex).firstNotNullOfOrNull { it.speedLimitKmh }
+        if (limit == null) {
+            speedBadge.visibility = android.view.View.GONE
+        } else {
+            speedBadge.text = context.getString(app.x3pro.R.string.car_map_speed_limit, limit)
+            speedBadge.visibility = android.view.View.VISIBLE
+        }
+    }
+
     @SuppressLint("MissingPermission") // guarded by hasLocationPermission() before this is called
-    private fun startLocationUpdates(status: TextView) {
+    private fun startLocationUpdates(status: TextView, etaBadge: TextView, speedBadge: TextView) {
         if (started) return
         started = true
         locationManager = context.getSystemService(LocationManager::class.java)
@@ -295,20 +384,40 @@ class MapCarPresentation(
             if (stopped) return@LocationListener
             // Drop stale/cached fixes: only live GPS moves the dot/camera.
             if (loc.time < System.currentTimeMillis() - 60_000L) return@LocationListener
-            // Turn-by-turn banner: advance the maneuver pointer, then show the
-            // next instruction with its distance. Falls back to the plain
-            // "Following GPS" text when there is no route with steps.
+            val here = Point.fromLngLat(loc.longitude, loc.latitude)
+            // A new route (picker alternative / reroute) resets the pointer.
             val route = MapRouteStore.route
+            if (route != null && MapRouteStore.generation != lastRouteGeneration) {
+                lastRouteGeneration = MapRouteStore.generation
+                stepIndex = 0
+                spokenCues.clear()
+                offRouteSince = 0L
+                routeOnScreen.set(true)
+                runCatching {
+                    routeSource?.setGeoJson(route.geometry)
+                    traveledSource?.setGeoJson(null)
+                }
+            }
             if (route != null && route.steps.size >= 2) {
                 stepIndex = RouteStepTracker.nextIndex(route.steps, loc.latitude, loc.longitude, stepIndex)
                 val step = route.steps[stepIndex]
+                val distToStep = RouteStepTracker.distanceMeters(here, step.location)
                 status.text = context.getString(
                     app.x3pro.R.string.car_map_next_maneuver,
-                    formatDistance(RouteStepTracker.distanceMeters(Point.fromLngLat(loc.longitude, loc.latitude), step.location)),
+                    ManeuverGlyph.forStep(step) + " " + RouteProgress.formatDistance(distToStep),
                     step.instruction,
                 )
+                speakDueCues(route, step, stepIndex, distToStep)
+                updateEtaBadge(route, stepIndex, here, etaBadge)
+                updateSpeedBadge(route, stepIndex, speedBadge)
             } else {
                 status.text = context.getString(app.x3pro.R.string.car_map_following)
+                etaBadge.visibility = android.view.View.GONE
+                speedBadge.visibility = android.view.View.GONE
+            }
+            if (route != null) {
+                updateTraveledSplit(route, here)
+                checkOffRoute(route, loc, here, status)
             }
             // Never let a renderer error reach the LocationManager callback --
             // an uncaught throw here (GL context lost, MapView destroyed mid
@@ -326,6 +435,68 @@ class MapCarPresentation(
             started = false
             status.text = context.getString(app.x3pro.R.string.car_map_location_off)
         }
+    }
+
+    /** Traveled portion greyed out; the remaining route stays blue. */
+    private fun updateTraveledSplit(route: RoutePreview, here: Point) {
+        runCatching {
+            val snap = RouteSnapper.snap(route.geometry, here) ?: return
+            RouteSnapper.traveledGeometry(route.geometry, snap)?.let { traveledSource?.setGeoJson(it) }
+        }
+    }
+
+    /**
+     * Off-route: the car is >30 m from the polyline for 5 s straight (two
+     * consecutive 1 s fixes would flicker on GPS noise). Reroute once from
+     * the current fix; while a reroute is in flight, keep the old route.
+     */
+    private fun checkOffRoute(route: RoutePreview, loc: Location, here: Point, status: TextView) {
+        if (rerouting || route.steps.size < 2) return
+        val snap = runCatching { RouteSnapper.snap(route.geometry, here) }.getOrNull() ?: return
+        val now = System.currentTimeMillis()
+        if (snap.distanceMeters > OFF_ROUTE_METERS) {
+            if (offRouteSince == 0L) offRouteSince = now
+            else if (now - offRouteSince > OFF_ROUTE_HOLD_MS) {
+                rerouting = true
+                status.text = context.getString(app.x3pro.R.string.car_map_rerouting)
+                logger.log("off-route ${"%.0f".format(snap.distanceMeters)} m; rerouting")
+                thread(name = "map-reroute") {
+                    runCatching {
+                        val fresh = ValhallaRoute.fetch(
+                            here,
+                            route.destination,
+                            route.name,
+                        )
+                        if (!stopped && fresh.isNotEmpty()) {
+                            MapRouteStore.setAlternatives(fresh)
+                        }
+                    }.onFailure { logger.log("reroute failed: ${it.javaClass.simpleName}: ${it.message}") }
+                    rerouting = false
+                }
+            }
+        } else {
+            offRouteSince = 0L
+        }
+    }
+
+    /** Speak each cue once when the car enters its lead distance. */
+    private fun speakDueCues(route: RoutePreview, step: RouteStep, index: Int, distToStep: Double) {
+        step.voiceCues.forEach { cue ->
+            if (distToStep <= cue.leadMeters && spokenCues.add("$index:${cue.announcement}")) {
+                speak(cue.announcement)
+            }
+        }
+    }
+
+    private fun speak(text: String) {
+        if (tts == null) {
+            tts = android.speech.tts.TextToSpeech(context.applicationContext) { status ->
+                if (status == android.speech.tts.TextToSpeech.SUCCESS) {
+                    tts?.language = Locale.getDefault()
+                }
+            }
+        }
+        runCatching { tts?.speak(text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "x3pro-map") }
     }
 
     private fun updateLocation(loc: Location, animate: Boolean) {
@@ -351,10 +522,6 @@ class MapCarPresentation(
         ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
             ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
-    /** Glanceable distance for the banner; metric (every app locale is metric). */
-    private fun formatDistance(meters: Double): String =
-        if (meters < 950) "${meters.toInt()} m" else String.format(java.util.Locale.US, "%.1f km", meters / 1000.0)
-
     private fun dp(value: Int): Int = app.x3pro.ui.dp(context, value)
 
     private companion object {
@@ -364,5 +531,9 @@ class MapCarPresentation(
         const val ROUTE_LAYER_ID = "x3pro-route-line"
         const val ROUTE_DEST_SOURCE_ID = "x3pro-route-dest"
         const val ROUTE_DEST_LAYER_ID = "x3pro-route-dest-label"
+        const val TRAVELED_SOURCE_ID = "x3pro-traveled"
+        const val TRAVELED_LAYER_ID = "x3pro-traveled-line"
+        const val OFF_ROUTE_METERS = 30.0
+        const val OFF_ROUTE_HOLD_MS = 5_000L
     }
 }

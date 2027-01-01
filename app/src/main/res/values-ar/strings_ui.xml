@@ -163,5 +163,7 @@
     <string name="ui_destination_no_results">لا توجد نتائج</string>
     <string name="ui_destination_route_failed">تعذّر حساب المسار إلى هذا المكان</string>
     <string name="ui_destination_ready">المسار جاهز — افتح الخريطة على السيارة</string>
+    <string name="ui_destination_alternatives">اختر مساراً</string>
+    <string name="ui_destination_route_option">%1$s · %2$s</string>
     <string name="ui_destination_no_location">لا يتوفر موقع حالي — فعّل خدمة الموقع وأعد المحاولة</string>
 </resources>

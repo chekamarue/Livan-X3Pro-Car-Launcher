@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -63,6 +64,7 @@ class DestinationPickerActivity : ComponentActivity() {
 
     private var query by mutableStateOf("")
     private var results by mutableStateOf(emptyList<Place>())
+    private var alternatives by mutableStateOf(emptyList<RoutePreview>())
     private var loading by mutableStateOf(false)
     private var routing by mutableStateOf(false)
     private var message by mutableStateOf("")
@@ -93,7 +95,7 @@ class DestinationPickerActivity : ComponentActivity() {
                 9,
             )
         }
-        setContent { X3ProTheme { DestinationPickerScreen(::search, ::pick, query, results, loading, routing, message, onQueryChange = { query = it }, onBack = { finish() }) } }
+        setContent { X3ProTheme { DestinationPickerScreen(::search, ::pick, ::chooseAlternative, query, results, alternatives, loading, routing, message, onQueryChange = { query = it }, onBack = { finish() }) } }
     }
 
     /** Last-known fix, else one fresh GPS/network update (up to 10 s). Null when none. */
@@ -170,6 +172,7 @@ class DestinationPickerActivity : ComponentActivity() {
     private fun pick(place: Place) {
         if (routing) return
         routing = true
+        alternatives = emptyList()
         message = ""
         val generation = pickGeneration.incrementAndGet()
         thread(name = "map-route") {
@@ -185,16 +188,31 @@ class DestinationPickerActivity : ComponentActivity() {
             runOnUiThread {
                 if (isFinishing || isDestroyed || generation != pickGeneration.get()) return@runOnUiThread
                 routing = false
-                val preview = r.getOrNull()
-                if (preview == null) {
+                val routes = r.getOrNull()
+                if (routes.isNullOrEmpty()) {
                     message = r.exceptionOrNull()?.message ?: getString(R.string.ui_destination_route_failed)
                     return@runOnUiThread
                 }
-                MapRouteStore.set(preview)
-                Toast.makeText(this, R.string.ui_destination_ready, Toast.LENGTH_SHORT).show()
-                finish()
+                MapRouteStore.setAlternatives(routes)
+                if (routes.size > 1) {
+                    // Let the driver pick between the paths instead of silently
+                    // taking Valhalla's first.
+                    alternatives = routes
+                    results = emptyList()
+                    message = ""
+                } else {
+                    Toast.makeText(this, R.string.ui_destination_ready, Toast.LENGTH_SHORT).show()
+                    finish()
+                }
             }
         }
+    }
+
+    /** Pick one of the routes fetched for the current destination. */
+    private fun chooseAlternative(index: Int) {
+        MapRouteStore.select(index)
+        Toast.makeText(this, R.string.ui_destination_ready, Toast.LENGTH_SHORT).show()
+        finish()
     }
 }
 
@@ -205,8 +223,10 @@ data class Place(val name: String, val latitude: Double, val longitude: Double)
 private fun DestinationPickerScreen(
     onSearch: () -> Unit,
     onPick: (Place) -> Unit,
+    onChooseAlternative: (Int) -> Unit,
     query: String,
     results: List<Place>,
+    alternatives: List<RoutePreview>,
     loading: Boolean,
     routing: Boolean,
     message: String,
@@ -261,6 +281,33 @@ private fun DestinationPickerScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.fillMaxSize().padding(top = 4.dp),
             ) {
+                if (alternatives.isNotEmpty()) {
+                    item {
+                        Text(
+                            stringResource(R.string.ui_destination_alternatives),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                itemsIndexed(alternatives) { index, route ->
+                    Card(
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                        modifier = Modifier.fillMaxWidth().clickable { onChooseAlternative(index) },
+                    ) {
+                        Text(
+                            stringResource(
+                                R.string.ui_destination_route_option,
+                                RouteProgress.formatDistance(route.distanceMeters),
+                                RouteProgress.formatDuration(route.durationSeconds),
+                            ),
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.padding(16.dp),
+                        )
+                    }
+                }
                 items(results) { place ->
                     Card(
                         shape = RoundedCornerShape(16.dp),

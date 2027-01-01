@@ -24,6 +24,8 @@ class ValhallaRouteTest {
         assertEquals("osrm", body.getString("format"))
         assertEquals("polyline6", body.getString("shape_format"))
         assertEquals("auto", body.getString("costing"))
+        assertEquals(true, body.getBoolean("voice_instructions"))
+        assertEquals(2, body.getInt("alternatives"))
         val locations = body.getJSONArray("locations")
         assertEquals(2, locations.length())
         assertEquals("break", locations.getJSONObject(0).getString("type"))
@@ -71,6 +73,18 @@ class ValhallaRouteTest {
         assertEquals(721.5, route.durationSeconds, 1e-6)
         assertEquals(2, route.geometry.coordinates().size)
         assertEquals(2.3522, route.geometry.coordinates()[0].longitude(), 1e-5)
+    }
+
+    @Test
+    fun `parses every route, primary first`() {
+        val response = JSONObject().put("routes", org.json.JSONArray().put(
+            JSONObject().put("geometry", "o`~d|AocqnC_r`@~unB").put("distance", 100.0).put("duration", 60.0),
+            JSONObject().put("geometry", "o`~d|AocqnC_r`@~unB").put("distance", 200.0).put("duration", 90.0),
+        ))
+        val routes = ValhallaRoute.parseRoutes(response, Point.fromLngLat(0.0, 0.0))
+        assertEquals(2, routes.size)
+        assertEquals(100.0, routes[0].distanceMeters, 1e-6)
+        assertEquals(200.0, routes[1].distanceMeters, 1e-6)
     }
 
     @Test

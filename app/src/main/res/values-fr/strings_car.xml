@@ -16,6 +16,9 @@
     <string name="car_map_location_permission">Autorisation de position requise</string>
     <string name="car_map_location_off">Position désactivée</string>
     <string name="car_map_style_failed">Impossible de charger les tuiles — vérifiez la connexion</string>
+    <string name="car_map_eta">%1$s · %2$s · %3$s</string>
+    <string name="car_map_speed_limit">%1$d km/h</string>
+    <string name="car_map_rerouting">Recalcul de l\u2019itinéraire…</string>
 
     <!-- Home screen -->
     <string name="car_home_all_times">Tous les horaires  ›</string>

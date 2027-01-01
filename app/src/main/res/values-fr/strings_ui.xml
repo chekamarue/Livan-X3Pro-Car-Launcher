@@ -163,5 +163,7 @@
     <string name="ui_destination_no_results">Aucun résultat</string>
     <string name="ui_destination_route_failed">Impossible de calculer l\'itinéraire</string>
     <string name="ui_destination_ready">Itinéraire prêt — ouvrez la carte sur la voiture</string>
+    <string name="ui_destination_alternatives">Choisir un itinéraire</string>
+    <string name="ui_destination_route_option">%1$s · %2$s</string>
     <string name="ui_destination_no_location">Aucun emplacement actuel — activez la localisation et réessayez</string>
 </resources>

@@ -7,9 +7,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * Stage-3 turn-by-turn scaffold: the Valhalla step parse and the maneuver
- * pointer's advance rule. Snap-to-route/off-route detection stays in the
- * reference SDK and is not ported; this covers what this app actually does.
+ * Valhalla port: OSRM step parse (type/modifier, voice cues, speed), the
+ * maneuver pointer's advance rule, route progress, and polyline snapping.
+ * Snap-to-route now drives off-route detection; this covers what this app
+ * actually does.
  *
  * The JSON is built into local vals (not one deep nesting) so the response
  * shape stays readable and parenthesis-balanced by construction.
@@ -118,6 +119,63 @@ class RouteStepTrackerTest {
     fun `single step routes never index out of bounds`() {
         assertEquals(0, RouteStepTracker.nextIndex(listOf(stepAt(48.0, 2.0, "Drive.")), 48.0, 2.0, 0))
         assertEquals(0, RouteStepTracker.nextIndex(emptyList(), 48.0, 2.0, 5))
+    }
+
+    @Test
+    fun `voice cues attach to the maneuver at the end of the segment`() {
+        val cue1 = JSONObject()
+            .put("announcement", "In 100 meters, Turn left onto Rue de la Cite.")
+            .put("distanceAlongGeometry", 145.7)
+        val cue2 = JSONObject()
+            .put("announcement", "Turn left onto Rue de la Cite.")
+            .put("distanceAlongGeometry", 41.6)
+        val step1 = JSONObject().put("distance", 145.0)
+            .put("maneuver", JSONObject().put("instruction", "Continue.").put("location", JSONArray().put(2.35).put(48.85)))
+            .put("voiceInstructions", JSONArray().put(cue1).put(cue2))
+        val step2 = JSONObject().put("distance", 60.0)
+            .put("maneuver", JSONObject().put("instruction", "Turn left onto Rue de la Cite.").put("location", JSONArray().put(2.351).put(48.851)))
+        val leg = JSONObject().put("steps", JSONArray().put(step1).put(step2))
+        val routeObject = JSONObject()
+            .put("geometry", "o`~d|AocqnC_r`@~unB")
+            .put("legs", JSONArray().put(leg))
+        val response = JSONObject().put("routes", JSONArray().put(routeObject))
+
+        val route = ValhallaRoute.parseRoute(response, Point.fromLngLat(0.0, 0.0))
+        assertEquals(2, route.steps.size)
+        assertEquals(0, route.steps[0].voiceCues.size)
+        assertEquals(2, route.steps[1].voiceCues.size)
+        assertEquals(145.7, route.steps[1].voiceCues[0].leadMeters, 1e-6)
+        assertEquals("Turn left onto Rue de la Cite.", route.steps[1].voiceCues[1].announcement)
+    }
+
+    @Test
+    fun `remaining distance and time scale from the maneuver pointer`() {
+        val steps = listOf(
+            RouteStep("Drive east.", Point.fromLngLat(2.3522, 48.8566), 100.0),
+            RouteStep("Turn right.", Point.fromLngLat(2.353213, 48.855949), 200.0),
+            RouteStep("Arrive.", Point.fromLngLat(2.3540, 48.8540), 0.0),
+        )
+        val route = RoutePreview("X", Point.fromLngLat(2.3540, 48.8540), LineString.fromLngLats(listOf(
+            Point.fromLngLat(2.3522, 48.8566), Point.fromLngLat(2.3540, 48.8540),
+        )), 300.0, 600.0, steps)
+        val atDepart = RouteProgress.remainingDistanceMeters(route, 0, Point.fromLngLat(2.3522, 48.8566))
+        assertEquals(300.0, atDepart, 1e-6)
+        assertEquals(600.0, RouteProgress.remainingSeconds(route, atDepart), 1e-6)
+        assertEquals("12 min", RouteProgress.formatDuration(720.0))
+        assertEquals("1 h 05 min", RouteProgress.formatDuration(3900.0))
+        assertEquals("340 m", RouteProgress.formatDistance(340.0))
+        assertEquals("12.3 km", RouteProgress.formatDistance(12_300.0))
+    }
+
+    @Test
+    fun `snap finds the closest point on the polyline`() {
+        val line = LineString.fromLngLats(listOf(
+            Point.fromLngLat(2.0, 48.0), Point.fromLngLat(2.01, 48.0),
+        ))
+        val snap = RouteSnapper.snap(line, Point.fromLngLat(2.005, 48.001))!!
+        assertEquals(111.0, snap.distanceMeters, 1.0)
+        assertEquals(370.0, snap.alongMeters, 1.0)
+        assertEquals(2.005, snap.point.longitude(), 1e-6)
     }
 
     private fun stepAt(lat: Double, lon: Double, instruction: String) =

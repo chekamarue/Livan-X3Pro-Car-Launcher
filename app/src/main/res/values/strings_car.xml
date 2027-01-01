@@ -16,6 +16,9 @@
     <string name="car_map_location_permission">Location permission needed</string>
     <string name="car_map_location_off">Location is off</string>
     <string name="car_map_style_failed">Map tiles failed to load — check connection</string>
+    <string name="car_map_eta">%1$s · %2$s · %3$s</string>
+    <string name="car_map_speed_limit">%1$d km/h</string>
+    <string name="car_map_rerouting">Rerouting…</string>
 
     <!-- Home screen -->
     <string name="car_home_all_times">All times  ›</string>

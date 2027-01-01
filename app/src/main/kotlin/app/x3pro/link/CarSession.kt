@@ -82,7 +82,7 @@ class CarSession(
         val aaRunning = app.x3pro.aa.AaSessionProbe.active != null
         val mirrorActive = display.mode == CarDisplay.Mode.MIRROR || display.hasProjection()
         val ytSignedIn = runCatching { app.x3pro.settings.YouTubeAccountActivity.isSignedIn() }.getOrDefault(false)
-        val voiceTile = if (AppSettings.voiceControlEnabled(context)) {
+        val voiceTile = if (app.x3pro.settings.AppSettings.voiceControlEnabled(context)) {
             listOf(
                 // Mic tile (v1.18.0): tap-to-talk. The voice mode setting only
                 // adds always-listening wake detection; tapping stays the entry

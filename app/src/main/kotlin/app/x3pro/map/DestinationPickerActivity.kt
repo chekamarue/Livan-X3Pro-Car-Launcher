@@ -106,7 +106,7 @@ class DestinationPickerActivity : ComponentActivity() {
         }
         setContent { X3ProTheme { DestinationPickerScreen(::search, ::pick, ::chooseAlternative, query, results, alternatives, history, loading, routing, message, onQueryChange = { query = it }, onBack = { finish() }) } }
         // Voice-opened search: run it right away instead of waiting for a key.
-        if (query.isNotBlank()) search(query)
+        if (query.isNotBlank()) search()
     }
 
     companion object {

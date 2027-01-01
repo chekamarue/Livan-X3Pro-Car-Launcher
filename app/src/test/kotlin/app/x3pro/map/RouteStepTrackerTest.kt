@@ -174,7 +174,8 @@ class RouteStepTrackerTest {
         ))
         val snap = RouteSnapper.snap(line, Point.fromLngLat(2.005, 48.001))!!
         assertEquals(111.0, snap.distanceMeters, 1.0)
-        assertEquals(370.0, snap.alongMeters, 1.0)
+        // 0.005 deg lon at lat 48 = 0.005 * 111_320 * cos(48 deg) = ~372.4 m along.
+        assertEquals(372.4, snap.alongMeters, 1.0)
         assertEquals(2.005, snap.point.longitude(), 1e-6)
     }
 

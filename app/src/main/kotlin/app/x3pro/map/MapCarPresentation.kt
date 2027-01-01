@@ -140,7 +140,7 @@ class MapCarPresentation(
         }
         fun zoomBy(delta: Double) {
             safeMap {
-                val cam = map?.camera ?: return@safeMap
+                val cam = map?.cameraPosition ?: return@safeMap
                 map?.animateCamera(
                     CameraUpdateFactory.newCameraPosition(
                         CameraPosition.Builder(cam).zoom((cam.zoom + delta).coerceIn(2.0, 20.0)).build(),

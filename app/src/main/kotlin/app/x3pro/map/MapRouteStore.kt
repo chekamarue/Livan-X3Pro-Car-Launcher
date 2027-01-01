@@ -91,8 +91,8 @@ object RouteStepTracker {
 object RouteProgress {
     fun remainingDistanceMeters(route: RoutePreview, fromIndex: Int, car: Point): Double {
         val idx = fromIndex.coerceIn(0, route.steps.lastIndex.coerceAtLeast(0))
-        if (route.steps.isEmpty()) return distanceMeters(car, route.destination)
-        val toManeuver = distanceMeters(car, route.steps[idx].location)
+        if (route.steps.isEmpty()) return RouteStepTracker.distanceMeters(car, route.destination)
+        val toManeuver = RouteStepTracker.distanceMeters(car, route.steps[idx].location)
         val segments = route.steps.drop(idx).sumOf { it.distanceMeters }
         return toManeuver + segments
     }

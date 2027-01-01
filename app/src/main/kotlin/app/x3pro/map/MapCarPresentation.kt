@@ -395,7 +395,7 @@ class MapCarPresentation(
                 routeOnScreen.set(true)
                 runCatching {
                     routeSource?.setGeoJson(route.geometry)
-                    traveledSource?.setGeoJson(null)
+                    traveledSource?.setGeoJson(com.mapbox.geojson.FeatureCollection.fromFeatures(emptyList()))
                 }
             }
             if (route != null && route.steps.size >= 2) {

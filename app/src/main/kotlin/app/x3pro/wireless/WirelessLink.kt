@@ -155,10 +155,14 @@ class WirelessLink(
     private fun onConnectionInfo(info: WifiP2pInfo) {
         if (closed) return
         if (info.groupFormed) {
-            if (groupFormed) return
+            // Re-resolve the data-channel address on every group-form event,
+            // not just the first one: after a group flap (form -> lost ->
+            // re-form) the car's address may have changed, and the old
+            // early-return on `groupFormed` skipped resolution forever
+            // (BUG-031).
+            val firstForm = !groupFormed
             groupFormed = true
-            // Scans disrupt the live link: pause them while the group is up.
-            pauseScanning()
+            if (firstForm) pauseScanning()
             logger.log("group formed: phoneIsOwner=${info.isGroupOwner} owner=${info.groupOwnerAddress?.hostAddress}")
             val owner = info.groupOwnerAddress?.hostAddress
             if (!info.isGroupOwner && owner != null) listener.onCarReachable(owner, p2pAddress()) else findCarByMdns()

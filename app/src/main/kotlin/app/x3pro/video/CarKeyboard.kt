@@ -102,7 +102,11 @@ class CarKeyboard(context: Context, private val web: WebView) : LinearLayout(con
         web.setOnTouchListener { _, ev ->
             if (ev.actionMasked == MotionEvent.ACTION_UP) {
                 main.postDelayed({
-                    web.evaluateJavascript("($IS_EDITABLE)(document.activeElement)") { r -> if (r == "true") show() }
+                    // Skip if the WebView was torn down/navigated away within
+                    // the delay window (BUG-035).
+                    if (web.isAttachedToWindow) {
+                        web.evaluateJavascript("($IS_EDITABLE)(document.activeElement)") { r -> if (r == "true") show() }
+                    }
                 }, 350)
             }
             false

@@ -21,10 +21,26 @@ object UpdateChecker {
         val json = JSONObject(body)
         val tag = json.optString("tag_name")
         // Releases are tagged "v1.0.6" for versionName "1.0.6".
-        if (tag.removePrefix("v") != BuildConfig.VERSION_NAME) {
-            UpdateInfo(tag.removePrefix("v"), json.optString("html_url").ifEmpty { API })
+        val version = tag.removePrefix("v")
+        // Only a strictly newer version is an update: an equal or older tag
+        // (debug builds ahead of the latest release) must not be offered
+        // (BUG-042).
+        if (isNewer(version, BuildConfig.VERSION_NAME)) {
+            UpdateInfo(version, json.optString("html_url").ifEmpty { API })
         } else null
     }.getOrNull()
+
+    /** Numeric compare of dotted version strings, tolerating missing parts. */
+    private fun isNewer(candidate: String, current: String): Boolean {
+        val c = candidate.split('.').map { it.toIntOrNull() ?: 0 }
+        val u = current.split('.').map { it.toIntOrNull() ?: 0 }
+        for (i in 0 until maxOf(c.size, u.size)) {
+            val a = c.getOrElse(i) { 0 }
+            val b = u.getOrElse(i) { 0 }
+            if (a != b) return a > b
+        }
+        return false
+    }
 }
 
 /** A GitHub release newer than the running build. [version] is the tag without its "v" prefix. */

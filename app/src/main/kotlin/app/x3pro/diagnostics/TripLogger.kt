@@ -64,6 +64,10 @@ object TripLogger {
             "trip ended: ${"%.1f".format(trip.distanceM / 1000.0)} km in ${trip.durationMs / 60000} min, " +
                 "avg ${"%.0f".format(trip.avgKmh)} km/h, max ${"%.0f".format(trip.maxKmh)} km/h"
         )
+        // Reset so a second end() (session end + app teardown) can't log the
+        // same trip again, and summary() no longer reports it as current.
+        startedAt = 0L
+        endedAt = 0L
         return trip
     }
 

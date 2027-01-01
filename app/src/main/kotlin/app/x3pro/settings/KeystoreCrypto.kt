@@ -56,8 +56,8 @@ internal object KeystoreCrypto {
             System.arraycopy(ct, 0, combined, iv.size, ct.size)
             PREFIX + Base64.encodeToString(combined, Base64.NO_WRAP)
         }.getOrElse { e ->
-            Log.w(TAG, "encrypt failed; storing raw value", e)
-            plain
+            Log.w(TAG, "encrypt failed", e)
+            throw e
         }
     }
 

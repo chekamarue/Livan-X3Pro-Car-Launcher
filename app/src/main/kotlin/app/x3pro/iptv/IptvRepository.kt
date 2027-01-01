@@ -48,7 +48,10 @@ object IptvRepository {
     fun epg(context: Context): List<EpgProgramme> {
         val url = cacheEpgUrl
         if (url.isBlank()) return emptyList()
-        if (epgCache != null && epgCacheUrl == url && System.currentTimeMillis() - epgCacheAt < EPG_TTL_MS) return epgCache!!
+        // Key the cache by the URL so switching playlist source can't serve
+        // one playlist's EPG against another's channels.
+        val cached = epgCache?.takeIf { epgCacheUrl == url && System.currentTimeMillis() - epgCacheAt < EPG_TTL_MS }
+        if (cached != null) return cached
         val parsed = runCatching {
             XmltvParser.parse(
                 HttpGet.text(url, connectMs = 10_000, readMs = 30_000, maxBytes = 8 * 1024 * 1024, accept = null, followRedirects = true),

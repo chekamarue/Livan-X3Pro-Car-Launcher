@@ -287,7 +287,15 @@ class CarSession(
     fun startWireless() {
         app.x3pro.diagnostics.TripLogger.start(context)
         features.start()
-        transport = SocketTransport(logger, channels(), ::onTransportClosed).also { it.start() }
+        val t = SocketTransport(logger, channels(), ::onTransportClosed)
+        transport = t
+        if (!t.start()) {
+            // All TCP ports failed to bind (stale previous instance): treat
+            // like a transport failure so the session-end path retries
+            // instead of hanging on a non-listening transport (BUG-032).
+            logger.log("startWireless: no ports could be bound")
+            onTransportClosed("socket bind failed")
+        }
     }
 
     private fun channels(): (String) -> AdbTransport.StreamHandler? {

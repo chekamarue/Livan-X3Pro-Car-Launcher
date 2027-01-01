@@ -48,31 +48,42 @@ class CarAudioRouter(private val context: Context) {
     fun start() {
         if (running) return
         val device = preferredDevice() ?: return
-        running = true
         val sampleRate = 44_100
         val minBuf = AudioTrack.getMinBufferSize(
             sampleRate, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT,
         ).coerceAtLeast(4096)
-        val track = AudioTrack.Builder()
-            .setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                    .build(),
-            )
-            .setAudioFormat(
-                AudioFormat.Builder()
-                    .setSampleRate(sampleRate)
-                    .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO)
-                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                    .build(),
-            )
-            .setBufferSizeInBytes(minBuf)
-            .setTransferMode(AudioTrack.MODE_STREAM)
-            .build()
+        val track = try {
+            AudioTrack.Builder()
+                .setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                        .build(),
+                )
+                .setAudioFormat(
+                    AudioFormat.Builder()
+                        .setSampleRate(sampleRate)
+                        .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO)
+                        .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                        .build(),
+                )
+                .setBufferSizeInBytes(minBuf)
+                .setTransferMode(AudioTrack.MODE_STREAM)
+                .build()
+        } catch (e: Exception) {
+            Log.w(TAG, "A2DP keep-alive track build failed", e)
+            return
+        }
         runCatching { track.preferredDevice = device }
         track.setVolume(0f) // silent -- it exists only to keep A2DP routed
-        track.play()
+        try {
+            track.play()
+        } catch (e: Exception) {
+            Log.w(TAG, "A2DP keep-alive track play failed", e)
+            runCatching { track.release() }
+            return
+        }
+        running = true
         keepAlive = track
         Log.i(TAG, "car audio route held on A2DP (${device.productName})")
         thread = Thread {

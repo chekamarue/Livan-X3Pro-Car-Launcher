@@ -180,13 +180,15 @@ object YouTubeMusicHolder {
             val js = """
                 (function(){
                   var btn = document.querySelector('#play-pause-button, ytmusic-player-bar .play-pause-button');
-                  if (btn) { btn.click(); return; }
+                  if (btn) { btn.click(); return true; }
                   var v = document.querySelector('video, audio');
-                  if (v) { if (v.paused) v.play(); else v.pause(); }
+                  if (v) { if (v.paused) v.play(); else v.pause(); return true; }
+                  return false;
                 })();
             """.trimIndent()
-            w.evaluateJavascript(js, null)
-            isPlaying = !isPlaying
+            // Only flip the optimistic state when the page actually had a
+            // play/pause target; otherwise wait for refreshState() (BUG-036).
+            w.evaluateJavascript(js) { r -> if (r == "true") isPlaying = !isPlaying }
             mainHandler.postDelayed({ refreshState() }, 350L)
         }
     }

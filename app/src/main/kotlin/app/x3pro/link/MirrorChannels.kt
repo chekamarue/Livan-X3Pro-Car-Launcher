@@ -152,6 +152,9 @@ class MirrorControlChannel(
                     2 -> host.onTouch(MotionEvent.ACTION_DOWN, x, y)
                     3 -> host.onTouch(MotionEvent.ACTION_MOVE, x, y)
                     4 -> host.onKey(key)
+                    // Unknown evType: same reply the unknown-message branch
+                    // gives, instead of dropping silently (BUG-033).
+                    else -> stream.write(req(RLY_UN_SUPPORT, null))
                 }
             }
             else -> stream.write(req(RLY_UN_SUPPORT, null))

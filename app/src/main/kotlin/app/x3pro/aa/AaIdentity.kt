@@ -96,7 +96,14 @@ object AaIdentity {
             val trust = object : X509TrustManager {
                 private fun checkTrusted(presented: Array<out X509Certificate>?) {
                     val p = presented ?: return // no cert presented: TLS proceeds
-                    val a = anchor ?: return // nothing to pin to yet
+                    val a = anchor ?: run {
+                        // Leaf-only identity: no CA to pin to, so a peer on the
+                        // same P2P group could impersonate the phone (BUG-034).
+                        // Log it once per loaded identity -- permissive stays
+                        // intentional until a CA chain ships with the identity.
+                        if (presented.isNotEmpty()) Log.w(TAG, "no CA pinned -- accepting AA TLS peer unauthenticated")
+                        return
+                    }
                     val ok = p.any { it.encoded.contentEquals(a.encoded) } ||
                         runCatching { p.last().verify(a.publicKey); true }.getOrDefault(false)
                     if (!ok) throw java.security.cert.CertificateException(

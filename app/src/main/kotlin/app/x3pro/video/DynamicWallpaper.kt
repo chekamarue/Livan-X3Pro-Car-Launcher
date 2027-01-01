@@ -145,6 +145,10 @@ object DynamicWallpaper {
     private fun stopTick() {
         val h = tickHandler ?: return
         tickRunnable?.let { h.removeCallbacks(it) }
+        // Null these so a later startLifecycle() re-creates and re-posts the
+        // tick (the old handler without a posted runnable never resumed).
+        tickRunnable = null
+        tickHandler = null
     }
 
     /** Custom wallpaper wins; dynamic collection is only used when dynamic wallpapers are on. */
@@ -275,8 +279,9 @@ object DynamicWallpaper {
         // incoming set becomes `backup` via one rename; the old active dir is
         // moved aside and deleted, and a failed activation restores `backup`.
         require(staging.renameTo(backup)) { "Could not stage Pixabay collection" }
-        if (!active.renameTo(File(baseDir, "pixabay_old")) ||
-            !File(baseDir, "pixabay_old").deleteRecursively()
+        if (active.exists() &&
+            (!active.renameTo(File(baseDir, "pixabay_old")) ||
+                !File(baseDir, "pixabay_old").deleteRecursively())
         ) {
             backup.renameTo(active)
             error("Could not activate Pixabay collection")

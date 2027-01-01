@@ -112,7 +112,7 @@ class DiagnosticLogger(private val context: Context, private val tag: String) {
         private var bytesWritten = 0L
 
         private fun logDir(context: Context): File =
-            File(context.getExternalFilesDir(null), "logs").apply { mkdirs() }
+            File(context.getExternalFilesDir(null) ?: context.filesDir, "logs").apply { mkdirs() }
 
         // The active file is renamed instead of deleted so the writer keeps
         // appending to it; the rename itself is the rotation point.

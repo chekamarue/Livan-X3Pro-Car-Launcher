@@ -72,6 +72,9 @@ class MapCarPresentation(
     private var lastRouteGeneration = -1
     private val spokenCues = mutableSetOf<String>()
     private var offRouteSince = 0L
+    // GPS callbacks arrive on a LocationManager thread while the main thread
+    // resets the same state on route changes -- guard the pair (BUG-021).
+    private val routeStateLock = Any()
     private var rerouting = false
     private var tts: android.speech.tts.TextToSpeech? = null
     @Volatile private var stopped = false
@@ -283,9 +286,11 @@ class MapCarPresentation(
      */
     private fun showRouteOn(mapboxMap: MapboxMap, style: Style, status: TextView, etaBadge: TextView, speedBadge: TextView) {
         val route = MapRouteStore.route ?: return
-        lastRouteGeneration = MapRouteStore.generation
-        stepIndex = 0
-        spokenCues.clear()
+        synchronized(routeStateLock) {
+            lastRouteGeneration = MapRouteStore.generation
+            stepIndex = 0
+            spokenCues.clear()
+        }
         // Style callbacks can fire more than once; re-adding a source/layer
         // id throws and would otherwise leave the route half-drawn.
         if (style.getSource(ROUTE_SOURCE_ID) != null) {
@@ -387,19 +392,23 @@ class MapCarPresentation(
             val here = Point.fromLngLat(loc.longitude, loc.latitude)
             // A new route (picker alternative / reroute) resets the pointer.
             val route = MapRouteStore.route
-            if (route != null && MapRouteStore.generation != lastRouteGeneration) {
-                lastRouteGeneration = MapRouteStore.generation
-                stepIndex = 0
-                spokenCues.clear()
-                offRouteSince = 0L
-                routeOnScreen.set(true)
-                runCatching {
-                    routeSource?.setGeoJson(route.geometry)
-                    traveledSource?.setGeoJson(com.mapbox.geojson.FeatureCollection.fromFeatures(emptyList()))
+            synchronized(routeStateLock) {
+                if (route != null && MapRouteStore.generation != lastRouteGeneration) {
+                    lastRouteGeneration = MapRouteStore.generation
+                    stepIndex = 0
+                    spokenCues.clear()
+                    offRouteSince = 0L
+                    routeOnScreen.set(true)
+                    runCatching {
+                        routeSource?.setGeoJson(route.geometry)
+                        traveledSource?.setGeoJson(com.mapbox.geojson.FeatureCollection.fromFeatures(emptyList()))
+                    }
+                }
+                if (route != null && route.steps.size >= 2) {
+                    stepIndex = RouteStepTracker.nextIndex(route.steps, loc.latitude, loc.longitude, stepIndex)
                 }
             }
             if (route != null && route.steps.size >= 2) {
-                stepIndex = RouteStepTracker.nextIndex(route.steps, loc.latitude, loc.longitude, stepIndex)
                 val step = route.steps[stepIndex]
                 val distToStep = RouteStepTracker.distanceMeters(here, step.location)
                 status.text = context.getString(
@@ -455,8 +464,8 @@ class MapCarPresentation(
         val snap = runCatching { RouteSnapper.snap(route.geometry, here) }.getOrNull() ?: return
         val now = System.currentTimeMillis()
         if (snap.distanceMeters > OFF_ROUTE_METERS) {
-            if (offRouteSince == 0L) offRouteSince = now
-            else if (now - offRouteSince > OFF_ROUTE_HOLD_MS) {
+            val since = synchronized(routeStateLock) { if (offRouteSince == 0L) { offRouteSince = now; 0L } else offRouteSince }
+            if (since != 0L && now - since > OFF_ROUTE_HOLD_MS) {
                 rerouting = true
                 status.text = context.getString(app.x3pro.R.string.car_map_rerouting)
                 logger.log("off-route ${"%.0f".format(snap.distanceMeters)} m; rerouting")
@@ -475,14 +484,15 @@ class MapCarPresentation(
                 }
             }
         } else {
-            offRouteSince = 0L
+            synchronized(routeStateLock) { offRouteSince = 0L }
         }
     }
 
     /** Speak each cue once when the car enters its lead distance. */
     private fun speakDueCues(route: RoutePreview, step: RouteStep, index: Int, distToStep: Double) {
         step.voiceCues.forEach { cue ->
-            if (distToStep <= cue.leadMeters && spokenCues.add("$index:${cue.announcement}")) {
+            val first = synchronized(routeStateLock) { spokenCues.add("$index:${cue.announcement}") }
+            if (distToStep <= cue.leadMeters && first) {
                 speak(cue.announcement)
             }
         }

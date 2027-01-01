@@ -15,7 +15,11 @@ import java.util.Locale
  * Unlike LUN-Gx3pro's guard (which kills the process), a mismatch only
  * logs -- a wrong fingerprint constant must never brick a user's install.
  * Set RELEASE_SIG_SHA256 in build.gradle.kts to the real release key
- * fingerprint; while it is empty the check stays inert.
+ * fingerprint; while it is empty the check stays inert. Currently
+ * DORMANT BY DESIGN (see bugs.md BUG-025): the release signing cert's
+ * SHA-256 is deliberately not hardcoded, because a wrong-but-present
+ * value would falsely flag every legit install. Activate it by putting
+ * the real fingerprint into the build file (or a CI-injected secret).
  *
  * Adapted from LUN-Gx3pro's AppIntegrityGuard (GPL-3.0, credits in
  * docs/LUN_GX3PRO_COMPARATIVE_AUDIT.md).

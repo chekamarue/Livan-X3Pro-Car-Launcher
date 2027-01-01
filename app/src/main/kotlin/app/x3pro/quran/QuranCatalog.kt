@@ -204,7 +204,7 @@ object QuranCatalog {
                 val body = HttpGet.text(API + apiLang, connectMs = 8_000, readMs = 15_000, maxBytes = 4 * 1024 * 1024)
                 val snapshot = parseSnapshot(asset(app, "quran/reciters.json"))
                 val merged = mergeLive(snapshot, lang, body)
-                if (merged.size >= snapshot.size / 2) { // sanity: never replace with a broken/partial list
+                if (merged.size >= snapshot.size * 9 / 10) { // sanity: a partial live list must never replace a good bundled one
                     file.parentFile?.mkdirs()
                     file.writeText(body)
                     recitersCache = merged

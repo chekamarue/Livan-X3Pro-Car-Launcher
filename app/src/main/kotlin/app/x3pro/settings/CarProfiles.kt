@@ -90,8 +90,10 @@ object CarProfiles {
      */
     fun currentIdentity(): String? {
         val s = app.x3pro.connection.ConnectionStateHolder.snapshot
-        return normalizeIdentity("${s.accessoryManufacturer}/${s.accessoryModel}")
-            ?: normalizeIdentity(s.carName)
+        val accessory = listOfNotNull(s.accessoryManufacturer, s.accessoryModel)
+            .joinToString("/")
+            .takeIf { it.isNotBlank() }
+        return normalizeIdentity(accessory) ?: normalizeIdentity(s.carName)
     }
 
     /** "Carbit/CarbitDriverOversea" stays as-is; blank/missing halves collapse to what's left. */
@@ -106,7 +108,7 @@ object CarProfiles {
     /** Returns false if [name] isn't a saved profile. */
     fun loadProfile(context: Context, name: String): Boolean {
         val json = store(context).getString(name, null) ?: return false
-        val snapshot = JSONObject(json)
+        val snapshot = runCatching { JSONObject(json) }.getOrNull() ?: return false
         val defaults = PreferenceManagerCompat.default(context)
         val editor = defaults.edit()
         for (key in PROFILE_KEYS) {

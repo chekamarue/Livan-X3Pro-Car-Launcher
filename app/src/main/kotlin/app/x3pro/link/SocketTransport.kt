@@ -32,8 +32,8 @@ class SocketTransport(
     private val nextId = AtomicInteger(1)
     private val dispatch = Any()
 
-    fun start() {
-        if (!running.compareAndSet(false, true)) return
+    fun start(): Boolean {
+        if (!running.compareAndSet(false, true)) return true
         for (port in PORTS) {
             val server = try {
                 ServerSocket().apply { reuseAddress = true; bind(InetSocketAddress(port)) }
@@ -45,7 +45,16 @@ class SocketTransport(
             thread(name = "SocketTransport-accept-$port", isDaemon = true) { acceptLoop(server, port) }
         }
         listening = servers.isNotEmpty()
+        if (!listening) {
+            // All ports taken (stale instance after a crash/relaunch): the
+            // peer would hang until timeout. Report failure so the caller can
+            // retry instead of silently not listening (BUG-032).
+            running.set(false)
+            logger.log("no ports bound -- transport NOT listening")
+            return false
+        }
         logger.log("listening on ${servers.joinToString { it.localPort.toString() }}")
+        return true
     }
 
     override fun stop(reason: String) {

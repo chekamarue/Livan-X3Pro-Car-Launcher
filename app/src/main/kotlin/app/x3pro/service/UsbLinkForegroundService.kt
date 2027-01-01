@@ -362,6 +362,12 @@ class UsbLinkForegroundService : Service() {
         stopping = true
         transportReconnectRunnable?.let { handler.removeCallbacks(it) }
         transportReconnectRunnable = null
+        // A destroyed service must not leave a live P2P group / pending
+        // wireless retry or timeout behind (wireless teardown only used to
+        // run on the explicit wireless paths).
+        cancelWirelessTimeout()
+        cancelWirelessRetry()
+        closeWireless(disconnect = true)
         session?.stop()
         session = null
         ConnectionStateHolder.removeListener(stateListener)
@@ -413,8 +419,10 @@ class UsbLinkForegroundService : Service() {
         // unsynchronized there, racing the main-thread teardown.
         handler.post {
             // A live session owns its own error path (onEnded decides retry vs
-            // stop); only stop here when nothing is running or about to retry.
-            if (!stopping && session == null && transportReconnectRunnable == null) stopSelfCleanly()
+            // stop); only stop here when nothing is running or about to retry
+            // -- including a scheduled transport reconnect or wireless session
+            // retry, which the ERROR snapshot may arrive ahead of (BUG-030).
+            if (!stopping && session == null && transportReconnectRunnable == null && wirelessRetry == null) stopSelfCleanly()
         }
     }
 

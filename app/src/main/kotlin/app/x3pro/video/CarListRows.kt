@@ -109,13 +109,20 @@ internal class RowAdapter(
  * in-memory LRU, no extra deps.
  */
 internal class IconLoader {
-    private val cache = LruCache<String, Bitmap>(200)
+    // Byte-sized cache: full-res list bitmaps are w*h*4 bytes each, so 200
+    // *entries* could hold hundreds of MB on a 1-2 GB head unit (BUG-022).
+    private val cache = object : LruCache<String, Bitmap>(MAX_CACHE_BYTES) {
+        override fun sizeOf(key: String, value: Bitmap) = value.byteCount
+    }
     private val main = Handler(Looper.getMainLooper())
     @Volatile private var alive = true
 
     fun load(url: String, target: ImageView) {
         target.setImageBitmap(null)
         if (url.isBlank()) return
+        // shutdown() is a pause, not a kill: a re-attached presentation
+        // (rotation/recreate) must be able to load icons again (BUG-041).
+        if (!alive) alive = true
         cache.get(url)?.let { target.setImageBitmap(it); return }
         target.tag = url
         IconLoader.executor.execute {
@@ -124,6 +131,7 @@ internal class IconLoader {
                 HttpGet.bytes(url, connectMs = 8_000, readMs = 8_000, maxBytes = 512 * 1024, accept = null)
             }.getOrNull() ?: return@execute
             val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return@execute
+            if (!alive) return@execute
             cache.put(url, bmp)
             main.post { if (alive && target.tag == url) target.setImageBitmap(bmp) }
         }
@@ -135,6 +143,9 @@ internal class IconLoader {
     }
 
     internal companion object {
+        /** 32 MB of decoded list icons, shared across all loaders. */
+        private const val MAX_CACHE_BYTES = 32 * 1024 * 1024
+
         /** Shared by every IconLoader: bounded, so one long list can't spawn unbounded threads. */
         private val executor by lazy {
             Executors.newFixedThreadPool(4) { r -> Thread(r, "car-icon-loader").apply { isDaemon = true } }

@@ -733,8 +733,12 @@ fun buildHomeContent(
     refreshWeather()
     if (showDuaCard) refreshDua()
 
-    WeatherCard.loadCache(context)
-    WeatherCard.refresh(context) { refreshWeather() }
+    // Weather is opt-in (default off): only load/refresh when enabled, so a
+    // disabled feature never sends the city to Open-Meteo.
+    if (WeatherCard.enabled(context)) {
+        WeatherCard.loadCache(context)
+        WeatherCard.refresh(context) { refreshWeather() }
+    }
 
     // Per-build handler: a shared file-level handler meant one home build
     // nuked the previous screen's ticking (car presentation vs preview).

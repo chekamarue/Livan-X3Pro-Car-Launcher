@@ -146,7 +146,7 @@ class DeveloperToolsActivity : Activity() {
     }
 
     private fun saveBundle() {
-        val dir = java.io.File(getExternalFilesDir(null), "bundles")
+        val dir = java.io.File(getExternalFilesDir(null) ?: filesDir, "bundles")
         val (snap, trip) = DiagnosticBundle.liveText()
         val text = DiagnosticBundle.reportText(snap, PerfStats.summary(), CrashMarker.peekLastCrashTrace(this), trip)
         val file = DiagnosticBundle.write(this, dir, text)

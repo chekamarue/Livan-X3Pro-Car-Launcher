@@ -136,18 +136,7 @@ class CarDisplay(
     }
 
     fun showHome() = main.post {
-        // Leaving an active mirror session used to just swap the on-screen
-        // Presentation -- the underlying MediaProjection (and the system's
-        // "screen is being recorded" capture, battery drain included) kept
-        // running in the background indefinitely, only ever actually
-        // stopped by release() (the whole car-session teardown). Stop it
-        // for real when genuinely leaving mirror, not just hiding it.
-        if (mode == Mode.MIRROR) {
-            projection?.stop()
-            projection = null
-            mirrorDisplay?.release()
-            mirrorDisplay = null
-        }
+        leaveMirrorIfNeeded(Mode.HOME)
         mode = Mode.HOME
         showCurrent()
     }
@@ -181,6 +170,7 @@ class CarDisplay(
         aaMargin = widthMargin to heightMargin
         aaOnSurface = onSurface
         aaOnTouch = onTouch
+        leaveMirrorIfNeeded(Mode.AA)
         mode = Mode.AA
         showCurrent()
     }
@@ -188,6 +178,7 @@ class CarDisplay(
     /** Shows [url] in our own WebView on the car screen (e.g. YouTube's mobile site). */
     fun showWeb(url: String) = main.post {
         webUrl = url
+        leaveMirrorIfNeeded(Mode.WEB)
         mode = Mode.WEB
         showCurrent()
     }
@@ -196,42 +187,49 @@ class CarDisplay(
 
     /** Shows the internet-radio (countries -> stations) screen on the car. */
     fun showRadio() = main.post {
+        leaveMirrorIfNeeded(Mode.RADIO)
         mode = Mode.RADIO
         showCurrent()
     }
 
     /** Shows IPTV channels from the user's M3U playlist on the car. */
     fun showIptv() = main.post {
+        leaveMirrorIfNeeded(Mode.IPTV)
         mode = Mode.IPTV
         showCurrent()
     }
 
     /** Shows the podcast episode list from the user's RSS feed on the car. */
     fun showPodcast() = main.post {
+        leaveMirrorIfNeeded(Mode.PODCAST)
         mode = Mode.PODCAST
         showCurrent()
     }
 
     /** Shows the MapLibre prototype (static map + GPS dot) on the car. */
     fun showMap() = main.post {
+        leaveMirrorIfNeeded(Mode.MAP)
         mode = Mode.MAP
         showCurrent()
     }
 
     /** Shows the Phone screen (contacts, recents, dial pad) on the car. */
     fun showPhone() = main.post {
+        leaveMirrorIfNeeded(Mode.PHONE)
         mode = Mode.PHONE
         showCurrent()
     }
 
     /** Shows the read-only OBD-II dashboard on the car. */
     fun showObd() = main.post {
+        leaveMirrorIfNeeded(Mode.OBD)
         mode = Mode.OBD
         showCurrent()
     }
 
     /** Shows the Quran player (reciters -> surahs) on the car. */
     fun showQuran() = main.post {
+        leaveMirrorIfNeeded(Mode.QURAN)
         mode = Mode.QURAN
         showCurrent()
     }
@@ -241,6 +239,15 @@ class CarDisplay(
     private var aaMargin: Pair<Int, Int> = 0 to 0
     private var aaOnSurface: ((Surface?) -> Unit)? = null
     private var aaOnTouch: ((pointers: List<Triple<Int, Int, Int>>, actionIndex: Int, action: Int) -> Unit)? = null
+
+    private fun leaveMirrorIfNeeded(next: Mode) {
+        if (mode == Mode.MIRROR && next != Mode.MIRROR) {
+            projection?.stop()
+            projection = null
+            mirrorDisplay?.release()
+            mirrorDisplay = null
+        }
+    }
 
     private fun showCurrent() {
         val display = carDisplay?.display ?: return

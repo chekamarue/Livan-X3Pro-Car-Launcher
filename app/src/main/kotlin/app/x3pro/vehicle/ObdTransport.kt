@@ -170,8 +170,14 @@ class ObdTransport(private val context: Context) {
                 pending.deleteRange(0, newline + 1)
                 if (line.isNotBlank() && !line.startsWith(">")) listener.onLine(line)
             }
-            if (pending.contains(">")) {
-                pending.clear()
+            val prompt = pending.indexOf('>')
+            if (prompt >= 0) {
+                // Some adapters batch the prompt and the NEXT response in
+                // one chunk: keep the bytes after the prompt instead of
+                // dropping them.
+                val tail = pending.substring(prompt + 1)
+                pending.setLength(0)
+                pending.append(tail)
                 return true
             }
         }

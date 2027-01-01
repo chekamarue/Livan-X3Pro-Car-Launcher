@@ -316,7 +316,9 @@ class AaSessionProbe(
             return
         }
         logger.log("=== session probe stopped")
-        if (active === this) active = null
+        // BUG-027: `active` is only cleared after the deferred teardown
+        // completes -- clearing it here let a fast exit->reopen see null and
+        // start a second probe while this one was still draining.
         // Confirmed from mrmees/open-android-auto's own protocol docs
         // (docs/interactions/05-session-maintenance-teardown.md, GPL-3.0,
         // facts only): a session end is supposed to be announced with
@@ -348,6 +350,7 @@ class AaSessionProbe(
             socket = null
             worker?.interrupt()
             worker = null
+            if (active === this@AaSessionProbe) active = null
             // Each reconnect builds a brand-new AaSessionProbe (openAndroidAuto()),
             // each with its own executors -- without this they'd leak one idle
             // daemon thread pool per reconnect, which during the ~every-minute
@@ -466,8 +469,8 @@ class AaSessionProbe(
                 logger.log("unexpected first reply ${AaFraming.controlMessageName(versionId ?: -1)}")
                 return false
             }
-            val major = AaFraming.u16(response.payload, 2)
-            val minor = AaFraming.u16(response.payload, 4)
+            val major = if (response.payload.size >= 6) AaFraming.u16(response.payload, 2) else -1
+            val minor = if (response.payload.size >= 6) AaFraming.u16(response.payload, 4) else -1
             val status = if (response.payload.size >= 8) AaFraming.u16(response.payload, 6) else -1
             logger.log("VERSION_RESPONSE $major.$minor status=$status")
 
@@ -801,7 +804,7 @@ class AaSessionProbe(
                     continue
                 }
                 val id = AaFraming.controlMessageId(message.payload)
-                val body = message.payload.copyOfRange(2, message.payload.size)
+                val body = if (message.payload.size >= 2) message.payload.copyOfRange(2, message.payload.size) else ByteArray(0)
                 logger.log("MESSAGE ${AaFraming.controlMessageName(id ?: -1)} (${body.size}B, ${message.frames} frame(s))")
                 logger.logBytes("RXBODY", body, minOf(body.size, 256))
                 when (id) {

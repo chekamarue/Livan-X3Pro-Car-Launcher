@@ -175,11 +175,16 @@ class AaPreviewActivity : Activity() {
                 dec.start(holder.surface)
                 decoder = dec
 
-                val target = AaSessionProbe.active
+                // Only reuse an active probe when its config matches this
+                // preview target (preview flag; the probe re-reads resolution
+                // from settings on each session start) -- a stale probe from
+                // a non-preview target must not be reused (BUG-039).
+                val reusable = AaSessionProbe.active?.takeIf { it.config.preview }
+                val target = reusable
                     ?: AaSessionProbe(this@AaPreviewActivity, AaSessionProbe.Config(preview = true))
                 target.attachVideoSink { ts, nal -> decoder?.feed(ts, nal) }
                 probe = target
-                if (AaSessionProbe.active == null) target.start()
+                if (reusable == null) target.start()
             }
 
             override fun surfaceChanged(holder: SurfaceHolder, format: Int, w: Int, h: Int) {}

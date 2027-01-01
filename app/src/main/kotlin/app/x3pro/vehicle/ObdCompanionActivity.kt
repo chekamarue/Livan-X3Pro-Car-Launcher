@@ -185,6 +185,9 @@ class ObdCompanionActivity : Activity() {
         }
 
         val target = paired.first()
+        // A fresh connection must not merge with fragments from a previous
+        // (possibly half-finished) VIN read (BUG-038).
+        vinFragments.clear()
         statusText.text = getString(R.string.ui_dev_obd_connecting, target.name ?: target.address)
         connectButton.isEnabled = false
         transport = ObdTransport(this).also { t ->

@@ -202,5 +202,4 @@
     <string name="car_voice_unavailable">Voice recognition is not available on this device</string>
     <string name="car_voice_not_found">Sorry, I didn\'t catch that</string>
     <string name="car_voice_open_contacts">Opening contacts for %1$s</string>
-    <string name="car_map_waiting_location">Waiting for GPS…</string>
 </resources>

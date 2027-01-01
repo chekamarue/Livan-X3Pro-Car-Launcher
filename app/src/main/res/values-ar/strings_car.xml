@@ -226,5 +226,4 @@
     <string name="car_voice_unavailable">التعرف على الصوت غير متوفر على هذا الجهاز</string>
     <string name="car_voice_not_found">عذراً، لم أفهم</string>
     <string name="car_voice_open_contacts">فتح جهات الاتصال من أجل %1$s</string>
-    <string name="car_map_waiting_location">بانتظار GPS…</string>
 </resources>

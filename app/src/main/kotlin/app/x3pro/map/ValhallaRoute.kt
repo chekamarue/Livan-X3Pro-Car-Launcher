@@ -130,17 +130,18 @@ internal object ValhallaRoute {
             )
         }
         // Voice announcements in step i describe the maneuver at the end of
-        // the segment -- i.e. raw step i+1; the first entry of step 0 describes
-        // the depart itself. Attach cues in order so the presentation can
-        // fire each once, within its distanceAlongGeometry of the maneuver.
+        // the segment -- i.e. raw step i+1 (verified live: the first cue of
+        // step 0 is the depart instruction for that maneuver, same target as
+        // the rest). Attach cues in order so the presentation can fire each
+        // once, within its distanceAlongGeometry of the maneuver.
         val cuesByTarget = mutableMapOf<Int, MutableList<VoiceCue>>()
         for (i in raw.indices) {
             val cues = raw[i].optJSONArray("voiceInstructions") ?: continue
+            val rawTarget = i + 1
             for (j in 0 until cues.length()) {
                 val cue = cues.optJSONObject(j) ?: continue
                 val announcement = cue.optString("announcement").trim()
                 if (announcement.isEmpty()) continue
-                val rawTarget = if (i == 0 && j == 0) 0 else i + 1
                 val target = baseIndexByRaw[rawTarget] ?: continue
                 cuesByTarget.getOrPut(target) { mutableListOf() }
                     .add(VoiceCue(announcement, cue.optDouble("distanceAlongGeometry", 50.0)))

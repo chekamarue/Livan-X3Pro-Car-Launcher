@@ -277,6 +277,30 @@
         </PreferenceScreen>
     </PreferenceCategory>
 
+    <PreferenceCategory android:title="@string/set_cat_vehicle">
+        <PreferenceScreen
+            android:key="sec_vehicle"
+            android:title="@string/set_cat_vehicle"
+            android:summary="@string/set_vehicle_summary">
+
+            <Preference
+                android:layout="@layout/pref_header"
+                android:selectable="false"
+                android:title="@string/set_cat_vehicle" />
+
+            <SwitchPreferenceCompat
+                android:key="obd_companion_enabled"
+                android:title="@string/ui_dev_obd_enable"
+                android:summary="@string/set_obd_enable_summary"
+                android:defaultValue="false" />
+
+            <Preference
+                android:key="obd_companion_open"
+                android:title="@string/ui_dev_obd_open"
+                android:summary="@string/set_obd_open_summary" />
+        </PreferenceScreen>
+    </PreferenceCategory>
+
     <!-- Hidden until unlocked (30 taps on the home status); see SettingsActivity.isAdvancedUnlocked. -->
     <PreferenceCategory android:key="advanced_group">
         <PreferenceScreen

@@ -30,6 +30,7 @@ object CarHomeTiles {
         Entry("iptv", ui.getString(R.string.car_tile_iptv), R.drawable.ic_tile_iptv),
         Entry("podcast", ui.getString(R.string.car_tile_podcast), R.drawable.ic_tile_podcast),
         Entry("map", ui.getString(R.string.car_tile_map), R.drawable.ic_tile_map),
+        Entry("obd", ui.getString(R.string.car_tile_obd), R.drawable.ic_tile_obd),
         Entry("quran", ui.getString(R.string.car_tile_quran), R.drawable.ic_tile_quran),
     )
 }

@@ -25,6 +25,10 @@
     <string name="set_cat_map">Map</string>
     <string name="set_map_prototype_title">Map prototype (MapLibre)</string>
     <string name="set_map_prototype_summary">Experimental static map only — no routing. Requires network + location permission</string>
+    <string name="set_cat_vehicle">Vehicle / OBD-II</string>
+    <string name="set_vehicle_summary">Read-only ELM327 dashboard and companion</string>
+    <string name="set_obd_enable_summary">Allow a manual read-only Bluetooth connection to a paired OBD adapter</string>
+    <string name="set_obd_open_summary">Open the phone companion to grant Bluetooth permission and connect</string>
     <string name="set_cat_connection">Connection</string>
     <string name="set_cat_debug">Debug</string>
 

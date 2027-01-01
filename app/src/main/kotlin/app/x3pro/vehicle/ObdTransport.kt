@@ -25,7 +25,7 @@ import java.util.UUID
  *   requests built by [Obd] -- never fault clears (mode 04), never writes to
  *   the ECU (modes 02/03/08+), no control commands.
  * - No background service, no auto-reconnect loop, no Bluetooth-on requests
- *   at app start; the user starts everything from the debug screen.
+ *   at app start; the user starts every connection manually.
  * - [BLUETOOTH_CONNECT] is only requested at the moment the user taps
  *   connect with the companion already enabled (opt-in sensitive permission).
  */
@@ -61,13 +61,20 @@ class ObdTransport(private val context: Context) {
             // a plain serial channel keeps the phone-side permission surface
             // at BLUETOOTH_CONNECT only).
             val socket: BluetoothSocket = device.createInsecureRfcommSocketToServiceRecord(SERIAL_SPP_UUID)
-            // Never run discovery concurrently -- it makes connection fail.
-            runCatching { adapter.cancelDiscovery() }
-            socket.connect()
             this.socket = socket
-            Thread { pump(socket, listener) }.apply {
+            Thread {
+                try {
+                    // Never run discovery concurrently -- it makes connection fail.
+                    runCatching { adapter.cancelDiscovery() }
+                    socket.connect()
+                    pump(socket, listener)
+                } catch (e: IOException) {
+                    fail(listener, "Connect failed: ${e.message}")
+                    runCatching { socket.close() }
+                }
+            }.apply {
                 isDaemon = true
-                name = "obd-read"
+                name = "obd-connect"
                 start()
             }
             true

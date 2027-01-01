@@ -8,6 +8,7 @@
     <string name="car_tile_iptv">IPTV</string>
     <string name="car_tile_podcast">Podcasts</string>
     <string name="car_tile_map">Map</string>
+    <string name="car_tile_obd">OBD-II</string>
     <string name="car_map_disabled">Map prototype is off — enable it in Settings</string>
     <string name="car_map_waiting_location">Waiting for GPS…</string>
     <string name="car_map_following">Following GPS</string>
@@ -19,6 +20,11 @@
     <string name="car_map_eta">%1$s · %2$s · %3$s</string>
     <string name="car_map_speed_limit">%1$d km/h</string>
     <string name="car_map_rerouting">Rerouting…</string>
+    <string name="car_obd_title">OBD-II dashboard</string>
+    <string name="car_obd_ready">Read-only: enable in Settings, pair an ELM327 adapter, then connect.</string>
+    <string name="car_obd_enable_in_settings">Enable OBD-II companion in Settings first.</string>
+    <string name="car_obd_permission_needed">Bluetooth permission needed. Open the phone OBD-II companion once to grant it.</string>
+    <string name="car_obd_no_adapter">No paired Bluetooth adapter found.</string>
 
     <!-- Home screen -->
     <string name="car_home_all_times">All times  ›</string>

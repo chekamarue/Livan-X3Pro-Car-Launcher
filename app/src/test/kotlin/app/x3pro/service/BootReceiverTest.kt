@@ -62,6 +62,8 @@ class BootReceiverTest {
         `when`(intent.action).thenReturn(Intent.ACTION_BOOT_COMPLETED)
         val prefs = mock(android.content.SharedPreferences::class.java)
         `when`(prefs.getBoolean(BootReceiver.KEY, false)).thenReturn(true)
+        // The auto-connect switch (v1.17.1) also gates boot; default is on.
+        `when`(prefs.getBoolean("auto_connect_saved_wireless", true)).thenReturn(true)
         `when`(prefs.getString("wireless_car_address", null)).thenReturn("aa:bb:cc:dd:ee:ff")
         `when`(prefs.getString("wireless_car_name", null)).thenReturn("My Car")
         val ctx = stubContext(prefs)
@@ -69,5 +71,19 @@ class BootReceiverTest {
         // Intent built with the stubbed android.jar is a no-op shell; only the
         // start itself is observable here (extras are checked on-device).
         verify(ctx).startForegroundService(org.mockito.Mockito.any())
+    }
+
+    @Test
+    fun `auto-connect off does nothing even with pref on and a remembered car`() {
+        val receiver = BootReceiver()
+        val intent = mock(Intent::class.java)
+        `when`(intent.action).thenReturn(Intent.ACTION_BOOT_COMPLETED)
+        val prefs = mock(android.content.SharedPreferences::class.java)
+        `when`(prefs.getBoolean(BootReceiver.KEY, false)).thenReturn(true)
+        `when`(prefs.getBoolean("auto_connect_saved_wireless", true)).thenReturn(false)
+        `when`(prefs.getString("wireless_car_address", null)).thenReturn("aa:bb:cc:dd:ee:ff")
+        val ctx = stubContext(prefs)
+        receiver.onReceive(ctx, intent)
+        verify(ctx, org.mockito.Mockito.never()).startForegroundService(org.mockito.Mockito.any())
     }
 }

@@ -41,7 +41,8 @@ import javax.net.ssl.SSLException
  */
 class AaSessionProbe(
     private val context: Context,
-    private val config: Config = Config(),
+    /** Readable so reuse-decisions can compare it (see AaPreviewActivity). */
+    val config: Config = Config(),
 ) {
 
     data class Config(

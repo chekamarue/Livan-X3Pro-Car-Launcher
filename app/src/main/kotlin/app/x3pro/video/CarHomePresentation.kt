@@ -475,10 +475,15 @@ fun buildHomeContent(
     fun dashSeparator() = View(context).apply {
         setBackgroundColor(cardDivider)
     }
+    fun separator() = dashSeparator().apply {
+        layoutParams = LinearLayout.LayoutParams(dp(2), dp(34)).apply { marginStart = dp(4); marginEnd = dp(4) }
+    }
+    val sep1 = separator()
+    val sep2 = separator()
     dashCard.addView(speedCol)
-    dashCard.addView(dashSeparator(), LinearLayout.LayoutParams(dp(2), dp(34)).apply { marginStart = dp(4); marginEnd = dp(4) })
+    dashCard.addView(sep1)
     dashCard.addView(compassCol)
-    dashCard.addView(dashSeparator(), LinearLayout.LayoutParams(dp(2), dp(34)).apply { marginStart = dp(4); marginEnd = dp(4) })
+    dashCard.addView(sep2)
     dashCard.addView(prayerCol)
 
     // Live refresh: speed/heading every tick, next prayer looked up once a minute.
@@ -493,11 +498,12 @@ fun buildHomeContent(
         val fresh = fix != null && System.currentTimeMillis() - fix.time < 60_000L
         speedCol.visibility = if (showSpeed && fresh) View.VISIBLE else View.GONE
         compassCol.visibility = if (showCompass && fresh) View.VISIBLE else View.GONE
-
         if (fresh && fix != null && showSpeed) {
             val kmh = (fix.speed * 3.6f).toInt().coerceAtLeast(0)
             speedCol.getChildAt(0).let { (it as TextView).text = "$kmh" }
-            compassCol.getChildAt(0).let { (it as TextView).rotation = fix.bearing }
+        }
+        if (fresh && fix != null && showCompass) {
+            compassArrow.rotation = fix.bearing
         }
 
         val now = System.currentTimeMillis()
@@ -519,6 +525,12 @@ fun buildHomeContent(
             }.getOrDefault("")
         }
         prayerCol.visibility = if (showPrayer && prayerLabel.isNotEmpty()) View.VISIBLE else View.GONE
+        // Dividers follow their left neighbour so no orphaned line is left behind.
+        sep1.visibility = speedCol.visibility
+        sep2.visibility = prayerCol.visibility
+        val anyVisible = speedCol.visibility == View.VISIBLE ||
+            compassCol.visibility == View.VISIBLE || prayerCol.visibility == View.VISIBLE
+        dashCard.visibility = if (anyVisible) View.VISIBLE else View.GONE
         prayerValue.text = prayerLabel.ifEmpty { "--" }
     }
 

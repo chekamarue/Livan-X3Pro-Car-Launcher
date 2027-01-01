@@ -221,4 +221,10 @@
     <string name="car_phone_no_matches">لا نتائج</string>
     <string name="car_phone_permission_contacts">يلزم إذن جهات الاتصال. امنحه في تطبيق الهاتف ثم أعد فتح الهاتف.</string>
     <string name="car_phone_permission_calls">المكالمات الأخيرة غير متاحة: إذن سجل المكالمات مرفوض</string>
+
+    <string name="car_tile_voice">الصوت</string>
+    <string name="car_voice_unavailable">التعرف على الصوت غير متوفر على هذا الجهاز</string>
+    <string name="car_voice_not_found">عذراً، لم أفهم</string>
+    <string name="car_voice_open_contacts">فتح جهات الاتصال من أجل %1$s</string>
+    <string name="car_map_waiting_location">بانتظار GPS…</string>
 </resources>

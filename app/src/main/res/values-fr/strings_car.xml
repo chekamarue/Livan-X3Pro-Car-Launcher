@@ -203,4 +203,10 @@
     <string name="car_phone_no_matches">Aucun résultat</string>
     <string name="car_phone_permission_contacts">Autorisation Contacts requise. Accordez-la dans l\'application, puis rouvrez Téléphone.</string>
     <string name="car_phone_permission_calls">Appels récents indisponibles : autorisation journal d\'appels refusée</string>
+
+    <string name="car_tile_voice">Voix</string>
+    <string name="car_voice_unavailable">La reconnaissance vocale n\'est pas disponible sur cet appareil</string>
+    <string name="car_voice_not_found">Désolé, je n\'ai pas compris</string>
+    <string name="car_voice_open_contacts">Ouverture des contacts pour %1$s</string>
+    <string name="car_map_waiting_location">En attente du GPS…</string>
 </resources>

@@ -289,6 +289,12 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 "module_contacts_enabled", "module_radio_enabled",
                 "module_iptv_enabled", "module_podcast_enabled",
                 "module_quran_enabled", "map_prototype_enabled",
+                // v1.18: voice, media queue and dashboard widgets
+                "voice_control_enabled", "voice_mode", "voice_confirmations",
+                "media_queue_enabled", "media_queue_persist",
+                "dashboard_widgets_enabled", "dashboard_speed_enabled",
+                "dashboard_compass_enabled", "dashboard_prayer_enabled",
+                "prayer_method",
             ).forEach { key ->
                 findPreference<Preference>(key)?.setOnPreferenceChangeListener { _, _ ->
                     app.x3pro.video.CarHomePresentation.notifyTilesChanged()

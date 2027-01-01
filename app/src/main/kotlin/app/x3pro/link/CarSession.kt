@@ -82,6 +82,18 @@ class CarSession(
         val aaRunning = app.x3pro.aa.AaSessionProbe.active != null
         val mirrorActive = display.mode == CarDisplay.Mode.MIRROR || display.hasProjection()
         val ytSignedIn = runCatching { app.x3pro.settings.YouTubeAccountActivity.isSignedIn() }.getOrDefault(false)
+        val voiceTile = if (AppSettings.voiceControlEnabled(context)) {
+            listOf(
+                // Mic tile (v1.18.0): tap-to-talk. The voice mode setting only
+                // adds always-listening wake detection; tapping stays the entry
+                // point either way, so the tile is identical in both modes.
+                app.x3pro.video.CarHomeTiles.voiceEntry(uiCtx).let { entry ->
+                    CarHomePresentation.Tile(entry.label, entry.iconRes) { runVoiceCommand() }
+                },
+            )
+        } else {
+            emptyList()
+        }
         return catalog.map { tile ->
             val badgeRes = app.x3pro.video.TileBadges.labelRes(
                 app.x3pro.video.TileBadges.kind(tile.id, aaRunning, phase, mirrorActive, ytSignedIn),
@@ -93,7 +105,7 @@ class CarSession(
                         android.util.Log.e("CarSession", "tile ${tile.id} failed", ex)
                     }
             }
-        }
+        } + voiceTile
     }
 
     private fun exitToHome(): Unit { display.showHome(); setVideoMode(false) }
@@ -277,6 +289,7 @@ class CarSession(
                 accessoryModel = accessory.model, bytesRead = 0, bytesWritten = 0, lastError = null)
         }
         app.x3pro.diagnostics.TripLogger.start(context)
+        app.x3pro.media.MediaQueue.restore(context, app.x3pro.settings.AppSettings.mediaQueuePersist(context))
         features.start()
         transport = AdbTransport(conn, logger, channels(), ::onTransportClosed).also { it.start() }
         return true
@@ -285,6 +298,7 @@ class CarSession(
     /** The same channels over the car's Wi-Fi Direct TCP connections (no USB). */
     fun startWireless() {
         app.x3pro.diagnostics.TripLogger.start(context)
+        app.x3pro.media.MediaQueue.restore(context, app.x3pro.settings.AppSettings.mediaQueuePersist(context))
         features.start()
         val t = SocketTransport(logger, channels(), ::onTransportClosed)
         transport = t
@@ -720,6 +734,52 @@ class CarSession(
         // Lists + audio only; keep the low-latency (non-video) encoder regime like radio.
         display.showQuran()
         setVideoMode(false)
+    }
+
+    /**
+     * Voice control (v1.18.0): one recognition pass, then route the command
+     * to what the session already does. Unknown/unmatched input just speaks a
+     * short "didn't catch that" so the driver is never left guessing.
+     */
+    private fun runVoiceCommand() {
+        app.x3pro.voice.VoiceControl.listenFromCar(context, onCommand = { cmd ->
+            runCatching { executeVoice(cmd) }.onFailure {
+                logger.log("voice command failed: $it")
+            }
+        })
+    }
+
+    private fun executeVoice(cmd: app.x3pro.voice.VoiceCommands.Command) {
+        when (cmd) {
+            is app.x3pro.voice.VoiceCommands.Command.Open -> {
+                val labels = homeTiles().map { it.label }
+                val match = app.x3pro.voice.VoiceCommands.bestMatch(cmd.app, labels)
+                val tile = homeTiles().firstOrNull { it.label == match }
+                if (tile != null) {
+                    tile.onTap()
+                    app.x3pro.voice.VoiceControl.say(context, match.orEmpty())
+                } else {
+                    app.x3pro.voice.VoiceControl.say(context, ui.getString(R.string.car_voice_not_found))
+                }
+            }
+            is app.x3pro.voice.VoiceCommands.Command.Navigate -> {
+                // The map picker owns search; hand it the spoken text.
+                context.startActivity(
+                    android.content.Intent(context, app.x3pro.map.DestinationPickerActivity::class.java)
+                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                        .putExtra(app.x3pro.map.DestinationPickerActivity.EXTRA_QUERY, cmd.destination),
+                )
+            }
+            is app.x3pro.voice.VoiceCommands.Command.Call -> {
+                openContacts()
+                app.x3pro.voice.VoiceControl.say(context, ui.getString(R.string.car_voice_open_contacts, cmd.name))
+            }
+            app.x3pro.voice.VoiceCommands.Command.PlayPause -> app.x3pro.media.MediaQueue.togglePlayPause()
+            app.x3pro.voice.VoiceCommands.Command.Next -> app.x3pro.media.MediaQueue.next()
+            app.x3pro.voice.VoiceCommands.Command.Previous -> app.x3pro.media.MediaQueue.previous()
+            is app.x3pro.voice.VoiceCommands.Command.Unknown ->
+                app.x3pro.voice.VoiceControl.say(context, ui.getString(R.string.car_voice_not_found))
+        }
     }
 
 

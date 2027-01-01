@@ -212,6 +212,37 @@ object AppSettings {
     fun mapPrototypeEnabled(context: Context): Boolean =
         prefs(context).getBoolean("map_prototype_enabled", false)
 
+    // --- v1.18.0: voice control, media queue, dashboard widgets ---
+
+    fun voiceControlEnabled(context: Context): Boolean =
+        prefs(context).getBoolean("voice_control_enabled", true)
+
+    /** "tap" (default) or "always": always adds the wake-word listener. */
+    fun voiceAlwaysListening(context: Context): Boolean =
+        prefs(context).getString("voice_mode", "tap") == "always"
+
+    fun voiceConfirmations(context: Context): Boolean =
+        prefs(context).getBoolean("voice_confirmations", true)
+
+    fun mediaQueueEnabled(context: Context): Boolean =
+        prefs(context).getBoolean("media_queue_enabled", true)
+
+    fun mediaQueuePersist(context: Context): Boolean =
+        prefs(context).getBoolean("media_queue_persist", true)
+
+    fun dashboardWidgetsEnabled(context: Context): Boolean =
+        prefs(context).getBoolean("dashboard_widgets_enabled", true)
+
+    fun dashboardSpeedEnabled(context: Context): Boolean =
+        prefs(context).getBoolean("dashboard_speed_enabled", true)
+
+    fun dashboardCompassEnabled(context: Context): Boolean =
+        prefs(context).getBoolean("dashboard_compass_enabled", true)
+
+    fun dashboardPrayerEnabled(context: Context): Boolean =
+        prefs(context).getBoolean("dashboard_prayer_enabled", true)
+
+
 
     // --- wireless (Wi-Fi Direct) remembered car ---
     fun wirelessCar(context: Context): RememberedCar? {

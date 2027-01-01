@@ -112,4 +112,28 @@
         <item>cities</item>
         <item>abstract</item>
     </string-array>
+
+    <string-array name="voice_mode_entries">
+        <item>Tap the microphone</item>
+        <item>Always listening ("Hey X3")</item>
+    </string-array>
+    <string-array name="voice_mode_values" translatable="false">
+        <item>tap</item>
+        <item>always</item>
+    </string-array>
+
+    <string-array name="prayer_method_entries">
+        <item>Muslim World League</item>
+        <item>Egyptian General Authority</item>
+        <item>University of Karachi</item>
+        <item>ISNA (North America)</item>
+        <item>Umm al-Qura (Makkah)</item>
+    </string-array>
+    <string-array name="prayer_method_values" translatable="false">
+        <item>mwl</item>
+        <item>egyptian</item>
+        <item>karachi</item>
+        <item>isna</item>
+        <item>umm_al_qura</item>
+    </string-array>
 </resources>

@@ -197,4 +197,10 @@
     <string name="car_phone_no_matches">No matches</string>
     <string name="car_phone_permission_contacts">Contacts permission needed. Allow it in the phone app, then reopen Phone.</string>
     <string name="car_phone_permission_calls">Recent calls unavailable: call log permission denied</string>
+
+    <string name="car_tile_voice">Voice</string>
+    <string name="car_voice_unavailable">Voice recognition is not available on this device</string>
+    <string name="car_voice_not_found">Sorry, I didn\'t catch that</string>
+    <string name="car_voice_open_contacts">Opening contacts for %1$s</string>
+    <string name="car_map_waiting_location">Waiting for GPS…</string>
 </resources>

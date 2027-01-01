@@ -426,6 +426,102 @@ fun buildHomeContent(
     duaCard.addView(duaAr, LinearLayout.LayoutParams(wrap, wrap))
     duaCard.addView(duaEn, LinearLayout.LayoutParams(wrap, wrap).apply { topMargin = dp(10) })
 
+    // ===== DASHBOARD CARD (bottom-right, above the du'a card) =====
+    // Speed/compass come from the same GPS fix the map uses; the prayer row
+    // needs a location, so each row hides itself when its data is missing.
+    val dashEnabled = app.x3pro.settings.AppSettings.dashboardWidgetsEnabled(context)
+    val dashCard = LinearLayout(context).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        background = masterCardBg
+        setPadding(dp(20), dp(10), dp(20), dp(10))
+        elevation = dp(10).toFloat()
+        visibility = if (dashEnabled) View.VISIBLE else View.GONE
+    }
+    root.addView(dashCard, FrameLayout.LayoutParams(wrap, wrap).apply {
+        gravity = Gravity.BOTTOM or Gravity.END
+        // Sits one dua card + a gap above the bottom edge.
+        bottomMargin = dp(119 + 140)
+        marginEnd = dp(78)
+    })
+    fun dashColumn(value: TextView, caption: TextView) = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER_HORIZONTAL
+        setPadding(dp(10), 0, dp(10), 0)
+        addView(value, LinearLayout.LayoutParams(wrap, wrap))
+        addView(caption, LinearLayout.LayoutParams(wrap, wrap))
+    }
+    fun dashValue() = label(26f, colors.text, bold = true).apply { gravity = Gravity.CENTER_HORIZONTAL }
+    fun dashCaption() = label(10f, colors.textLo).apply { gravity = Gravity.CENTER_HORIZONTAL }
+    val speedCol = dashColumn(
+        dashValue().apply { text = "--" },
+        dashCaption().apply { text = context.getString(R.string.car_dash_speed) },
+    )
+    val compassArrow = TextView(context).apply {
+        text = "▲"
+        setTextColor(colors.text)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 26f)
+        gravity = Gravity.CENTER_HORIZONTAL
+    }
+    val compassCol = dashColumn(
+        compassArrow,
+        dashCaption().apply { text = context.getString(R.string.car_dash_compass) },
+    )
+    val prayerValue = dashValue().apply { text = "--" }
+    val prayerCol = dashColumn(
+        prayerValue,
+        dashCaption().apply { text = context.getString(R.string.car_dash_prayer) },
+    )
+    fun dashSeparator() = View(context).apply {
+        setBackgroundColor(cardDivider)
+    }
+    dashCard.addView(speedCol)
+    dashCard.addView(dashSeparator(), LinearLayout.LayoutParams(dp(2), dp(34)).apply { marginStart = dp(4); marginEnd = dp(4) })
+    dashCard.addView(compassCol)
+    dashCard.addView(dashSeparator(), LinearLayout.LayoutParams(dp(2), dp(34)).apply { marginStart = dp(4); marginEnd = dp(4) })
+    dashCard.addView(prayerCol)
+
+    // Live refresh: speed/heading every tick, next prayer looked up once a minute.
+    var lastPrayerLookupAt = 0L
+    var prayerLabel = ""
+    fun refreshDashboard() {
+        if (!dashEnabled) return
+        val showSpeed = app.x3pro.settings.AppSettings.dashboardSpeedEnabled(context)
+        val showCompass = app.x3pro.settings.AppSettings.dashboardCompassEnabled(context)
+        val showPrayer = app.x3pro.settings.AppSettings.dashboardPrayerEnabled(context)
+        val fix = runCatching { app.x3pro.video.LocationProvider.lastLocation(context) }.getOrNull()
+        val fresh = fix != null && System.currentTimeMillis() - fix.time < 60_000L
+        speedCol.visibility = if (showSpeed && fresh) View.VISIBLE else View.GONE
+        compassCol.visibility = if (showCompass && fresh) View.VISIBLE else View.GONE
+
+        if (fresh && fix != null && showSpeed) {
+            val kmh = (fix.speed * 3.6f).toInt().coerceAtLeast(0)
+            speedCol.getChildAt(0).let { (it as TextView).text = "$kmh" }
+            compassCol.getChildAt(0).let { (it as TextView).rotation = fix.bearing }
+        }
+
+        val now = System.currentTimeMillis()
+        if (showPrayer && fresh && fix != null && now - lastPrayerLookupAt > 60_000L) {
+            lastPrayerLookupAt = now
+            prayerLabel = runCatching {
+                val times = app.x3pro.quran.PrayerCalc.forDay(
+                    fix.latitude,
+                    fix.longitude,
+                    app.x3pro.quran.PrayerMethod.current(context),
+                )
+                val next = times.next(now)
+                if (next == null) "" else {
+                    val name = context.getString(app.x3pro.quran.prayerNameRes(next.name))
+                    val clock = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
+                        .format(java.util.Date(next.atMillis))
+                    "$name $clock"
+                }
+            }.getOrDefault("")
+        }
+        prayerCol.visibility = if (showPrayer && prayerLabel.isNotEmpty()) View.VISIBLE else View.GONE
+        prayerValue.text = prayerLabel.ifEmpty { "--" }
+    }
+
     // ===== compact floating media capsule =====
     // Shows the one active background source. Podcast playback takes priority;
     // starting either source stops the other, so controls never target both.
@@ -754,6 +850,7 @@ fun buildHomeContent(
             if (!root.isAttachedToWindow) return
             refreshTrip()
             refreshWeather()
+            refreshDashboard()
             YouTubeMusicHolder.refreshState()
             val podcastActive = PodcastPlayerHolder.isActive
             if (podcastActive || YouTubeMusicHolder.isActive()) {
@@ -769,6 +866,11 @@ fun buildHomeContent(
                     mediaTitleTv.text = YouTubeMusicHolder.title?.takeIf { it.isNotBlank() } ?: "YouTube Music"
                     mediaSubTv.text = YouTubeMusicHolder.artist?.takeIf { it.isNotBlank() } ?: "YouTube Music"
                     mediaPlayPauseBtn.text = if (YouTubeMusicHolder.isPlaying) "⏸" else "▶"
+                }
+                // Queue count (v1.18.0): "+3" when items are queued.
+                if (app.x3pro.settings.AppSettings.mediaQueueEnabled(context)) {
+                    val q = app.x3pro.media.MediaQueue.upNext.size
+                    if (q > 0) mediaSubTv.text = (mediaSubTv.text.toString()) + "  +$q"
                 }
                 val progFrac = if (podcastActive) PodcastPlayerHolder.progressFraction else YouTubeMusicHolder.progressFraction
                 if (progFrac >= 0f) {

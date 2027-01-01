@@ -23,6 +23,10 @@ object CarHomeTiles {
     fun filterEnabled(entries: List<Entry>, isEnabled: (String) -> Boolean): List<Entry> =
         entries.filter { isEnabled(it.id) }
 
+    /** The mic tile (v1.18.0): separate from the module catalog, it has its own setting. */
+    fun voiceEntry(ui: android.content.Context): Entry =
+        Entry("voice", ui.getString(R.string.car_tile_voice), R.drawable.ic_tile_voice)
+
     /** The shipped tiles, in factory order, minus disabled modules. */
     fun catalog(ui: android.content.Context): List<Entry> = filterEnabled(
         listOf(

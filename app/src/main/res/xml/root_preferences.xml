@@ -610,6 +610,77 @@
                     android:summary="@string/set_weather_licence_summary" />
             </PreferenceScreen>
 
+            <PreferenceScreen
+                android:key="sec_voice_dashboard"
+                android:title="@string/set_cat_voice_dashboard">
+
+                <Preference
+                    android:layout="@layout/pref_header"
+                    android:selectable="false"
+                    android:title="@string/set_cat_voice_dashboard" />
+
+                <SwitchPreferenceCompat
+                    android:key="voice_control_enabled"
+                    android:title="@string/set_voice_enabled_title"
+                    android:summary="@string/set_voice_enabled_summary"
+                    android:defaultValue="true" />
+                <ListPreference
+                    android:key="voice_mode"
+                    android:title="@string/set_voice_mode_title"
+                    android:summary="@string/set_voice_mode_summary"
+                    android:entries="@array/voice_mode_entries"
+                    android:entryValues="@array/voice_mode_values"
+                    android:defaultValue="tap" />
+                <SwitchPreferenceCompat
+                    android:key="voice_confirmations"
+                    android:title="@string/set_voice_confirm_title"
+                    android:summary="@string/set_voice_confirm_summary"
+                    android:defaultValue="true" />
+                <Preference
+                    android:key="voice_commands_info"
+                    android:title="@string/set_voice_commands_title"
+                    android:summary="@string/set_voice_commands_summary" />
+
+                <SwitchPreferenceCompat
+                    android:key="media_queue_enabled"
+                    android:title="@string/set_media_queue_title"
+                    android:summary="@string/set_media_queue_summary"
+                    android:defaultValue="true" />
+                <SwitchPreferenceCompat
+                    android:key="media_queue_persist"
+                    android:title="@string/set_media_queue_persist_title"
+                    android:summary="@string/set_media_queue_persist_summary"
+                    android:defaultValue="true" />
+
+                <SwitchPreferenceCompat
+                    android:key="dashboard_widgets_enabled"
+                    android:title="@string/set_dash_enabled_title"
+                    android:summary="@string/set_dash_enabled_summary"
+                    android:defaultValue="true" />
+                <SwitchPreferenceCompat
+                    android:key="dashboard_speed_enabled"
+                    android:title="@string/set_dash_speed_title"
+                    android:summary="@string/set_dash_speed_summary"
+                    android:defaultValue="true" />
+                <SwitchPreferenceCompat
+                    android:key="dashboard_compass_enabled"
+                    android:title="@string/set_dash_compass_title"
+                    android:summary="@string/set_dash_compass_summary"
+                    android:defaultValue="true" />
+                <SwitchPreferenceCompat
+                    android:key="dashboard_prayer_enabled"
+                    android:title="@string/set_dash_prayer_title"
+                    android:summary="@string/set_dash_prayer_summary"
+                    android:defaultValue="true" />
+                <ListPreference
+                    android:key="prayer_method"
+                    android:title="@string/set_prayer_method_title"
+                    android:summary="@string/set_prayer_method_summary"
+                    android:entries="@array/prayer_method_entries"
+                    android:entryValues="@array/prayer_method_values"
+                    android:defaultValue="mwl" />
+            </PreferenceScreen>
+
         </PreferenceScreen>
     </PreferenceCategory>
 

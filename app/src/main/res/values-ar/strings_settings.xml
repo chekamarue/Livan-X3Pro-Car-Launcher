@@ -262,4 +262,37 @@
     <string name="set_auto_connect_summary">بدء السيارة اللاسلكية المحفوظة تلقائيًا عند التشغيل وعند ظهور وصلة Bluetooth. لا يتأثر الاختيار اليدوي.</string>
     <string name="set_auto_reconnect_wireless_title">إعادة الاتصال التلقائي (لاسلكي)</string>
     <string name="set_auto_reconnect_wireless_summary">إعادة محاولة جلسة لاسلكية منقطعة مع تأخير متزايد. لا تتأثر البدايات الأولية.</string>
+
+    <string name="set_cat_voice_dashboard">الصوت ولوحة القيادة</string>
+    <string name="set_voice_enabled_title">التحكم الصوتي</string>
+    <string name="set_voice_enabled_summary">إظهار الميكروفون على شاشة السيارة للتحكم بالأوامر الصوتية</string>
+    <string name="set_voice_mode_title">وضع الاستماع</string>
+    <string name="set_voice_mode_summary">باللمس: اضغط الميكروفون كل مرة. دائماً: قل «Hey X3» أثناء الجلسة.</string>
+    <string name="set_voice_confirm_title">الردود الصوتية</string>
+    <string name="set_voice_confirm_summary">تأكيد الأوامر وقراءة النتائج بصوت عالٍ</string>
+    <string name="set_voice_commands_title">الأوامر المدعومة</string>
+    <string name="set_voice_commands_summary">الملاحة إلى مكان، اتصال بجهة اتصال، فتح تطبيق، إيقاف / متابعة / التالي، الراديو</string>
+    <string name="set_media_queue_title">قائمة التشغيل</string>
+    <string name="set_media_queue_summary">عرض ما يُشغَّل الآن وقائمة التالي على شاشة السيارة: يوتيوب ميوزيك والراديو وIPTV</string>
+    <string name="set_media_queue_persist_title">تذكّر القائمة</string>
+    <string name="set_media_queue_persist_summary">متابعة من حيث توقفت بعد انتهاء الجلسة</string>
+    <string name="set_dash_enabled_title">بطاقة لوحة القيادة</string>
+    <string name="set_dash_enabled_summary">إظهار بطاقة السرعة والاتجاه والصلاة على شاشة السيارة</string>
+    <string name="set_dash_speed_title">السرعة</string>
+    <string name="set_dash_speed_summary">السرعة الحالية من GPS (بعد أول تحديد للموقع)</string>
+    <string name="set_dash_compass_title">البوصلة</string>
+    <string name="set_dash_compass_summary">اتجاه السير من GPS (أثناء الحركة)</string>
+    <string name="set_dash_prayer_title">الصلاة القادمة</string>
+    <string name="set_dash_prayer_summary">وقت الصلاة القادمة والعد التنازلي حسب موقعك</string>
+    <string name="set_prayer_method_title">طريقة حساب أوقات الصلاة</string>
+    <string name="set_prayer_method_summary">المرجع المستخدم لبطاقة الصلاة القادمة</string>
+
+    <string name="car_dash_speed">km/h</string>
+    <string name="car_dash_compass">الاتجاه</string>
+    <string name="car_dash_prayer">الصلاة القادمة</string>
+    <string name="prayer_fajr">الفجر</string>
+    <string name="prayer_dhuhr">الظهر</string>
+    <string name="prayer_asr">العصر</string>
+    <string name="prayer_maghrib">المغرب</string>
+    <string name="prayer_isha">العشاء</string>
 </resources>

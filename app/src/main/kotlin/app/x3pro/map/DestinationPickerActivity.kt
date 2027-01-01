@@ -87,6 +87,10 @@ class DestinationPickerActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         history = DestinationHistory.load(this)
+        // Voice "navigate to X" (v1.18.0) opens the picker with the text ready.
+        intent.getStringExtra(EXTRA_QUERY)?.takeIf { it.isNotBlank() }?.let { q ->
+            query = q.take(160)
+        }
         val granted = checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) ==
             android.content.pm.PackageManager.PERMISSION_GRANTED ||
             checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) ==
@@ -101,6 +105,13 @@ class DestinationPickerActivity : ComponentActivity() {
             )
         }
         setContent { X3ProTheme { DestinationPickerScreen(::search, ::pick, ::chooseAlternative, query, results, alternatives, history, loading, routing, message, onQueryChange = { query = it }, onBack = { finish() }) } }
+        // Voice-opened search: run it right away instead of waiting for a key.
+        if (query.isNotBlank()) search(query)
+    }
+
+    companion object {
+        /** Extra for voice "navigate to X" (v1.18.0): pre-fills and runs the search. */
+        const val EXTRA_QUERY = "app.x3pro.map.extra.QUERY"
     }
 
     /** Last-known fix, else one fresh GPS/network update (up to 10 s). Null when none. */

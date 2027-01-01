@@ -23,7 +23,10 @@ enum class AppTheme(val value: String) {
         fun current(context: Context): AppTheme =
             PreferenceManager.getDefaultSharedPreferences(context).getString(PREF_KEY, null)
                 ?.let { v -> entries.firstOrNull { it.value == v } }
-                ?: NIGHT
+                // Nothing stored = follow the sun (matches the picker's
+                // defaultValue="auto"); a forced NIGHT default made every
+                // fresh install's map render the dark style all day.
+                ?: AUTO
 
         fun set(context: Context, theme: AppTheme) =
             PreferenceManager.getDefaultSharedPreferences(context).edit().putString(PREF_KEY, theme.value).apply()

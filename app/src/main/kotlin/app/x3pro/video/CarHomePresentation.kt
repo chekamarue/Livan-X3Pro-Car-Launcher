@@ -256,7 +256,8 @@ fun buildHomeContent(
     })
 
     // Row 1: Trip + Battery, with hairline bottom border.
-    val utilityDivider = View(context).apply { setBackgroundColor(Color.argb(30, 255, 255, 255)) }
+    val cardDivider = colors.outline
+    val utilityDivider = View(context).apply { setBackgroundColor(cardDivider) }
     val utilityRow = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
@@ -339,7 +340,7 @@ fun buildHomeContent(
     masterCard.addView(clockBlock, LinearLayout.LayoutParams(match, wrap))
 
     // Row 3: Today's weather, hairlines top and bottom.
-    val weatherDividerTop = View(context).apply { setBackgroundColor(Color.argb(26, 255, 255, 255)) }
+    val weatherDividerTop = View(context).apply { setBackgroundColor(cardDivider) }
     val weatherToday = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
@@ -354,7 +355,7 @@ fun buildHomeContent(
         addView(weatherTemp, LinearLayout.LayoutParams(wrap, wrap))
         addView(weatherCond, LinearLayout.LayoutParams(wrap, wrap))
     }, LinearLayout.LayoutParams(wrap, wrap).apply { marginStart = dp(12) })
-    val weatherDividerBottom = View(context).apply { setBackgroundColor(Color.argb(26, 255, 255, 255)) }
+    val weatherDividerBottom = View(context).apply { setBackgroundColor(cardDivider) }
     masterCard.addView(weatherDividerTop, LinearLayout.LayoutParams(match, dp(1)))
     masterCard.addView(weatherToday, LinearLayout.LayoutParams(match, wrap))
     masterCard.addView(weatherDividerBottom, LinearLayout.LayoutParams(match, dp(1)))
@@ -569,7 +570,7 @@ fun buildHomeContent(
         gravity = Gravity.BOTTOM
         marginStart = dp(84) // 4.4% of 1920; start/end so it mirrors in RTL
         marginEnd = dp(84)
-        bottomMargin = dp(44) // 8.2% of the 540dp design height
+        bottomMargin = dp(16) // reduced from 44dp to give more space between Duaa card and menu
     })
     menu.setOnScrollChangeListener { _, _, _, _, _ ->
         val childWidth = menu.getChildAt(0)?.width ?: 0

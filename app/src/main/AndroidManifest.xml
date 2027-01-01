@@ -100,12 +100,6 @@
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
             android:exported="false" />
 
-        <!-- Opt-in read-only OBD-II companion. Not exported; opened from normal Settings and Developer tools. -->
-        <activity
-            android:name=".vehicle.ObdCompanionActivity"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
-            android:exported="false" />
-
         <activity
             android:name=".NearbyCarsActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"

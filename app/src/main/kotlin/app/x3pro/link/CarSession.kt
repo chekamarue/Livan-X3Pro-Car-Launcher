@@ -73,7 +73,6 @@ class CarSession(
             "iptv" to { openIptv() },
             "podcast" to { openPodcast() },
             "map" to { openMap() },
-            "obd" to { openObd() },
             "quran" to { openQuran() },
         )
         // Tile state badges (v1.4.1): AA running / car link up, mirroring,
@@ -714,11 +713,6 @@ class CarSession(
         }
         // Static map only; no full-motion video encoder regime needed.
         display.showMap()
-        setVideoMode(false)
-    }
-
-    private fun openObd() {
-        display.showObd()
         setVideoMode(false)
     }
 

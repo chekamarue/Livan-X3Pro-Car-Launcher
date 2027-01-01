@@ -249,6 +249,10 @@ class MainActivity : androidx.activity.ComponentActivity() {
     }
 
     private fun maybeAutoStartSavedWireless() {
+        if (!AppSettings.autoConnectSavedWireless(this)) {
+            Log.i(TAG, "maybeAutoStartSavedWireless: auto-connect disabled -- skipping")
+            return
+        }
         val car = AppSettings.wirelessCar(this)
         if (car == null) {
             Log.i(TAG, "maybeAutoStartSavedWireless: no saved car -- skipping")

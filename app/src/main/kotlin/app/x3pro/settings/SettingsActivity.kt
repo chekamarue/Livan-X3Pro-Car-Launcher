@@ -281,10 +281,6 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 app.x3pro.video.CarHomePresentation.notifyTilesChanged()
                 true
             }
-            findPreference<Preference>("obd_companion_open")?.setOnPreferenceClickListener {
-                startActivity(Intent(requireContext(), app.x3pro.vehicle.ObdCompanionActivity::class.java))
-                true
-            }
             findPreference<Preference>("developer_tools")?.setOnPreferenceClickListener {
                 startActivity(Intent(requireContext(), app.x3pro.diagnostics.DeveloperToolsActivity::class.java))
                 true

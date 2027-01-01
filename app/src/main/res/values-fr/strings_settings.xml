@@ -256,4 +256,10 @@
     <string name="set_advanced_unlock_hint">Continuez à toucher — presque là</string>
     <string name="set_direct_video_title">Vidéo directe (expérimental)</string>
     <string name="set_direct_video_summary">Envoie la vidéo d\'Android Auto directement à la voiture, sans la décoder ni la ré-encoder : moins de latence, image plus nette. Remplit l\'écran (Ajuster/Remplir et la résolution ne s\'appliquent pas). Pas de barre Retour/Accueil dans Android Auto : utilisez la touche Accueil de la voiture. Désactivez si l\'image est noire ou abîmée.</string>
+    <string name="set_cat_youtube_music">YouTube Music</string>
+    <string name="set_enable_summary">Afficher la tuile sur le tableau de bord et permettre de l'ouvrir depuis là</string>
+    <string name="set_auto_connect_title">Connexion auto à la voiture mémorisée</string>
+    <string name="set_auto_connect_summary">Démarrer automatiquement la voiture sans fil mémorisée au lancement et quand sa liaison Bluetooth apparaît. La sélection manuelle n'est pas affectée.</string>
+    <string name="set_auto_reconnect_wireless_title">Reconnexion auto (sans fil)</string>
+    <string name="set_auto_reconnect_wireless_summary">Réessayer une session sans fil coupée avec recul progressif. Les démarrages initiaux ne sont pas affectés.</string>
 </resources>

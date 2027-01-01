@@ -49,6 +49,7 @@ class BluetoothAutoConnectReceiver : BroadcastReceiver() {
             return
         }
 
+        if (!AppSettings.autoConnectSavedWireless(context)) return
         val isAclConnect = action == BluetoothDevice.ACTION_ACL_CONNECTED
         val isProfileConnect = (action == BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED ||
             action == BluetoothHeadset.ACTION_CONNECTION_STATE_CHANGED) &&

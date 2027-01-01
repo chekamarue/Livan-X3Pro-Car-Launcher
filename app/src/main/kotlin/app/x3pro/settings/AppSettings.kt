@@ -96,6 +96,22 @@ object AppSettings {
     fun autoReconnectUsb(context: Context): Boolean =
         prefs(context).getBoolean("auto_reconnect_usb", true)
 
+    /** Gates automatic saved-wireless starts (launch + BT), not the manual picker. Default on. */
+    fun autoConnectSavedWireless(context: Context): Boolean =
+        prefs(context).getBoolean("auto_connect_saved_wireless", true)
+
+    /** Gates wireless mid-session retry/backoff only; initial starts are unaffected. Default on. */
+    fun autoReconnectWireless(context: Context): Boolean =
+        prefs(context).getBoolean("auto_reconnect_wireless", true)
+
+    /** Per-module Enable switch: gates the car dashboard tile (see CarHomeTiles). */
+    fun moduleEnabled(context: Context, id: String): Boolean = when (id) {
+        "weather" -> prefs(context).getBoolean("car_weather_enabled", false)
+        "dynamic_wallpaper" -> prefs(context).getBoolean("car_dynamic_wallpaper_enabled", false)
+        "map" -> prefs(context).getBoolean("map_prototype_enabled", false)
+        else -> prefs(context).getBoolean("module_${id}_enabled", true)
+    }
+
     /** Debug-only. USB role is CONFIRMED (phone = accessory) — see claude/roadmap.md. */
     fun usbRoleOverride(context: Context): UsbRoleOverride =
         when (prefs(context).getString("usb_role_override", "auto")) {
@@ -106,16 +122,6 @@ object AppSettings {
 
     fun verboseLogging(context: Context): Boolean =
         prefs(context).getBoolean("debug_verbose_logging", false)
-
-    /**
-     * Phase 4 (v1.3.0) read-only OBD-II companion. Off by default; the
-     * companion must be explicitly enabled in developer tools before any
-     * Bluetooth permission is requested. Read-only means: no fault clearing
-     * (mode 04), no ECU writes, no background scanning -- only the
-     * connections the user starts from the debug screen are ever touched.
-     */
-    fun obdCompanionEnabled(context: Context): Boolean =
-        prefs(context).getBoolean("obd_companion_enabled", false)
 
     fun debugOverlay(context: Context): Boolean =
         prefs(context).getBoolean("debug_overlay", false)

@@ -19,8 +19,13 @@ object CarHomeTiles {
         val iconRes: Int,
     )
 
-    /** The shipped tiles, in factory order. */
-    fun catalog(ui: android.content.Context): List<Entry> = listOf(
+    /** Pure tile filter: keep entries whose module Enable switch is on. */
+    fun filterEnabled(entries: List<Entry>, isEnabled: (String) -> Boolean): List<Entry> =
+        entries.filter { isEnabled(it.id) }
+
+    /** The shipped tiles, in factory order, minus disabled modules. */
+    fun catalog(ui: android.content.Context): List<Entry> = filterEnabled(
+        listOf(
         Entry("android_auto", "Android Auto", R.drawable.ic_tile_android_auto),
         Entry("phone_screen", ui.getString(R.string.car_tile_phone_screen), R.drawable.ic_tile_phone_screen),
         Entry("youtube", "YouTube", R.drawable.ic_tile_youtube),
@@ -30,7 +35,8 @@ object CarHomeTiles {
         Entry("iptv", ui.getString(R.string.car_tile_iptv), R.drawable.ic_tile_iptv),
         Entry("podcast", ui.getString(R.string.car_tile_podcast), R.drawable.ic_tile_podcast),
         Entry("map", ui.getString(R.string.car_tile_map), R.drawable.ic_tile_map),
-        Entry("obd", ui.getString(R.string.car_tile_obd), R.drawable.ic_tile_obd),
         Entry("quran", ui.getString(R.string.car_tile_quran), R.drawable.ic_tile_quran),
+        ),
+        isEnabled = { app.x3pro.settings.AppSettings.moduleEnabled(ui, it) },
     )
 }

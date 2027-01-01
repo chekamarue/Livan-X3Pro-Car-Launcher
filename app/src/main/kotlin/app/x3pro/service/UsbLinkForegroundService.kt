@@ -431,6 +431,11 @@ class UsbLinkForegroundService : Service() {
         reason.contains("read failed", ignoreCase = true) || reason.contains("write failed", ignoreCase = true)
 
     private fun scheduleTransportReconnect() {
+        if (!AppSettings.autoReconnectUsb(this)) {
+            Log.i(TAG, "scheduleTransportReconnect: auto-reconnect USB disabled -- stopping")
+            stopSelfCleanly()
+            return
+        }
         val accessory = pendingAccessory ?: return
         val max = if (profileReconnectMax > 0) profileReconnectMax else MAX_TRANSPORT_RECONNECT_ATTEMPTS
         if (transportReconnectAttempts >= max) {
@@ -693,6 +698,11 @@ class UsbLinkForegroundService : Service() {
      * [onWirelessStreaming] cancels the chain; Wi-Fi off / user stop ends it.
      */
     private fun scheduleReconnectScan() {
+        if (!AppSettings.autoReconnectWireless(this)) {
+            wirelessLog.log("reconnect scan skipped -- wireless auto-reconnect disabled")
+            endWireless(WirelessPhase.FAILED)
+            return
+        }
         val now = android.os.SystemClock.elapsedRealtime()
         if (stopping || wirelessTarget == null) return
         if (now >= reconnectUntil) {
@@ -746,6 +756,11 @@ class UsbLinkForegroundService : Service() {
             reconnectUntil = android.os.SystemClock.elapsedRealtime() + SESSION_RECONNECT_WINDOW_MS
         }
         val host = carHost ?: return
+        if (!AppSettings.autoReconnectWireless(this)) {
+            wirelessLog.log("wireless session ended -- auto-reconnect disabled, giving up")
+            endWireless(WirelessPhase.FAILED)
+            return
+        }
         if (!carClosed && wirelessSessionFailures >= WIRELESS_SESSION_FAILURE_RESET_COUNT) {
             wirelessLog.log("too many session drops -- resetting Wi-Fi Direct group")
             wirelessSessionFailures = 0

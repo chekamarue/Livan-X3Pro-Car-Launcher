@@ -108,7 +108,6 @@ X3Pro runs on the Android phone. It creates a local Android Auto receiver sessio
 - Fixed Wi-Fi Direct startup on Android 14 by using the connected-device foreground-service type instead of microphone for wireless sessions.
 
 ### 1.3.0 update
-- Added the read-only OBD-II companion (opt-in, experimental): SAE J2012 DTC parser and explainer with pure JVM tests, read-only ELM327 mode-01 PID decoding (speed, RPM, coolant, engine load), and an opt-in Bluetooth screen behind a persistent preference. Read-only by design — never clears faults, never writes to the car, no background Bluetooth scanning.
 - Added the shared `HttpGet` helper (fixed timeouts, no redirects, size caps) used by weather, Quran, radio, and update checks.
 
 ### 1.2.0 update

@@ -25,10 +25,6 @@
     <string name="set_cat_map">Map</string>
     <string name="set_map_prototype_title">Map prototype (MapLibre)</string>
     <string name="set_map_prototype_summary">Experimental static map only — no routing. Requires network + location permission</string>
-    <string name="set_cat_vehicle">Vehicle / OBD-II</string>
-    <string name="set_vehicle_summary">Read-only ELM327 dashboard and companion</string>
-    <string name="set_obd_enable_summary">Allow a manual read-only Bluetooth connection to a paired OBD adapter</string>
-    <string name="set_obd_open_summary">Open the phone companion to grant Bluetooth permission and connect</string>
     <string name="set_cat_connection">Connection</string>
     <string name="set_cat_debug">Debug</string>
 
@@ -260,4 +256,10 @@
     <string name="set_advanced_unlock_hint">Keep tapping — almost there</string>
     <string name="set_direct_video_title">Direct video (experimental)</string>
     <string name="set_direct_video_summary">Sends Android Auto\'s own video straight to the car instead of decoding and re-encoding it: less delay, sharper picture. Fills the car screen (Fit/Fill and resolution settings don\'t apply). No on-screen Back/Home bar in Android Auto: use the car\'s Home key. Turn off if the car shows a black or broken picture.</string>
+    <string name="set_cat_youtube_music">YouTube Music</string>
+    <string name="set_enable_summary">Show the tile on the car dashboard and allow opening it from there</string>
+    <string name="set_auto_connect_title">Auto-connect to saved car</string>
+    <string name="set_auto_connect_summary">Start the remembered wireless car automatically at launch and when its Bluetooth link comes up. Manual picking is unaffected.</string>
+    <string name="set_auto_reconnect_wireless_title">Auto-reconnect (wireless)</string>
+    <string name="set_auto_reconnect_wireless_summary">Retry a dropped wireless session with backoff. Initial starts are unaffected.</string>
 </resources>

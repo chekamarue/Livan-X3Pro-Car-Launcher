@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -39,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.x3pro.R
@@ -65,6 +68,7 @@ class DestinationPickerActivity : ComponentActivity() {
     private var query by mutableStateOf("")
     private var results by mutableStateOf(emptyList<Place>())
     private var alternatives by mutableStateOf(emptyList<RoutePreview>())
+    private var history by mutableStateOf(emptyList<Place>())
     private var loading by mutableStateOf(false)
     private var routing by mutableStateOf(false)
     private var message by mutableStateOf("")
@@ -82,6 +86,7 @@ class DestinationPickerActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        history = DestinationHistory.load(this)
         val granted = checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) ==
             android.content.pm.PackageManager.PERMISSION_GRANTED ||
             checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) ==
@@ -95,7 +100,7 @@ class DestinationPickerActivity : ComponentActivity() {
                 9,
             )
         }
-        setContent { X3ProTheme { DestinationPickerScreen(::search, ::pick, ::chooseAlternative, query, results, alternatives, loading, routing, message, onQueryChange = { query = it }, onBack = { finish() }) } }
+        setContent { X3ProTheme { DestinationPickerScreen(::search, ::pick, ::chooseAlternative, query, results, alternatives, history, loading, routing, message, onQueryChange = { query = it }, onBack = { finish() }) } }
     }
 
     /** Last-known fix, else one fresh GPS/network update (up to 10 s). Null when none. */
@@ -202,6 +207,7 @@ class DestinationPickerActivity : ComponentActivity() {
                     message = ""
                 } else {
                     Toast.makeText(this, R.string.ui_destination_ready, Toast.LENGTH_SHORT).show()
+                    rememberDestination(place)
                     finish()
                 }
             }
@@ -212,7 +218,18 @@ class DestinationPickerActivity : ComponentActivity() {
     private fun chooseAlternative(index: Int) {
         MapRouteStore.select(index)
         Toast.makeText(this, R.string.ui_destination_ready, Toast.LENGTH_SHORT).show()
+        MapRouteStore.route?.let { rememberDestination(it.name, it.destination) }
         finish()
+    }
+
+    /** Route committed: remember the place for one-tap repeat trips. */
+    private fun rememberDestination(place: Place) {
+        history = DestinationHistory.trimmed(history, place)
+        DestinationHistory.save(this, place)
+    }
+
+    private fun rememberDestination(name: String, destination: Point) {
+        rememberDestination(Place(name, destination.latitude(), destination.longitude()))
     }
 }
 
@@ -227,6 +244,7 @@ private fun DestinationPickerScreen(
     query: String,
     results: List<Place>,
     alternatives: List<RoutePreview>,
+    history: List<Place>,
     loading: Boolean,
     routing: Boolean,
     message: String,
@@ -253,6 +271,8 @@ private fun DestinationPickerScreen(
                     onValueChange = onQueryChange,
                     label = { Text(stringResource(R.string.ui_destination_search)) },
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { onSearch() }),
                     modifier = Modifier.weight(1f),
                 )
                 Spacer(Modifier.size(10.dp))
@@ -281,6 +301,31 @@ private fun DestinationPickerScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.fillMaxSize().padding(top = 4.dp),
             ) {
+                if (alternatives.isEmpty() && results.isEmpty() && !loading && !routing && history.isNotEmpty()) {
+                    item {
+                        Text(
+                            stringResource(R.string.ui_destination_recent),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    items(history) { place ->
+                        Card(
+                            shape = RoundedCornerShape(16.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                            modifier = Modifier.fillMaxWidth().clickable(enabled = !routing) { onPick(place) },
+                        ) {
+                            Text(
+                                place.name,
+                                style = MaterialTheme.typography.titleMedium,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(16.dp),
+                            )
+                        }
+                    }
+                }
                 if (alternatives.isNotEmpty()) {
                     item {
                         Text(

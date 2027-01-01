@@ -189,6 +189,11 @@
                 android:selectable="false"
                 android:title="@string/set_cat_youtube" />
 
+            <SwitchPreferenceCompat
+                android:key="module_youtube_enabled"
+                android:title="@string/set_cat_youtube"
+                android:summary="@string/set_enable_summary"
+                android:defaultValue="true" />
             <Preference
                 android:key="youtube_sign_in"
                 android:title="@string/set_youtube_sign_in_title"
@@ -209,6 +214,11 @@
                 android:selectable="false"
                 android:title="@string/set_cat_iptv" />
 
+            <SwitchPreferenceCompat
+                android:key="module_iptv_enabled"
+                android:title="@string/set_cat_iptv"
+                android:summary="@string/set_enable_summary"
+                android:defaultValue="true" />
             <EditTextPreference
                 android:key="iptv_playlist_url"
                 android:title="@string/set_iptv_playlist_title"
@@ -247,6 +257,11 @@
                 android:selectable="false"
                 android:title="@string/set_cat_podcast" />
 
+            <SwitchPreferenceCompat
+                android:key="module_podcast_enabled"
+                android:title="@string/set_cat_podcast"
+                android:summary="@string/set_enable_summary"
+                android:defaultValue="true" />
             <Preference
                 android:key="podcast_discovery"
                 android:title="@string/set_podcast_discovery_title"
@@ -277,27 +292,93 @@
         </PreferenceScreen>
     </PreferenceCategory>
 
-    <PreferenceCategory android:title="@string/set_cat_vehicle">
+    <PreferenceCategory android:title="@string/car_tile_phone_screen">
         <PreferenceScreen
-            android:key="sec_vehicle"
-            android:title="@string/set_cat_vehicle"
-            android:summary="@string/set_vehicle_summary">
+            android:key="sec_phone_screen"
+            android:title="@string/car_tile_phone_screen">
 
             <Preference
                 android:layout="@layout/pref_header"
                 android:selectable="false"
-                android:title="@string/set_cat_vehicle" />
+                android:title="@string/car_tile_phone_screen" />
 
             <SwitchPreferenceCompat
-                android:key="obd_companion_enabled"
-                android:title="@string/ui_dev_obd_enable"
-                android:summary="@string/set_obd_enable_summary"
-                android:defaultValue="false" />
+                android:key="module_phone_screen_enabled"
+                android:title="@string/car_tile_phone_screen"
+                android:summary="@string/set_enable_summary"
+                android:defaultValue="true" />
+        </PreferenceScreen>
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/set_cat_youtube_music">
+        <PreferenceScreen
+            android:key="sec_youtube_music"
+            android:title="@string/set_cat_youtube_music">
 
             <Preference
-                android:key="obd_companion_open"
-                android:title="@string/ui_dev_obd_open"
-                android:summary="@string/set_obd_open_summary" />
+                android:layout="@layout/pref_header"
+                android:selectable="false"
+                android:title="@string/set_cat_youtube_music" />
+
+            <SwitchPreferenceCompat
+                android:key="module_youtube_music_enabled"
+                android:title="@string/set_cat_youtube_music"
+                android:summary="@string/set_enable_summary"
+                android:defaultValue="true" />
+        </PreferenceScreen>
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/car_tile_contacts">
+        <PreferenceScreen
+            android:key="sec_contacts"
+            android:title="@string/car_tile_contacts">
+
+            <Preference
+                android:layout="@layout/pref_header"
+                android:selectable="false"
+                android:title="@string/car_tile_contacts" />
+
+            <SwitchPreferenceCompat
+                android:key="module_contacts_enabled"
+                android:title="@string/car_tile_contacts"
+                android:summary="@string/set_enable_summary"
+                android:defaultValue="true" />
+        </PreferenceScreen>
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/car_tile_radio">
+        <PreferenceScreen
+            android:key="sec_radio"
+            android:title="@string/car_tile_radio">
+
+            <Preference
+                android:layout="@layout/pref_header"
+                android:selectable="false"
+                android:title="@string/car_tile_radio" />
+
+            <SwitchPreferenceCompat
+                android:key="module_radio_enabled"
+                android:title="@string/car_tile_radio"
+                android:summary="@string/set_enable_summary"
+                android:defaultValue="true" />
+        </PreferenceScreen>
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/car_tile_quran">
+        <PreferenceScreen
+            android:key="sec_quran"
+            android:title="@string/car_tile_quran">
+
+            <Preference
+                android:layout="@layout/pref_header"
+                android:selectable="false"
+                android:title="@string/car_tile_quran" />
+
+            <SwitchPreferenceCompat
+                android:key="module_quran_enabled"
+                android:title="@string/car_tile_quran"
+                android:summary="@string/set_enable_summary"
+                android:defaultValue="true" />
         </PreferenceScreen>
     </PreferenceCategory>
 
@@ -399,6 +480,11 @@
                     android:selectable="false"
                     android:title="@string/set_cat_android_auto" />
 
+                <SwitchPreferenceCompat
+                    android:key="module_android_auto_enabled"
+                    android:title="@string/set_cat_android_auto"
+                    android:summary="@string/set_enable_summary"
+                    android:defaultValue="true" />
                 <Preference
                     android:key="car_profiles"
                     android:title="@string/set_car_profiles_title"
@@ -456,6 +542,16 @@
                     android:key="auto_start_head_unit_server"
                     android:title="@string/set_auto_start_hus_title"
                     android:summary="@string/set_auto_start_hus_summary"
+                    android:defaultValue="true" />
+                <SwitchPreferenceCompat
+                    android:key="auto_connect_saved_wireless"
+                    android:title="@string/set_auto_connect_title"
+                    android:summary="@string/set_enable_summary"
+                    android:defaultValue="true" />
+                <SwitchPreferenceCompat
+                    android:key="auto_reconnect_wireless"
+                    android:title="@string/set_auto_reconnect_wireless_title"
+                    android:summary="@string/set_enable_summary"
                     android:defaultValue="true" />
                 <SwitchPreferenceCompat
                     android:key="auto_reconnect_usb"

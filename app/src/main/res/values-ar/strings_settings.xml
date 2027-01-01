@@ -256,4 +256,10 @@
     <string name="set_advanced_unlock_hint">واصل الضغط — اقتربنا</string>
     <string name="set_direct_video_title">فيديو مباشر (تجريبي)</string>
     <string name="set_direct_video_summary">يرسل فيديو Android Auto مباشرة إلى السيارة بدون فك ترميزه وإعادة ترميزه: تأخير أقل وصورة أوضح. يملأ شاشة السيارة (لا تنطبق إعدادات الملاءمة/الملء والدقة). لا يظهر شريط الرجوع/الرئيسية داخل Android Auto: استخدم زر الرئيسية في السيارة. أوقفه إذا ظهرت صورة سوداء أو مشوهة.</string>
+    <string name="set_cat_youtube_music">YouTube Music</string>
+    <string name="set_enable_summary">إظهار البطاقة على لوحة القيادة والسماح بفتحها من هناك</string>
+    <string name="set_auto_connect_title">الاتصال التلقائي بالسيارة المحفوظة</string>
+    <string name="set_auto_connect_summary">بدء السيارة اللاسلكية المحفوظة تلقائيًا عند التشغيل وعند ظهور وصلة Bluetooth. لا يتأثر الاختيار اليدوي.</string>
+    <string name="set_auto_reconnect_wireless_title">إعادة الاتصال التلقائي (لاسلكي)</string>
+    <string name="set_auto_reconnect_wireless_summary">إعادة محاولة جلسة لاسلكية منقطعة مع تأخير متزايد. لا تتأثر البدايات الأولية.</string>
 </resources>

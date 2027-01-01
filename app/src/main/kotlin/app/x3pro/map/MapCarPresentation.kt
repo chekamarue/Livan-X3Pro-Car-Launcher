@@ -94,6 +94,11 @@ class MapCarPresentation(
         super.onCreate(savedInstanceState)
         logger.log("create display=${display.displayId}")
         Mapbox.getInstance(context.applicationContext)
+        // Every MapLibre call goes through safeMap, including ones fired from
+        // the GPS listener or these buttons: a dying GL renderer throws
+        // (e.g. "no current context") and an unguarded throw takes the
+        // presentation window down.
+        val safeMap: ((() -> Unit) -> Unit) = { block -> runCatching(block).onFailure { logger.log("maplibre call failed: ${it.javaClass.simpleName}") } }
         val status = TextView(context).apply {
             text = context.getString(app.x3pro.R.string.car_map_waiting_location)
             setTextColor(android.graphics.Color.WHITE)
@@ -113,15 +118,57 @@ class MapCarPresentation(
             setPadding(dp(10), dp(6), dp(10), dp(6))
             visibility = android.view.View.GONE
         }
+        // Recenter + zoom controls, bottom-right stack above the ETA badge.
+        fun mapButton(symbol: String, desc: String, onTap: () -> Unit) = android.widget.Button(context).apply {
+            text = symbol
+            contentDescription = desc
+            setTextColor(android.graphics.Color.WHITE)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = dp(14).toFloat()
+                setColor(android.graphics.Color.argb(170, 20, 24, 30))
+                setStroke(dp(1), android.graphics.Color.argb(90, 255, 255, 255))
+            }
+            textSize = 1.4f
+            minWidth = dp(56)
+            setPadding(dp(14), 0, dp(14), 0)
+            setOnClickListener { onTap() }
+        }
+        fun recenterToCar() {
+            routeOnScreen.set(false) // follow GPS again; the route fit was manual
+            val fix = runCatching { LocationProvider.lastLocation(context) }.getOrNull()
+            if (fix != null) safeMap { updateLocation(fix, animate = true) }
+        }
+        fun zoomBy(delta: Double) {
+            safeMap {
+                val cam = map?.camera ?: return@safeMap
+                map?.animateCamera(
+                    CameraUpdateFactory.newCameraPosition(
+                        CameraPosition.Builder(cam).zoom((cam.zoom + delta).coerceIn(2.0, 20.0)).build(),
+                    ),
+                    250,
+                )
+            }
+        }
+        val controls = android.widget.LinearLayout(context).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            addView(mapButton("⌖", context.getString(app.x3pro.R.string.car_map_recenter)) { recenterToCar() })
+            addView(mapButton("+", "Zoom in") { zoomBy(1.0) }.apply {
+                layoutParams = android.widget.LinearLayout.LayoutParams(
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
+                ).apply { topMargin = dp(8) }
+            })
+            addView(mapButton("−", "Zoom out") { zoomBy(-1.0) }.apply {
+                layoutParams = android.widget.LinearLayout.LayoutParams(
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
+                ).apply { topMargin = dp(8) }
+            })
+        }
         // MapLibre 10.3.7 renders with a GL surface. On this VirtualDisplay the
         // renderer can die a few seconds in (driver/dongle GPU quirks), which
         // takes the whole process down. Guard the risky calls and tear the map
         // down cleanly instead of letting it crash the car session.
-        val safeMap: ((() -> Unit) -> Unit) = { block -> runCatching(block).onFailure { logger.log("maplibre call failed: ${it.javaClass.simpleName}") } }
-        // Every MapLibre call goes through safeMap, including ones that fire
-        // from the GPS listener every second: a dying GL renderer throws
-        // (e.g. "no current context"), and an unguarded throw from the
-        // LocationManager callback would take the presentation window down.
         // TextureView renderer, not the default GLSurfaceView: a SurfaceView
         // inside a Presentation on a VirtualDisplay doesn't reliably composite
         // (the black-map report), while the mirror/AA screens that do work are
@@ -198,6 +245,11 @@ class MapCarPresentation(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.TOP or Gravity.END,
             ).apply { rightMargin = dp(12); topMargin = dp(12) })
+            addView(controls, FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.CENTER_VERTICAL or Gravity.END,
+            ).apply { rightMargin = dp(12) })
         })
     }
 

@@ -8,7 +8,6 @@
     <string name="car_tile_iptv">IPTV</string>
     <string name="car_tile_podcast">البودكاست</string>
     <string name="car_tile_map">الخريطة</string>
-    <string name="car_tile_obd">OBD-II</string>
     <string name="car_map_disabled">نموذج الخريطة معطّل — فعّله في الإعدادات</string>
     <string name="car_map_waiting_location">بانتظار GPS…</string>
     <string name="car_map_following">تتبع GPS</string>
@@ -16,15 +15,11 @@
     <string name="car_map_destination">الوجهة</string>
     <string name="car_map_location_permission">يلزم إذن الموقع</string>
     <string name="car_map_location_off">الموقع متوقف</string>
+    <string name="car_map_recenter">إعادة التمركز على موقعي</string>
     <string name="car_map_style_failed">تعذّر تحميل خريطة البلاط — تحقق من الاتصال</string>
     <string name="car_map_eta">%1$s · %2$s · %3$s</string>
     <string name="car_map_speed_limit">%1$d كم/س</string>
     <string name="car_map_rerouting">إعادة التوجيه…</string>
-    <string name="car_obd_title">لوحة OBD-II</string>
-    <string name="car_obd_ready">للقراءة فقط: فعّلها في الإعدادات، واقرن محول ELM327، ثم اتصل.</string>
-    <string name="car_obd_enable_in_settings">فعّل رفيق OBD-II في الإعدادات أولاً.</string>
-    <string name="car_obd_permission_needed">يلزم إذن البلوتوث. افتح رفيق OBD-II على الهاتف مرة واحدة لمنحه.</string>
-    <string name="car_obd_no_adapter">لا يوجد محول بلوتوث مقترن.</string>
 
     <!-- Home screen -->
     <string name="car_home_all_times">كل المواقيت  ›</string>

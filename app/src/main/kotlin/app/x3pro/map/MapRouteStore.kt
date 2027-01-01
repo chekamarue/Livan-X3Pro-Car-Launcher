@@ -200,6 +200,42 @@ object ManeuverGlyph {
     }
 }
 
+/**
+ * Last destinations the driver actually routed to, shown in the picker so a
+ * repeat trip is one tap. Persisted (dedicated prefs file, like IPTV recents)
+ * so it survives process death; the route itself deliberately does not.
+ */
+object DestinationHistory {
+    private const val PREFS = "map_history"
+    private const val KEY_PLACES = "recent"
+    const val MAX = 5
+
+    /** New pick first, exact-name duplicates dropped, capped at [MAX]. */
+    fun trimmed(existing: List<Place>, picked: Place): List<Place> =
+        (listOf(picked) + existing.filter { it.name != picked.name }).take(MAX)
+
+    fun load(context: android.content.Context): List<Place> {
+        val raw = context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
+            .getString(KEY_PLACES, "[]").orEmpty()
+        return runCatching {
+            val arr = org.json.JSONArray(raw)
+            (0 until arr.length()).map { i ->
+                val o = arr.getJSONObject(i)
+                Place(o.getString("name"), o.getDouble("lat"), o.getDouble("lon"))
+            }
+        }.getOrDefault(emptyList())
+    }
+
+    fun save(context: android.content.Context, picked: Place) {
+        val arr = org.json.JSONArray()
+        trimmed(load(context), picked).forEach {
+            arr.put(org.json.JSONObject().put("name", it.name).put("lat", it.latitude).put("lon", it.longitude))
+        }
+        context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
+            .edit().putString(KEY_PLACES, arr.toString()).apply()
+    }
+}
+
 object MapRouteStore {
     @Volatile
     var route: RoutePreview? = null

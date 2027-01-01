@@ -24,7 +24,7 @@
     <string name="set_podcast_feed_summary">Selected RSS feed used by the car podcast player</string>
     <string name="set_cat_map">Map</string>
     <string name="set_map_prototype_title">Map prototype (MapLibre)</string>
-    <string name="set_map_prototype_summary">Experimental static map only â€” no routing. Requires network + location permission</string>
+    <string name="set_map_prototype_summary">Experimental static map only — no routing. Requires network + location permission</string>
     <string name="set_cat_connection">Connection</string>
     <string name="set_cat_debug">Debug</string>
 
@@ -32,7 +32,7 @@
     <string name="set_car_orientation_title">Car screen shape</string>
     <string name="set_car_orientation_summary">Detected from your head unit automatically; override only if it\'s wrong</string>
     <string name="set_resolution_title">Resolution</string>
-    <string name="set_resolution_summary">Auto fits the reported panel (720p on the 1920Ã—720 screen); Custom forces your chosen size</string>
+    <string name="set_resolution_summary">Auto fits the reported panel (720p on the 1920×720 screen); Custom forces your chosen size</string>
     <string name="set_custom_width_title">Custom width (px)</string>
     <string name="set_custom_height_title">Custom height (px)</string>
     <string name="set_frame_rate_title">Target frame rate</string>
@@ -43,7 +43,7 @@
     <string name="set_dpi_manual_title">Manual DPI</string>
     <string name="set_dpi_manual_summary">Only used when auto-detect is off</string>
     <string name="set_dpi_manual_summary_current">Only used when auto-detect is off (currently sending density=%1$d)</string>
-    <string name="set_toast_reconnecting">Reconnecting Android Auto with the new settingâ€¦</string>
+    <string name="set_toast_reconnecting">Reconnecting Android Auto with the new setting…</string>
 
     <!-- Audio -->
     <string name="set_sample_rate_title">Sample rate</string>
@@ -55,7 +55,7 @@
     <string name="set_aa_auto_launch_title">Jump straight to Android Auto</string>
     <string name="set_aa_auto_launch_summary">Skip the X3Pro home screen and start the AA session as soon as the head unit server is up</string>
     <string name="set_force_720p_title">Force 720p</string>
-    <string name="set_force_720p_summary">Use 720p even when Auto would choose 1080p. Auto already selects 720p for the 1920Ã—720 screen; Custom resolution takes precedence.</string>
+    <string name="set_force_720p_summary">Use 720p even when Auto would choose 1080p. Auto already selects 720p for the 1920×720 screen; Custom resolution takes precedence.</string>
     <string name="set_fill_title">Car screen fill</string>
     <string name="set_fill_summary">AA has no resolution matching this car\'s screen shape, so one of these is unavoidable</string>
     <string name="set_audio_route_title">Mic / speaker for Android Auto</string>
@@ -64,17 +64,17 @@
     <string name="set_auto_crop_summary">Computes the AA video crop automatically from this car\'s real screen size, instead of a plain letterbox. Turn off if the picture looks worse than Fit/Fill alone.</string>
 
     <!-- Car profiles dialogs -->
-    <string name="set_profiles_save_current">+ Save current settings asâ€¦</string>
+    <string name="set_profiles_save_current">+ Save current settings as…</string>
     <string name="set_profiles_save_title">Save current settings as</string>
     <string name="set_profiles_name_hint">e.g. My Car</string>
     <string name="set_profile_saved">Saved \"%1$s\"</string>
     <string name="set_profile_load">Load</string>
     <string name="set_profile_delete">Delete</string>
-    <string name="set_profile_loaded">Loaded \"%1$s\" â€” reconnecting if AA is active</string>
+    <string name="set_profile_loaded">Loaded \"%1$s\" — reconnecting if AA is active</string>
     <string name="set_profile_deleted">Deleted \"%1$s\"</string>
     <string name="set_profile_reconnect_policy">Reconnect policy</string>
     <string name="set_profile_reconnect_policy_info">How many times to retry a transport reconnect, and the base delay. The delay doubles on each retry.</string>
-    <string name="set_profile_reconnect_attempts_hint">Retry count (1â€“20, default 4)</string>
+    <string name="set_profile_reconnect_attempts_hint">Retry count (1–20, default 4)</string>
     <string name="set_profile_reconnect_delay_hint">Base delay in ms (default 2000)</string>
     <string name="set_profile_reconnect_saved">Reconnect policy saved for \"%1$s\"</string>
     <string name="set_save">Save</string>
@@ -95,7 +95,7 @@
     <!-- Updates -->
     <string name="set_update_title">Check for updates</string>
     <string name="set_update_summary">Compare with the latest release on GitHub</string>
-    <string name="set_update_checking">Checkingâ€¦</string>
+    <string name="set_update_checking">Checking…</string>
     <string name="set_update_up_to_date">Up to date</string>
     <string name="set_update_available_title">Update available</string>
     <string name="set_update_available_summary">Version %1$s is available</string>
@@ -164,9 +164,9 @@
     <string name="set_dyn_paste_key">Paste</string>
     <string name="set_dyn_key_pasted">Pixabay API key pasted</string>
     <string name="set_dyn_key_paste_empty">Clipboard is empty</string>
-    <string name="set_dyn_toast_refreshing">Downloading wallpapersâ€¦</string>
+    <string name="set_dyn_toast_refreshing">Downloading wallpapers…</string>
     <string name="set_dyn_toast_refresh_done">Wallpapers updated</string>
-    <string name="set_dyn_toast_refresh_failed">Refresh failed â€” keeping the current wallpapers</string>
+    <string name="set_dyn_toast_refresh_failed">Refresh failed — keeping the current wallpapers</string>
     <string name="set_dyn_toast_refresh_failed_reason">Refresh failed: %1$s</string>
     <string name="set_dyn_save_key_title">Save API Key</string>
 
@@ -194,7 +194,7 @@
     <string name="set_method_morocco">Morocco</string>
     <string name="set_method_algeria">Algeria</string>
     <string name="set_method_tunisia">Tunisia</string>
-    <string name="set_method_uoif">France (UOIF 12Â°)</string>
+    <string name="set_method_uoif">France (UOIF 12°)</string>
     <string name="set_method_indonesia">Indonesia</string>
     <string name="set_method_singapore">Singapore/Malaysia</string>
 
@@ -205,13 +205,13 @@
     <string name="set_youtube_signed_in_summary">YouTube on the car screen uses this account. Tap to switch account.</string>
     <string name="set_youtube_sign_out_title">Sign out of YouTube</string>
     <string name="set_toast_youtube_signed_out">Signed out of YouTube</string>
-    <string name="set_toast_youtube_signed_in">Signed in â€” YouTube on the car will use this account</string>
+    <string name="set_toast_youtube_signed_in">Signed in — YouTube on the car will use this account</string>
 
     <!-- IPTV -->
     <string name="set_iptv_playlist_title">M3U playlist URL</string>
     <string name="set_iptv_playlist_summary">User-provided IPTV playlist; Livan does not provide channels</string>
     <string name="set_stalker_portal_title">Stalker portal URL</string>
-    <string name="set_stalker_portal_summary">Portal base URL, e.g. http://portal.example.com â€” takes precedence over the M3U playlist</string>
+    <string name="set_stalker_portal_summary">Portal base URL, e.g. http://portal.example.com — takes precedence over the M3U playlist</string>
     <string name="set_stalker_mac_title">Stalker MAC address</string>
     <string name="set_stalker_mac_summary">Your portal MAC, e.g. 00:1A:79:XX:XX:XX</string>
     <string name="set_iptv_user_agent_title">M3U User-Agent (optional)</string>
@@ -229,20 +229,20 @@
 
     <!-- Debug -->
     <string name="set_protocol_sniffer_title">Protocol sniffer</string>
-    <string name="set_protocol_sniffer_summary">Log every CarbitLink/Android Auto control message with a hex preview, including video/audio frames (noisy â€” exported from Developer tools)</string>
+    <string name="set_protocol_sniffer_summary">Log every CarbitLink/Android Auto control message with a hex preview, including video/audio frames (noisy — exported from Developer tools)</string>
     <string name="set_debug_overlay_title">On-screen debug overlay</string>
     <string name="set_debug_overlay_summary">Show fps/bitrate/drops over the mirror, AA session, and this app\'s own screen</string>
     <string name="set_auto_save_crash_title">Auto-save crash log to Downloads</string>
-    <string name="set_auto_save_crash_summary">On a crash, save the current log straight to Downloads automatically â€” no need to dig through Developer tools afterward</string>
+    <string name="set_auto_save_crash_summary">On a crash, save the current log straight to Downloads automatically — no need to dig through Developer tools afterward</string>
     <string name="set_accessibility_title">Accessibility service</string>
-    <string name="set_accessibility_summary">Required for one-click head-unit-server start â€” tap to open system settings</string>
+    <string name="set_accessibility_summary">Required for one-click head-unit-server start — tap to open system settings</string>
     <string name="set_developer_tools_title">Developer tools</string>
     <string name="set_developer_tools_summary">Log export, Car Preview</string>
     <string name="set_weather_licence_title">Weather data licence</string>
     <string name="set_weather_licence_summary">Weather data by Open-Meteo.com, CC-BY 4.0</string>
 
     <!-- Head unit server launcher (accessibility) -->
-    <string name="set_hus_open_settings_failed">Couldn\'t open Android Auto Settings automatically â€” opening its app info instead</string>
+    <string name="set_hus_open_settings_failed">Couldn\'t open Android Auto Settings automatically — opening its app info instead</string>
     <string name="set_hus_version_tap_guide">First time only: in Android Auto\'s Settings, scroll to the bottom and tap \"Version\" 10 times to turn on developer mode, then tap this again.</string>
     <string name="set_hus_channel_name">Android Auto</string>
     <string name="set_hus_notif_title">Open Android Auto to connect</string>
@@ -253,7 +253,7 @@
     <string name="set_advanced_title">Advanced</string>
     <string name="set_advanced_summary">Video, audio, Android Auto, connection, updates and debug</string>
     <string name="set_advanced_unlocked">Advanced settings enabled</string>
-    <string name="set_advanced_unlock_hint">Keep tapping â€” almost there</string>
+    <string name="set_advanced_unlock_hint">Keep tapping — almost there</string>
     <string name="set_direct_video_title">Direct video (experimental)</string>
     <string name="set_direct_video_summary">Sends Android Auto\'s own video straight to the car instead of decoding and re-encoding it: less delay, sharper picture. Fills the car screen (Fit/Fill and resolution settings don\'t apply). No on-screen Back/Home bar in Android Auto: use the car\'s Home key. Turn off if the car shows a black or broken picture.</string>
     <string name="set_cat_youtube_music">YouTube Music</string>
@@ -262,6 +262,7 @@
     <string name="set_auto_connect_summary">Start the remembered wireless car automatically at launch and when its Bluetooth link comes up. Manual picking is unaffected.</string>
     <string name="set_auto_reconnect_wireless_title">Auto-reconnect (wireless)</string>
     <string name="set_auto_reconnect_wireless_summary">Retry a dropped wireless session with backoff. Initial starts are unaffected.</string>
+
     <string name="set_cat_voice_dashboard">Voice &amp; Dashboard</string>
     <string name="set_voice_enabled_title">Voice control</string>
     <string name="set_voice_enabled_summary">Show the microphone on the car dashboard to drive the car with spoken commands</string>
@@ -270,9 +271,9 @@
     <string name="set_voice_confirm_title">Spoken replies</string>
     <string name="set_voice_confirm_summary">Confirm commands and read results aloud</string>
     <string name="set_voice_commands_title">Supported commands</string>
-    <string name="set_voice_commands_summary">Navigate to a place, call a contact, open an app, pause / resume / next track, radio on</string>
+    <string name="set_voice_commands_summary">Navigate to a place, call a contact, open an app, pause / resume / next track</string>
     <string name="set_media_queue_title">Media queue</string>
-    <string name="set_media_queue_summary">Show what is playing and the up-next list on the car dashboard, across YouTube Music, radio and IPTV</string>
+    <string name="set_media_queue_summary">Show what is playing and the up-next count on the car dashboard, across YouTube Music, radio and IPTV</string>
     <string name="set_media_queue_persist_title">Remember the queue</string>
     <string name="set_media_queue_persist_summary">Resume where you left off after the session ends</string>
     <string name="set_dash_enabled_title">Dashboard card</string>
@@ -282,7 +283,7 @@
     <string name="set_dash_compass_title">Compass</string>
     <string name="set_dash_compass_summary">Driving direction from GPS (shown while moving)</string>
     <string name="set_dash_prayer_title">Next prayer</string>
-    <string name="set_dash_prayer_summary">Next prayer time and countdown, from your location</string>
+    <string name="set_dash_prayer_summary">Next prayer time from your location</string>
     <string name="set_prayer_method_title">Prayer time method</string>
     <string name="set_prayer_method_summary">Calculation convention used for the next-prayer card</string>
 

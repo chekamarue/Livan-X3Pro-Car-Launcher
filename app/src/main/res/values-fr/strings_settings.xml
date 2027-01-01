@@ -2,81 +2,81 @@
 <resources>
     <!-- Settings screen (root_preferences.xml) categories -->
     <string name="ui_back">Retour</string>
-    <string name="set_cat_video">VidÃ©o</string>
+    <string name="set_cat_video">Vidéo</string>
     <string name="set_cat_audio">Audio</string>
     <string name="set_cat_android_auto">Android Auto</string>
-    <string name="set_car_compat_title">Notes de compatibilitÃ©</string>
-    <string name="set_car_compat_summary">ParticularitÃ©s connues et rÃ©glages suggÃ©rÃ©s pour la voiture connectÃ©e</string>
-    <string name="set_car_compat_none">Aucune note de compatibilitÃ© pour cette voiture - elle n\'est pas dans la base intÃ©grÃ©e.</string>
-    <string name="set_car_compat_quirks">ParticularitÃ©s connues</string>
-    <string name="set_car_compat_suggestions">RÃ©glages suggÃ©rÃ©s</string>
+    <string name="set_car_compat_title">Notes de compatibilité</string>
+    <string name="set_car_compat_summary">Particularités connues et réglages suggérés pour la voiture connectée</string>
+    <string name="set_car_compat_none">Aucune note de compatibilité pour cette voiture - elle n\'est pas dans la base intégrée.</string>
+    <string name="set_car_compat_quirks">Particularités connues</string>
+    <string name="set_car_compat_suggestions">Réglages suggérés</string>
     <string name="set_car_compat_apply">Appliquer la suggestion</string>
-    <string name="set_car_compat_applied">RÃ©glages suggÃ©rÃ©s appliquÃ©s</string>
+    <string name="set_car_compat_applied">Réglages suggérés appliqués</string>
     <string name="set_car_compat_report">Signaler ma voiture</string>
-    <string name="set_car_compat_report_summary">Partagez un pack de diagnostic avec les infos de votre voiture pour l\'ajouter Ã  la base</string>
+    <string name="set_car_compat_report_summary">Partagez un pack de diagnostic avec les infos de votre voiture pour l\'ajouter à la base</string>
     <string name="set_cat_appearance">Apparence</string>
     <string name="set_cat_youtube">YouTube</string>
     <string name="set_cat_iptv">IPTV</string>
     <string name="set_cat_podcast">Podcasts</string>
     <string name="set_podcast_discovery_title">Langue de recherche podcast</string>
-    <string name="set_podcast_discovery_summary">Choisir le magasin Apple Podcasts dans lequel le catalogue podcast de la voiture est cherchÃ©</string>
+    <string name="set_podcast_discovery_summary">Choisir le magasin Apple Podcasts dans lequel le catalogue podcast de la voiture est cherché</string>
     <string name="set_podcast_feed_title">URL du flux podcast (RSS)</string>
-    <string name="set_podcast_feed_summary">Flux RSS sÃ©lectionnÃ© pour le lecteur podcast de la voiture</string>
+    <string name="set_podcast_feed_summary">Flux RSS sélectionné pour le lecteur podcast de la voiture</string>
     <string name="set_cat_map">Carte</string>
     <string name="set_map_prototype_title">Prototype de carte (MapLibre)</string>
-    <string name="set_map_prototype_summary">Carte statique expÃ©rimentale uniquement â€” pas de navigation. NÃ©cessite rÃ©seau + autorisation de localisation</string>
+    <string name="set_map_prototype_summary">Carte statique expérimentale uniquement — pas de navigation. Nécessite réseau + autorisation de localisation</string>
     <string name="set_cat_connection">Connexion</string>
-    <string name="set_cat_debug">DÃ©bogage</string>
+    <string name="set_cat_debug">Débogage</string>
 
     <!-- Video -->
-    <string name="set_car_orientation_title">Forme de l\'Ã©cran de la voiture</string>
-    <string name="set_car_orientation_summary">DÃ©tectÃ©e automatiquement depuis l\'autoradio ; Ã  modifier seulement si elle est incorrecte</string>
-    <string name="set_resolution_title">RÃ©solution</string>
-    <string name="set_resolution_summary">Auto s\'adapte Ã  l\'Ã©cran dÃ©tectÃ© (720p sur l\'Ã©cran 1920Ã—720) ; PersonnalisÃ©e impose la taille choisie</string>
-    <string name="set_custom_width_title">Largeur personnalisÃ©e (px)</string>
-    <string name="set_custom_height_title">Hauteur personnalisÃ©e (px)</string>
-    <string name="set_frame_rate_title">FrÃ©quence d\'images cible</string>
-    <string name="set_bitrate_title">DÃ©bit vidÃ©o (kbps)</string>
-    <string name="set_dpi_auto_title">DÃ©tection automatique du DPI</string>
-    <string name="set_dpi_auto_summary">Utiliser la densitÃ© d\'Ã©cran de ce tÃ©lÃ©phone pour la session AA</string>
-    <string name="set_dpi_auto_summary_current">Adapter la densitÃ© Ã  la rÃ©solution choisie (densitÃ© envoyÃ©e actuellement : density=%1$d)</string>
+    <string name="set_car_orientation_title">Forme de l\'écran de la voiture</string>
+    <string name="set_car_orientation_summary">Détectée automatiquement depuis l\'autoradio ; à modifier seulement si elle est incorrecte</string>
+    <string name="set_resolution_title">Résolution</string>
+    <string name="set_resolution_summary">Auto s\'adapte à l\'écran détecté (720p sur l\'écran 1920×720) ; Personnalisée impose la taille choisie</string>
+    <string name="set_custom_width_title">Largeur personnalisée (px)</string>
+    <string name="set_custom_height_title">Hauteur personnalisée (px)</string>
+    <string name="set_frame_rate_title">Fréquence d\'images cible</string>
+    <string name="set_bitrate_title">Débit vidéo (kbps)</string>
+    <string name="set_dpi_auto_title">Détection automatique du DPI</string>
+    <string name="set_dpi_auto_summary">Utiliser la densité d\'écran de ce téléphone pour la session AA</string>
+    <string name="set_dpi_auto_summary_current">Adapter la densité à la résolution choisie (densité envoyée actuellement : density=%1$d)</string>
     <string name="set_dpi_manual_title">DPI manuel</string>
-    <string name="set_dpi_manual_summary">UtilisÃ© uniquement si la dÃ©tection automatique est dÃ©sactivÃ©e</string>
-    <string name="set_dpi_manual_summary_current">UtilisÃ© uniquement si la dÃ©tection automatique est dÃ©sactivÃ©e (densitÃ© envoyÃ©e actuellement : density=%1$d)</string>
-    <string name="set_toast_reconnecting">Reconnexion d\'Android Auto avec le nouveau rÃ©glageâ€¦</string>
+    <string name="set_dpi_manual_summary">Utilisé uniquement si la détection automatique est désactivée</string>
+    <string name="set_dpi_manual_summary_current">Utilisé uniquement si la détection automatique est désactivée (densité envoyée actuellement : density=%1$d)</string>
+    <string name="set_toast_reconnecting">Reconnexion d\'Android Auto avec le nouveau réglage…</string>
 
     <!-- Audio -->
-    <string name="set_sample_rate_title">FrÃ©quence d\'Ã©chantillonnage</string>
-    <string name="set_stereo_title">StÃ©rÃ©o</string>
+    <string name="set_sample_rate_title">Fréquence d\'échantillonnage</string>
+    <string name="set_stereo_title">Stéréo</string>
 
     <!-- Android Auto -->
     <string name="set_car_profiles_title">Profils de voiture</string>
-    <string name="set_car_profiles_summary">Enregistrer/charger les rÃ©glages vidÃ©o et AA par voiture (forme d\'Ã©cran, rÃ©solution, remplissage, etc.)</string>
+    <string name="set_car_profiles_summary">Enregistrer/charger les réglages vidéo et AA par voiture (forme d\'écran, résolution, remplissage, etc.)</string>
     <string name="set_aa_auto_launch_title">Lancer directement Android Auto</string>
-    <string name="set_aa_auto_launch_summary">Ignorer l\'Ã©cran d\'accueil X3Pro et dÃ©marrer la session AA dÃ¨s que le serveur de l\'unitÃ© principale est actif</string>
+    <string name="set_aa_auto_launch_summary">Ignorer l\'écran d\'accueil X3Pro et démarrer la session AA dès que le serveur de l\'unité principale est actif</string>
     <string name="set_force_720p_title">Forcer le 720p</string>
-    <string name="set_force_720p_summary">Utiliser le 720p mÃªme quand Auto choisirait le 1080p. Auto choisit dÃ©jÃ  le 720p pour l\'Ã©cran 1920Ã—720 ; une rÃ©solution personnalisÃ©e reste prioritaire.</string>
-    <string name="set_fill_title">Remplissage de l\'Ã©cran</string>
-    <string name="set_fill_summary">AA n\'a aucune rÃ©solution adaptÃ©e Ã  la forme de cet Ã©cran, l\'une de ces options est donc inÃ©vitable</string>
+    <string name="set_force_720p_summary">Utiliser le 720p même quand Auto choisirait le 1080p. Auto choisit déjà le 720p pour l\'écran 1920×720 ; une résolution personnalisée reste prioritaire.</string>
+    <string name="set_fill_title">Remplissage de l\'écran</string>
+    <string name="set_fill_summary">AA n\'a aucune résolution adaptée à la forme de cet écran, l\'une de ces options est donc inévitable</string>
     <string name="set_audio_route_title">Micro / haut-parleur pour Android Auto</string>
-    <string name="set_audio_route_summary">Appareil qui gÃ¨re l\'entrÃ©e et la sortie audio (voix/mÃ©dias) d\'AA</string>
-    <string name="set_auto_crop_title">Recadrage auto selon la forme de l\'Ã©cran</string>
-    <string name="set_auto_crop_summary">Calcule automatiquement le recadrage vidÃ©o AA d\'aprÃ¨s la taille rÃ©elle de l\'Ã©cran de la voiture, au lieu de simples bandes noires. DÃ©sactivez-le si l\'image est moins bonne qu\'avec Ajuster/Remplir seul.</string>
+    <string name="set_audio_route_summary">Appareil qui gère l\'entrée et la sortie audio (voix/médias) d\'AA</string>
+    <string name="set_auto_crop_title">Recadrage auto selon la forme de l\'écran</string>
+    <string name="set_auto_crop_summary">Calcule automatiquement le recadrage vidéo AA d\'après la taille réelle de l\'écran de la voiture, au lieu de simples bandes noires. Désactivez-le si l\'image est moins bonne qu\'avec Ajuster/Remplir seul.</string>
 
     <!-- Car profiles dialogs -->
-    <string name="set_profiles_save_current">+ Enregistrer les rÃ©glages actuels sousâ€¦</string>
-    <string name="set_profiles_save_title">Enregistrer les rÃ©glages actuels sous</string>
+    <string name="set_profiles_save_current">+ Enregistrer les réglages actuels sous…</string>
+    <string name="set_profiles_save_title">Enregistrer les réglages actuels sous</string>
     <string name="set_profiles_name_hint">ex. Ma voiture</string>
-    <string name="set_profile_saved">Â« %1$s Â» enregistrÃ©</string>
+    <string name="set_profile_saved">« %1$s » enregistré</string>
     <string name="set_profile_load">Charger</string>
     <string name="set_profile_delete">Supprimer</string>
-    <string name="set_profile_loaded">Â« %1$s Â» chargÃ© â€” reconnexion si AA est actif</string>
-    <string name="set_profile_deleted">Â« %1$s Â» supprimÃ©</string>
+    <string name="set_profile_loaded">« %1$s » chargé — reconnexion si AA est actif</string>
+    <string name="set_profile_deleted">« %1$s » supprimé</string>
     <string name="set_profile_reconnect_policy">Politique de reconnexion</string>
-    <string name="set_profile_reconnect_policy_info">Nombre de tentatives de reconnexion du transport et dÃ©lai de base. Le dÃ©lai double Ã  chaque tentative.</string>
-    <string name="set_profile_reconnect_attempts_hint">Nombre de tentatives (1â€“20, dÃ©faut 4)</string>
-    <string name="set_profile_reconnect_delay_hint">DÃ©lai de base en ms (dÃ©faut 2000)</string>
-    <string name="set_profile_reconnect_saved">Politique de reconnexion enregistrÃ©e pour Â« %1$s Â»</string>
+    <string name="set_profile_reconnect_policy_info">Nombre de tentatives de reconnexion du transport et délai de base. Le délai double à chaque tentative.</string>
+    <string name="set_profile_reconnect_attempts_hint">Nombre de tentatives (1–20, défaut 4)</string>
+    <string name="set_profile_reconnect_delay_hint">Délai de base en ms (défaut 2000)</string>
+    <string name="set_profile_reconnect_saved">Politique de reconnexion enregistrée pour « %1$s »</string>
     <string name="set_save">Enregistrer</string>
     <string name="set_cancel">Annuler</string>
     <string name="set_close">Fermer</string>
@@ -85,56 +85,56 @@
     <string name="set_widget_middle_title">Carte du\'a sur l\'accueil voiture</string>
     <string name="set_widget_middle_summary">Afficher la carte de du\'a tournante sur le tableau de bord</string>
 
-    <!-- MÃ©tÃ©o -->
-    <string name="set_weather_title">MÃ©tÃ©o sur l\'accueil voiture</string>
-    <string name="set_weather_summary">MÃ©tÃ©o actuelle facultative pour une ville choisie manuellement. DonnÃ©es mÃ©tÃ©o par Open-Meteo.com (CC-BY 4.0) ; aucune autorisation de localisation, actualisation au maximum toutes les 30 minutes.</string>
-    <string name="set_weather_city_title">Ville mÃ©tÃ©o</string>
+    <!-- Météo -->
+    <string name="set_weather_title">Météo sur l\'accueil voiture</string>
+    <string name="set_weather_summary">Météo actuelle facultative pour une ville choisie manuellement. Données météo par Open-Meteo.com (CC-BY 4.0) ; aucune autorisation de localisation, actualisation au maximum toutes les 30 minutes.</string>
+    <string name="set_weather_city_title">Ville météo</string>
     <string name="set_weather_city_summary">Exemple : Paris, Rabat ou New York</string>
-    <string name="set_weather_units_title">UnitÃ©s mÃ©tÃ©o</string>
+    <string name="set_weather_units_title">Unités météo</string>
 
     <!-- Updates -->
-    <string name="set_update_title">Rechercher des mises Ã  jour</string>
-    <string name="set_update_summary">Comparer avec la derniÃ¨re version publiÃ©e sur GitHub</string>
-    <string name="set_update_checking">VÃ©rificationâ€¦</string>
-    <string name="set_update_up_to_date">Ã€ jour</string>
-    <string name="set_update_available_title">Mise Ã  jour disponible</string>
+    <string name="set_update_title">Rechercher des mises à jour</string>
+    <string name="set_update_summary">Comparer avec la dernière version publiée sur GitHub</string>
+    <string name="set_update_checking">Vérification…</string>
+    <string name="set_update_up_to_date">À jour</string>
+    <string name="set_update_available_title">Mise à jour disponible</string>
     <string name="set_update_available_summary">La version %1$s est disponible</string>
-    <string name="set_update_available_message">X3Pro %1$s est disponible sur GitHub. TÃ©lÃ©chargez-le puis installez-le par-dessus la version actuelle.</string>
-    <string name="set_update_download">TÃ©lÃ©charger</string>
+    <string name="set_update_available_message">X3Pro %1$s est disponible sur GitHub. Téléchargez-le puis installez-le par-dessus la version actuelle.</string>
+    <string name="set_update_download">Télécharger</string>
 
     <!-- Driving safety -->
-    <string name="set_auto_start_boot_title">DÃ©marrage automatique de session</string>
-    <string name="set_auto_start_boot_summary">Reconnecte la voiture mÃ©morisÃ©e en sans fil au dÃ©marrage (USB se reconnecte tout seul)</string>
+    <string name="set_auto_start_boot_title">Démarrage automatique de session</string>
+    <string name="set_auto_start_boot_summary">Reconnecte la voiture mémorisée en sans fil au démarrage (USB se reconnecte tout seul)</string>
 
     <!-- Theme -->
-    <string name="set_theme_title">ThÃ¨me</string>
-    <string name="set_theme_summary">Couleurs jour/crÃ©puscule/nuit pour le tÃ©lÃ©phone et l\'Ã©cran de la voiture</string>
+    <string name="set_theme_title">Thème</string>
+    <string name="set_theme_summary">Couleurs jour/crépuscule/nuit pour le téléphone et l\'écran de la voiture</string>
     <string name="set_theme_auto">Auto (jour et nuit)</string>
     <string name="set_theme_day">Jour (clair)</string>
-    <string name="set_theme_dusk">CrÃ©puscule (chaud)</string>
+    <string name="set_theme_dusk">Crépuscule (chaud)</string>
     <string name="set_theme_night">Nuit (sombre)</string>
-    <string name="set_theme_contrast">Contraste Ã©levÃ©</string>
-    <string name="set_theme_applied">ThÃ¨me appliquÃ©</string>
+    <string name="set_theme_contrast">Contraste élevé</string>
+    <string name="set_theme_applied">Thème appliqué</string>
 
     <!-- Appearance -->
-    <string name="set_background_title">Fond d\'Ã©cran de l\'accueil voiture</string>
-    <string name="set_background_summary">Choisir une photo pour l\'Ã©cran d\'accueil de la voiture</string>
-    <string name="set_background_summary_set">Photo personnalisÃ©e dÃ©finie</string>
-    <string name="set_background_reset_title">RÃ©initialiser le fond d\'Ã©cran</string>
-    <string name="set_toast_background_set">Fond d\'Ã©cran de la voiture dÃ©fini</string>
+    <string name="set_background_title">Fond d\'écran de l\'accueil voiture</string>
+    <string name="set_background_summary">Choisir une photo pour l\'écran d\'accueil de la voiture</string>
+    <string name="set_background_summary_set">Photo personnalisée définie</string>
+    <string name="set_background_reset_title">Réinitialiser le fond d\'écran</string>
+    <string name="set_toast_background_set">Fond d\'écran de la voiture défini</string>
     <string name="set_toast_background_failed">Impossible de lire cette image</string>
 
-    <!-- Fond d'Ã©cran dynamique (v1.3.3) : collection Pixabay locale -->
-    <string name="set_cat_dynamic_wallpaper">Fond d\'Ã©cran dynamique</string>
-    <string name="set_dyn_enabled_title">Fond d\'Ã©cran dynamique</string>
-    <string name="set_dyn_enabled_summary">Fait dÃ©filer dix photos stockÃ©es sur le tÃ©lÃ©phone en fond d\'accueil voiture. TÃ©lÃ©chargement en Wi-Fi seulement; nÃ©cessite une clÃ© API Pixabay.</string>
+    <!-- Fond d'écran dynamique (v1.3.3) : collection Pixabay locale -->
+    <string name="set_cat_dynamic_wallpaper">Fond d\'écran dynamique</string>
+    <string name="set_dyn_enabled_title">Fond d\'écran dynamique</string>
+    <string name="set_dyn_enabled_summary">Fait défiler dix photos stockées sur le téléphone en fond d\'accueil voiture. Téléchargement en Wi-Fi seulement; nécessite une clé API Pixabay.</string>
     <string name="set_dyn_rotate_title">Rotation automatique</string>
-    <string name="set_dyn_rotate_summary">Change le fond Ã  intervalle rÃ©gulier; dÃ©sactivÃ©, la photo actuelle reste jusqu\'Ã  un changement manuel</string>
+    <string name="set_dyn_rotate_summary">Change le fond à intervalle régulier; désactivé, la photo actuelle reste jusqu\'à un changement manuel</string>
     <string name="set_dyn_interval_title">Intervalle de rotation</string>
-    <string name="set_dyn_interval_15">15 minutes (par dÃ©faut)</string>
+    <string name="set_dyn_interval_15">15 minutes (par défaut)</string>
     <string name="set_dyn_interval_30">30 minutes</string>
     <string name="set_dyn_interval_60">1 heure</string>
-    <string name="set_dyn_category_title">CatÃ©gorie de fond</string>
+    <string name="set_dyn_category_title">Catégorie de fond</string>
     <string name="set_dyn_category_automotive">Automobile</string>
     <string name="set_dyn_category_roads">Routes</string>
     <string name="set_dyn_category_nature">Nature</string>
@@ -143,125 +143,126 @@
     <string name="set_dyn_category_abstract">Abstrait</string>
     <string name="set_dyn_overlay_title">Assombrissement</string>
     <string name="set_dyn_overlay_summary">Photo plus sombre pour un texte lisible; 0 affiche la photo telle quelle</string>
-    <string name="set_dyn_prev_title">Fond prÃ©cÃ©dent</string>
+    <string name="set_dyn_prev_title">Fond précédent</string>
     <string name="set_dyn_next_title">Fond suivant</string>
-    <string name="set_dyn_refresh_title">RafraÃ®chir maintenant</string>
-    <string name="set_dyn_refresh_summary">TÃ©lÃ©charger un nouveau lot de dix (1 fois par 24 h maximum, Wi-Fi seulement)</string>
-    <string name="set_dyn_status_title">Ã‰tat</string>
-    <string name="set_dyn_status_never">Jamais rafraÃ®chi</string>
+    <string name="set_dyn_refresh_title">Rafraîchir maintenant</string>
+    <string name="set_dyn_refresh_summary">Télécharger un nouveau lot de dix (1 fois par 24 h maximum, Wi-Fi seulement)</string>
+    <string name="set_dyn_status_title">État</string>
+    <string name="set_dyn_status_never">Jamais rafraîchi</string>
     <string name="set_dyn_pixabay_licence_title">Licence Pixabay</string>
-    <string name="set_dyn_pixabay_licence_summary">Photos de Pixabay, utilisÃ©es selon la Pixabay Content License; la clÃ© API reste sur ce tÃ©lÃ©phone</string>
+    <string name="set_dyn_pixabay_licence_summary">Photos de Pixabay, utilisées selon la Pixabay Content License; la clé API reste sur ce téléphone</string>
     <string name="set_dyn_api_key_title">Pixabay API Key</string>
-    <string name="set_dyn_api_key_summary">Entrez votre clÃ© API Pixabay</string>
-    <string name="set_dyn_api_key_saved">ClÃ© API Pixabay enregistrÃ©e</string>
-    <string name="set_dyn_api_key_removed">ClÃ© API Pixabay supprimÃ©e</string>
-    <string name="set_dyn_test_key_title">Tester la clÃ© API</string>
-    <string name="set_dyn_test_key_ok">La clÃ© API Pixabay fonctionne</string>
-    <string name="set_dyn_test_key_fail">Pixabay a rejetÃ© la clÃ© API</string>
-    <string name="set_dyn_remove_key_title">Supprimer la clÃ© API</string>
+    <string name="set_dyn_api_key_summary">Entrez votre clé API Pixabay</string>
+    <string name="set_dyn_api_key_saved">Clé API Pixabay enregistrée</string>
+    <string name="set_dyn_api_key_removed">Clé API Pixabay supprimée</string>
+    <string name="set_dyn_test_key_title">Tester la clé API</string>
+    <string name="set_dyn_test_key_ok">La clé API Pixabay fonctionne</string>
+    <string name="set_dyn_test_key_fail">Pixabay a rejeté la clé API</string>
+    <string name="set_dyn_remove_key_title">Supprimer la clé API</string>
     <string name="set_dyn_show_key">Afficher</string>
     <string name="set_dyn_hide_key">Masquer</string>
     <string name="set_dyn_paste_key">Coller</string>
-    <string name="set_dyn_key_pasted">ClÃ© API Pixabay collÃ©e</string>
+    <string name="set_dyn_key_pasted">Clé API Pixabay collée</string>
     <string name="set_dyn_key_paste_empty">Le presse-papiers est vide</string>
-    <string name="set_dyn_toast_refreshing">TÃ©lÃ©chargement des fondsâ€¦</string>
-    <string name="set_dyn_toast_refresh_done">Fonds mis Ã  jour</string>
-    <string name="set_dyn_toast_refresh_failed">Ã‰chec du rafraÃ®chissement â€” les fonds actuels sont conservÃ©s</string>
-    <string name="set_dyn_toast_refresh_failed_reason">Ã‰chec du rafraÃ®chissement : %1$s</string>
-    <string name="set_dyn_save_key_title">Enregistrer la clÃ© API</string>
+    <string name="set_dyn_toast_refreshing">Téléchargement des fonds…</string>
+    <string name="set_dyn_toast_refresh_done">Fonds mis à jour</string>
+    <string name="set_dyn_toast_refresh_failed">Échec du rafraîchissement — les fonds actuels sont conservés</string>
+    <string name="set_dyn_toast_refresh_failed_reason">Échec du rafraîchissement : %1$s</string>
+    <string name="set_dyn_save_key_title">Enregistrer la clé API</string>
 
-    <string name="set_network_error">erreur rÃ©seau</string>
+    <string name="set_network_error">erreur réseau</string>
 
     <string name="podcast_language_title">Langue de recherche</string>
-    <string name="podcast_language_hint">Choisissez le magasin Apple Podcasts dans lequel le catalogue de la voiture est cherchÃ©. L\'abonnement se fait sur l\'Ã©cran de la voiture.</string>
+    <string name="podcast_language_hint">Choisissez le magasin Apple Podcasts dans lequel le catalogue de la voiture est cherché. L\'abonnement se fait sur l\'écran de la voiture.</string>
     <string name="podcast_language_country">Pays : %1$s</string>
-    <string name="podcast_language_car_hint">L\'Ã©cran podcast de la voiture parcourt catÃ©gories, Ã©missions et Ã©pisodes dans cette langue.</string>
-    <string name="podcast_language_done">TerminÃ©</string>
-    <string name="podcast_language_saved">Langue de recherche enregistrÃ©e</string>
-    <string name="podcast_selected">SÃ©lectionnÃ©</string>
+    <string name="podcast_language_car_hint">L\'écran podcast de la voiture parcourt catégories, émissions et épisodes dans cette langue.</string>
+    <string name="podcast_language_done">Terminé</string>
+    <string name="podcast_language_saved">Langue de recherche enregistrée</string>
+    <string name="podcast_selected">Sélectionné</string>
 
     <string name="set_method_makkah">Umm al-Qura (La Mecque)</string>
     <string name="set_method_mwl">Ligue islamique mondiale</string>
-    <string name="set_method_isna">ISNA (AmÃ©rique du Nord)</string>
-    <string name="set_method_egypt">AutoritÃ© Ã©gyptienne</string>
+    <string name="set_method_isna">ISNA (Amérique du Nord)</string>
+    <string name="set_method_egypt">Autorité égyptienne</string>
     <string name="set_method_karachi">Karachi</string>
-    <string name="set_method_tehran">TÃ©hÃ©ran</string>
+    <string name="set_method_tehran">Téhéran</string>
     <string name="set_method_jafari">Jafari (chiite)</string>
-    <string name="set_method_dubai">DubaÃ¯ / Ã‰mirats</string>
+    <string name="set_method_dubai">Dubaï / Émirats</string>
     <string name="set_method_qatar">Qatar</string>
-    <string name="set_method_kuwait">KoweÃ¯t</string>
+    <string name="set_method_kuwait">Koweït</string>
     <string name="set_method_turkey">Turquie (Diyanet)</string>
     <string name="set_method_morocco">Maroc</string>
-    <string name="set_method_algeria">AlgÃ©rie</string>
+    <string name="set_method_algeria">Algérie</string>
     <string name="set_method_tunisia">Tunisie</string>
-    <string name="set_method_uoif">France (UOIF 12Â°)</string>
-    <string name="set_method_indonesia">IndonÃ©sie</string>
+    <string name="set_method_uoif">France (UOIF 12°)</string>
+    <string name="set_method_indonesia">Indonésie</string>
     <string name="set_method_singapore">Singapour/Malaisie</string>
 
     <!-- YouTube -->
-    <string name="set_youtube_sign_in_title">Se connecter Ã  YouTube</string>
-    <string name="set_youtube_signed_in_title">ConnectÃ© Ã  YouTube</string>
-    <string name="set_youtube_sign_in_summary">Connectez-vous ici sur le tÃ©lÃ©phone ; YouTube sur l\'Ã©cran de la voiture utilise le mÃªme compte</string>
-    <string name="set_youtube_signed_in_summary">YouTube sur l\'Ã©cran de la voiture utilise ce compte. Touchez pour changer de compte.</string>
-    <string name="set_youtube_sign_out_title">Se dÃ©connecter de YouTube</string>
-    <string name="set_toast_youtube_signed_out">DÃ©connectÃ© de YouTube</string>
-    <string name="set_toast_youtube_signed_in">ConnectÃ© â€” YouTube dans la voiture utilisera ce compte</string>
+    <string name="set_youtube_sign_in_title">Se connecter à YouTube</string>
+    <string name="set_youtube_signed_in_title">Connecté à YouTube</string>
+    <string name="set_youtube_sign_in_summary">Connectez-vous ici sur le téléphone ; YouTube sur l\'écran de la voiture utilise le même compte</string>
+    <string name="set_youtube_signed_in_summary">YouTube sur l\'écran de la voiture utilise ce compte. Touchez pour changer de compte.</string>
+    <string name="set_youtube_sign_out_title">Se déconnecter de YouTube</string>
+    <string name="set_toast_youtube_signed_out">Déconnecté de YouTube</string>
+    <string name="set_toast_youtube_signed_in">Connecté — YouTube dans la voiture utilisera ce compte</string>
 
     <!-- IPTV -->
     <string name="set_iptv_playlist_title">URL de playlist M3U</string>
-    <string name="set_iptv_playlist_summary">Playlist IPTV fournie par lâ€™utilisateur ; Livan ne fournit aucune chaÃ®ne</string>
+    <string name="set_iptv_playlist_summary">Playlist IPTV fournie par l’utilisateur ; Livan ne fournit aucune chaîne</string>
     <string name="set_stalker_portal_title">URL du portail Stalker</string>
-    <string name="set_stalker_portal_summary">URL de base du portail, ex. http://portal.example.com â€” prioritaire sur la playlist M3U</string>
+    <string name="set_stalker_portal_summary">URL de base du portail, ex. http://portal.example.com — prioritaire sur la playlist M3U</string>
     <string name="set_stalker_mac_title">Adresse MAC Stalker</string>
     <string name="set_stalker_mac_summary">Votre MAC du portail, ex. 00:1A:79:XX:XX:XX</string>
     <string name="set_iptv_user_agent_title">User-Agent M3U (optionnel)</string>
-    <string name="set_iptv_user_agent_summary">User-Agent personnalisÃ© pour la lecture M3U ; vide = par dÃ©faut</string>
+    <string name="set_iptv_user_agent_summary">User-Agent personnalisé pour la lecture M3U ; vide = par défaut</string>
     <string name="set_iptv_referer_title">Referer M3U (optionnel)</string>
-    <string name="set_iptv_referer_summary">Referer personnalisÃ© pour la lecture M3U ; vide = aucun</string>
+    <string name="set_iptv_referer_summary">Referer personnalisé pour la lecture M3U ; vide = aucun</string>
 
     <!-- Connection -->
-    <string name="set_auto_start_hus_title">DÃ©marrage auto du serveur de l\'unitÃ© principale</string>
-    <string name="set_auto_start_hus_summary">Si le serveur n\'est pas encore lancÃ© quand vous touchez la tuile Android Auto, ouvrir automatiquement les paramÃ¨tres d\'AA et activer l\'option dÃ©veloppeur via le service d\'accessibilitÃ©. DÃ©sactivez pour recevoir simplement une notification et le dÃ©marrer vous-mÃªme.</string>
+    <string name="set_auto_start_hus_title">Démarrage auto du serveur de l\'unité principale</string>
+    <string name="set_auto_start_hus_summary">Si le serveur n\'est pas encore lancé quand vous touchez la tuile Android Auto, ouvrir automatiquement les paramètres d\'AA et activer l\'option développeur via le service d\'accessibilité. Désactivez pour recevoir simplement une notification et le démarrer vous-même.</string>
     <string name="set_auto_reconnect_title">Reconnexion automatique</string>
-    <string name="set_auto_reconnect_summary">Se reconnecter automatiquement si la liaison USB est coupÃ©e</string>
-    <string name="set_usb_role_title">Forcer le rÃ´le USB (dÃ©bogage)</string>
-    <string name="set_usb_role_summary">ConfirmÃ© : le tÃ©lÃ©phone est l\'accessoire USB, l\'unitÃ© principale est l\'hÃ´te (voir claude/roadmap.md). Ã€ modifier uniquement pour des tests.</string>
+    <string name="set_auto_reconnect_summary">Se reconnecter automatiquement si la liaison USB est coupée</string>
+    <string name="set_usb_role_title">Forcer le rôle USB (débogage)</string>
+    <string name="set_usb_role_summary">Confirmé : le téléphone est l\'accessoire USB, l\'unité principale est l\'hôte (voir claude/roadmap.md). À modifier uniquement pour des tests.</string>
 
     <!-- Debug -->
     <string name="set_protocol_sniffer_title">Analyseur de protocole</string>
-    <string name="set_protocol_sniffer_summary">Journaliser chaque message de contrÃ´le CarbitLink/Android Auto avec un aperÃ§u hexadÃ©cimal, y compris les trames vidÃ©o/audio (verbeux â€” exportÃ© depuis les outils de dÃ©veloppement)</string>
-    <string name="set_debug_overlay_title">Superposition de dÃ©bogage Ã  l\'Ã©cran</string>
-    <string name="set_debug_overlay_summary">Afficher fps/dÃ©bit/pertes sur la recopie, la session AA et l\'Ã©cran de cette app</string>
-    <string name="set_auto_save_crash_title">Enregistrer auto le journal de plantage dans TÃ©lÃ©chargements</string>
-    <string name="set_auto_save_crash_summary">En cas de plantage, enregistrer automatiquement le journal actuel dans TÃ©lÃ©chargements â€” inutile de fouiller ensuite dans les outils de dÃ©veloppement</string>
-    <string name="set_accessibility_title">Service d\'accessibilitÃ©</string>
-    <string name="set_accessibility_summary">Requis pour dÃ©marrer le serveur de l\'unitÃ© principale en un clic â€” touchez pour ouvrir les paramÃ¨tres systÃ¨me</string>
-    <string name="set_developer_tools_title">Outils de dÃ©veloppement</string>
-    <string name="set_developer_tools_summary">Export des journaux, aperÃ§u voiture</string>
-    <string name="set_weather_licence_title">Licence des donnÃ©es mÃ©tÃ©o</string>
-    <string name="set_weather_licence_summary">DonnÃ©es mÃ©tÃ©o par Open-Meteo.com, CC-BY 4.0</string>
+    <string name="set_protocol_sniffer_summary">Journaliser chaque message de contrôle CarbitLink/Android Auto avec un aperçu hexadécimal, y compris les trames vidéo/audio (verbeux — exporté depuis les outils de développement)</string>
+    <string name="set_debug_overlay_title">Superposition de débogage à l\'écran</string>
+    <string name="set_debug_overlay_summary">Afficher fps/débit/pertes sur la recopie, la session AA et l\'écran de cette app</string>
+    <string name="set_auto_save_crash_title">Enregistrer auto le journal de plantage dans Téléchargements</string>
+    <string name="set_auto_save_crash_summary">En cas de plantage, enregistrer automatiquement le journal actuel dans Téléchargements — inutile de fouiller ensuite dans les outils de développement</string>
+    <string name="set_accessibility_title">Service d\'accessibilité</string>
+    <string name="set_accessibility_summary">Requis pour démarrer le serveur de l\'unité principale en un clic — touchez pour ouvrir les paramètres système</string>
+    <string name="set_developer_tools_title">Outils de développement</string>
+    <string name="set_developer_tools_summary">Export des journaux, aperçu voiture</string>
+    <string name="set_weather_licence_title">Licence des données météo</string>
+    <string name="set_weather_licence_summary">Données météo par Open-Meteo.com, CC-BY 4.0</string>
 
     <!-- Head unit server launcher (accessibility) -->
-    <string name="set_hus_open_settings_failed">Impossible d\'ouvrir automatiquement les paramÃ¨tres d\'Android Auto â€” ouverture des infos de l\'application Ã  la place</string>
-    <string name="set_hus_version_tap_guide">PremiÃ¨re fois uniquement : dans les paramÃ¨tres d\'Android Auto, faites dÃ©filer jusqu\'en bas et touchez Â« Version Â» 10 fois pour activer le mode dÃ©veloppeur, puis touchez Ã  nouveau ici.</string>
+    <string name="set_hus_open_settings_failed">Impossible d\'ouvrir automatiquement les paramètres d\'Android Auto — ouverture des infos de l\'application à la place</string>
+    <string name="set_hus_version_tap_guide">Première fois uniquement : dans les paramètres d\'Android Auto, faites défiler jusqu\'en bas et touchez « Version » 10 fois pour activer le mode développeur, puis touchez à nouveau ici.</string>
     <string name="set_hus_channel_name">Android Auto</string>
     <string name="set_hus_notif_title">Ouvrez Android Auto pour vous connecter</string>
-    <string name="set_hus_notif_text">Touchez pour ouvrir Android Auto sur votre tÃ©lÃ©phone, puis touchez Ã  nouveau la tuile voiture</string>
+    <string name="set_hus_notif_text">Touchez pour ouvrir Android Auto sur votre téléphone, puis touchez à nouveau la tuile voiture</string>
 
     <!-- Translation of values/strings.xml accessibility_service_description -->
-    <string name="accessibility_service_description">Permet Ã  X3Pro de dÃ©marrer en un clic le mode dÃ©veloppeur Â« serveur de l\'unitÃ© principale Â» d\'Android Auto au lieu de le faire Ã  la main (ParamÃ¨tres â†’ touchez Version 10 fois â†’ â‹® â†’ DÃ©marrer le serveur de l\'unitÃ© principale).</string>
-    <string name="set_advanced_title">AvancÃ©</string>
-    <string name="set_advanced_summary">VidÃ©o, audio, Android Auto, connexion, mises Ã  jour et dÃ©bogage</string>
-    <string name="set_advanced_unlocked">ParamÃ¨tres avancÃ©s activÃ©s</string>
-    <string name="set_advanced_unlock_hint">Continuez Ã  toucher â€” presque lÃ </string>
-    <string name="set_direct_video_title">VidÃ©o directe (expÃ©rimental)</string>
-    <string name="set_direct_video_summary">Envoie la vidÃ©o d\'Android Auto directement Ã  la voiture, sans la dÃ©coder ni la rÃ©-encoder : moins de latence, image plus nette. Remplit l\'Ã©cran (Ajuster/Remplir et la rÃ©solution ne s\'appliquent pas). Pas de barre Retour/Accueil dans Android Auto : utilisez la touche Accueil de la voiture. DÃ©sactivez si l\'image est noire ou abÃ®mÃ©e.</string>
+    <string name="accessibility_service_description">Permet à X3Pro de démarrer en un clic le mode développeur « serveur de l\'unité principale » d\'Android Auto au lieu de le faire à la main (Paramètres → touchez Version 10 fois → ⋮ → Démarrer le serveur de l\'unité principale).</string>
+    <string name="set_advanced_title">Avancé</string>
+    <string name="set_advanced_summary">Vidéo, audio, Android Auto, connexion, mises à jour et débogage</string>
+    <string name="set_advanced_unlocked">Paramètres avancés activés</string>
+    <string name="set_advanced_unlock_hint">Continuez à toucher — presque là</string>
+    <string name="set_direct_video_title">Vidéo directe (expérimental)</string>
+    <string name="set_direct_video_summary">Envoie la vidéo d\'Android Auto directement à la voiture, sans la décoder ni la ré-encoder : moins de latence, image plus nette. Remplit l\'écran (Ajuster/Remplir et la résolution ne s\'appliquent pas). Pas de barre Retour/Accueil dans Android Auto : utilisez la touche Accueil de la voiture. Désactivez si l\'image est noire ou abîmée.</string>
     <string name="set_cat_youtube_music">YouTube Music</string>
-    <string name="set_enable_summary">Afficher la tuile sur le tableau de bord et permettre de l\'ouvrir depuis lÃ </string>
-    <string name="set_auto_connect_title">Connexion auto Ã  la voiture mÃ©morisÃ©e</string>
-    <string name="set_auto_connect_summary">DÃ©marrer automatiquement la voiture sans fil mÃ©morisÃ©e au lancement et quand sa liaison Bluetooth apparaÃ®t. La sÃ©lection manuelle n\'est pas affectÃ©e.</string>
+    <string name="set_enable_summary">Afficher la tuile sur le tableau de bord et permettre de l\'ouvrir depuis là</string>
+    <string name="set_auto_connect_title">Connexion auto à la voiture mémorisée</string>
+    <string name="set_auto_connect_summary">Démarrer automatiquement la voiture sans fil mémorisée au lancement et quand sa liaison Bluetooth apparaît. La sélection manuelle n\'est pas affectée.</string>
     <string name="set_auto_reconnect_wireless_title">Reconnexion auto (sans fil)</string>
-    <string name="set_auto_reconnect_wireless_summary">RÃ©essayer une session sans fil coupÃ©e avec recul progressif. Les dÃ©marrages initiaux ne sont pas affectÃ©s.</string>
+    <string name="set_auto_reconnect_wireless_summary">Réessayer une session sans fil coupée avec recul progressif. Les démarrages initiaux ne sont pas affectés.</string>
+
     <string name="set_cat_voice_dashboard">Voix et tableau de bord</string>
     <string name="set_voice_enabled_title">Commande vocale</string>
     <string name="set_voice_enabled_summary">Afficher le micro sur l\'écran de la voiture pour piloter l\'appli à la voix</string>
@@ -270,7 +271,7 @@
     <string name="set_voice_confirm_title">Réponses vocales</string>
     <string name="set_voice_confirm_summary">Confirmer les commandes et lire les résultats à voix haute</string>
     <string name="set_voice_commands_title">Commandes prises en charge</string>
-    <string name="set_voice_commands_summary">Naviguer vers un lieu, appeler un contact, ouvrir une appli, pause / reprendre / suivant, radio</string>
+    <string name="set_voice_commands_summary">Naviguer vers un lieu, appeler un contact, ouvrir une appli, pause / reprendre / suivant</string>
     <string name="set_media_queue_title">File de lecture</string>
     <string name="set_media_queue_summary">Afficher la lecture en cours et la suite sur l\'écran de la voiture : YouTube Music, radio et IPTV</string>
     <string name="set_media_queue_persist_title">Mémoriser la file</string>
@@ -282,7 +283,7 @@
     <string name="set_dash_compass_title">Boussole</string>
     <string name="set_dash_compass_summary">Direction de conduite par GPS (pendant le déplacement)</string>
     <string name="set_dash_prayer_title">Prochaine prière</string>
-    <string name="set_dash_prayer_summary">Heure de la prochaine prière et compte à rebours, selon votre position</string>
+    <string name="set_dash_prayer_summary">Heure de la prochaine prière selon votre position</string>
     <string name="set_prayer_method_title">Méthode de calcul des prières</string>
     <string name="set_prayer_method_summary">Convention utilisée pour la carte prochaine prière</string>
 

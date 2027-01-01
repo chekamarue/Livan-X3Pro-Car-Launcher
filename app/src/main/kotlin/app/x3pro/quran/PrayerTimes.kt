@@ -90,7 +90,9 @@ object PrayerCalc {
         val q = (280.459 + 0.98564736 * dayOfYear) % 360.0                // mean longitude
         val l = (q + 1.915 * sin(Math.toRadians(g)) + 0.020 * sin(Math.toRadians(2 * g)) + 360.0) % 360.0
         val decl = asin(sin(Math.toRadians(23.439)) * sin(Math.toRadians(l)))
-        val ra = atan2(sin(Math.toRadians(23.439)) * sin(Math.toRadians(l)), cos(Math.toRadians(l)))
+        // Right ascension needs the cos(obliquity) factor; without it the
+        // equation of time comes out ~52 min too negative (wrong solar noon).
+        val ra = atan2(cos(Math.toRadians(23.439)) * sin(Math.toRadians(l)), cos(Math.toRadians(l)))
         // Signed: the equation of time swings about +/-15 min, so wrapping at
         // 24 h would throw the transit half an hour off around the extremes.
         val eqt = normalizeSignedHours(q / 15.0 - Math.toDegrees(ra) / 15.0)

@@ -55,13 +55,13 @@ class PrayerTimesTest {
     @Test
     fun `casablanca dhuhr is close to solar noon`() {
         // Reference for 2026-07-01, Casablanca (UTC+1): civil solar noon is
-        // ~13:30, so Dhuhr (= transit + 1 min) sits ~13:31. That is ~4.5 h into
-        // the local day, or 3.5 h into a UTC midnight; both windows accept it,
-        // while the old 52-min error (~14:27) fails either way.
+        // ~13:31. Converted to UTC that is ~12:31, i.e. ~12.5 h after 00:00 UTC;
+        // the window accepts any device time zone while still rejecting the
+        // 52-min equation-of-time error (~13:27 UTC).
         val t = PrayerCalc.forDay(33.57, -7.59, PrayerMethod.MWL, calendar(2026, 6, 1))
         val dhuhr = t.prayers.first { it.name == PrayerName.DHUHR }.atMillis
         val offsetHours = (dhuhr - calendar(2026, 6, 1).timeInMillis) / 3_600_000.0
-        assertTrue("dhuhr offset $offsetHours h", offsetHours in 3.25..4.75)
+        assertTrue("dhuhr offset $offsetHours h", offsetHours in 11.25..13.75)
     }
 
     @Test

@@ -99,12 +99,15 @@ object PrayerCalc {
 
         // Solar transit (Dhuhr) in UTC hours, then to local fractional hours.
         val transitUtc = 12.0 - lon / 15.0 - eqt
+        // Kept in UTC: an hour angle is UTC hours after 00:00 UTC, whereas the
+        // device-timezone calendar hands back *local* midnight.
         val transitLocal = transitUtc + tzOffsetHours
 
         fun hoursToMillis(h: Double): Long {
-            // cal.timeInMillis is *local* midnight, i.e. tzOffsetHours before
-            // 00:00 UTC, so the elapsed-from-midnight reference must be UTC.
-            val utcMidnight = cal.timeInMillis - (tzOffsetHours * 3_600_000.0).toLong()
+            // cal.timeInMillis is local midnight (tzOffsetHours before 00:00
+            // UTC), so anchor both clocks on the same instant instead.
+            val localMidnight = cal.timeInMillis
+            val utcMidnight = localMidnight - (tzOffsetHours * 3_600_000.0).toLong()
             return utcMidnight + (h * 3_600_000.0).toLong()
         }
 

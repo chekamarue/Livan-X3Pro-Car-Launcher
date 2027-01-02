@@ -50,7 +50,9 @@ abstract class CarScreenPresentation(
 fun withCarNavBar(context: Context, content: View, onBack: () -> Unit, onHome: () -> Unit): View =
     LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
-        setBackgroundColor(Color.BLACK)
+        // Palette background, not black: the bar and the strip behind the
+        // content must follow the active theme or DAY shows a black frame.
+        setBackgroundColor(app.x3pro.ui.theme.ThemeColors.forTheme(context, app.x3pro.ui.theme.AppTheme.current(context)).bg)
         addView(content, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         addView(CarNavBar(context, onBack, onHome), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, carDp(context, CAR_NAV_BAR_DP)))
     }
@@ -63,21 +65,25 @@ class CarNavBar(context: Context, onBack: () -> Unit, onHome: () -> Unit) : Line
         gravity = Gravity.CENTER
         // Same order in every language, like the system bar's own layout.
         layoutDirection = View.LAYOUT_DIRECTION_LTR
-        setBackgroundColor(Color.BLACK)
+        val colors = app.x3pro.ui.theme.ThemeColors.forTheme(context, app.x3pro.ui.theme.AppTheme.current(context))
+        // cardHi, not black: the bar is chrome, and black chrome on the DAY
+        // theme read as a band of dead pixels under a white screen.
+        setBackgroundColor(colors.cardHi)
         val keyW = carDp(context, 132)
         val gap = carDp(context, 72)
-        addView(NavKey(context, NavKey.BACK, onBack), LayoutParams(keyW, ViewGroup.LayoutParams.MATCH_PARENT))
-        addView(NavKey(context, NavKey.HOME, onHome), LayoutParams(keyW, ViewGroup.LayoutParams.MATCH_PARENT).apply { marginStart = gap })
+        addView(NavKey(context, NavKey.BACK, colors, onBack), LayoutParams(keyW, ViewGroup.LayoutParams.MATCH_PARENT))
+        addView(NavKey(context, NavKey.HOME, colors, onHome), LayoutParams(keyW, ViewGroup.LayoutParams.MATCH_PARENT).apply { marginStart = gap })
     }
 }
 
 @SuppressLint("ViewConstructor")
-private class NavKey(context: Context, private val kind: Int, onTap: () -> Unit) : View(context) {
+private class NavKey(context: Context, private val kind: Int, colors: app.x3pro.ui.theme.ThemeColors, onTap: () -> Unit) : View(context) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = carDp(context, 2).toFloat()
         strokeJoin = Paint.Join.ROUND
-        color = Color.argb(235, 255, 255, 255)
+        // Palette foreground: the old white was invisible on DAY.
+        color = colors.text
     }
     private val path = Path()
 
@@ -86,7 +92,7 @@ private class NavKey(context: Context, private val kind: Int, onTap: () -> Unit)
         contentDescription = if (kind == BACK) "Back" else "Home"
         val r = carDp(context, 20).toFloat()
         background = StateListDrawable().apply {
-            addState(intArrayOf(android.R.attr.state_pressed), GradientDrawable().apply { cornerRadius = r; setColor(Color.argb(60, 255, 255, 255)) })
+            addState(intArrayOf(android.R.attr.state_pressed), GradientDrawable().apply { cornerRadius = r; setColor(colors.cardPressed) })
             addState(intArrayOf(), GradientDrawable().apply { setColor(Color.TRANSPARENT) })
         }
         setOnClickListener { onTap() }

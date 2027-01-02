@@ -453,23 +453,65 @@ fun buildHomeContent(
         addView(value, LinearLayout.LayoutParams(wrap, wrap))
         addView(caption, LinearLayout.LayoutParams(wrap, wrap))
     }
-    fun dashValue() = label(26f, colors.text, bold = true).apply { gravity = Gravity.CENTER_HORIZONTAL }
+    fun dashValue(sizeSp: Float = 24f) = label(sizeSp, colors.text, bold = true).apply {
+        gravity = Gravity.CENTER_HORIZONTAL
+        includeFontPadding = false
+    }
     fun dashCaption() = label(10f, colors.textLo).apply { gravity = Gravity.CENTER_HORIZONTAL }
     val speedCol = dashColumn(
         dashValue().apply { text = "--" },
         dashCaption().apply { text = context.getString(R.string.car_dash_speed) },
     )
-    val compassArrow = TextView(context).apply {
-        text = "▲"
-        setTextColor(colors.text)
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 26f)
-        gravity = Gravity.CENTER_HORIZONTAL
+    // Vector needle instead of the "▲" glyph: rotating a TextView also rotates
+    // its layout box, which dragged the caption off-centre. This view spins
+    // only its canvas.
+    val compassArrow = object : View(context) {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = colors.accent
+            style = Paint.Style.FILL
+        }
+        override fun onDraw(canvas: Canvas) {
+            val w = width.toFloat(); val h = height.toFloat()
+            val cx = w / 2f; val cy = h / 2f
+            val r = minOf(w, h) / 2f
+            // Needle: filled tip pointing up, hollow tail pointing down.
+            val tip = Path().apply {
+                moveTo(cx, cy - r)
+                lineTo(cx + r * 0.52f, cy)
+                lineTo(cx - r * 0.52f, cy)
+                close()
+            }
+            val tail = Path().apply {
+                moveTo(cx, cy + r)
+                lineTo(cx + r * 0.52f, cy)
+                lineTo(cx - r * 0.52f, cy)
+                close()
+            }
+            canvas.save()
+            canvas.rotate(bearing, cx, cy)
+            canvas.drawPath(tail, paint.apply { color = colors.textLo })
+            canvas.drawPath(tip, paint.apply { color = colors.accent })
+            canvas.restore()
+        }
+        var bearing = 0f
+            set(value) {
+                if (field != value) { field = value; invalidate() }
+            }
     }
+    compassArrow.contentDescription = context.getString(R.string.car_dash_compass)
     val compassCol = dashColumn(
         compassArrow,
         dashCaption().apply { text = context.getString(R.string.car_dash_compass) },
-    )
-    val prayerValue = dashValue().apply { text = "--" }
+    ).apply {
+        // The needle is a View, not text: give it a box the same height as the
+        // 24sp speed value so both columns share a baseline.
+        (getChildAt(0).layoutParams as LinearLayout.LayoutParams).apply {
+            width = dp(24); height = dp(26)
+        }
+    }
+    // Prayer is a name + clock, not a 26sp display figure: at display size
+    // "Maghrib 19:31" overflowed the column and collided with the compass.
+    val prayerValue = dashValue(15f).apply { text = "--" }
     val prayerCol = dashColumn(
         prayerValue,
         dashCaption().apply { text = context.getString(R.string.car_dash_prayer) },
@@ -505,7 +547,7 @@ fun buildHomeContent(
             speedCol.getChildAt(0).let { (it as TextView).text = "$kmh" }
         }
         if (fresh && fix != null && showCompass) {
-            compassArrow.rotation = fix.bearing
+            compassArrow.bearing = fix.bearing
         }
 
         val now = System.currentTimeMillis()
@@ -527,11 +569,13 @@ fun buildHomeContent(
             }.getOrDefault("")
         }
         prayerCol.visibility = if (showPrayer && prayerLabel.isNotEmpty()) View.VISIBLE else View.GONE
-        // Dividers follow their left neighbour so no orphaned line is left behind.
-        sep1.visibility = speedCol.visibility
-        sep2.visibility = prayerCol.visibility
-        val anyVisible = speedCol.visibility == View.VISIBLE ||
-            compassCol.visibility == View.VISIBLE || prayerCol.visibility == View.VISIBLE
+        // A divider shows only when it has a visible column on BOTH sides.
+        // The old version keyed sep2 off the prayer column alone, so with
+        // speed and prayer off but compass on it drew a leading rule.
+        fun shown(v: View) = v.visibility == View.VISIBLE
+        sep1.visibility = if (shown(speedCol) && shown(compassCol)) View.VISIBLE else View.GONE
+        sep2.visibility = if (shown(compassCol) && shown(prayerCol)) View.VISIBLE else View.GONE
+        val anyVisible = shown(speedCol) || shown(compassCol) || shown(prayerCol)
         dashCard.visibility = if (anyVisible) View.VISIBLE else View.GONE
         prayerValue.text = prayerLabel.ifEmpty { "--" }
     }
@@ -539,14 +583,19 @@ fun buildHomeContent(
     // ===== compact floating media capsule =====
     // Shows the one active background source. Podcast playback takes priority;
     // starting either source stops the other, so controls never target both.
+    // Every fill here comes from the palette: the old hardcoded navy made the
+    // capsule's own text 1.02:1 on the DAY theme (invisible).
+    val mediaCapsuleBg = colors.card
+    val mediaCapsuleEdge = cardDivider
+    val mediaButtonBg = colors.cardHi
     val mediaBar = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         gravity = Gravity.CENTER_HORIZONTAL
         setPadding(dp(10), dp(6), dp(10), dp(4))
         background = GradientDrawable().apply {
             cornerRadius = dp(24).toFloat()
-            setColor(Color.argb(235, 17, 22, 29))
-            setStroke(dp(1), Color.argb(160, 53, 69, 84))
+            setColor(mediaCapsuleBg)
+            setStroke(dp(1), mediaCapsuleEdge)
         }
         elevation = dp(4).toFloat()
         visibility = View.GONE
@@ -557,11 +606,11 @@ fun buildHomeContent(
     }
     val mediaSourceIcon = ImageView(context).apply {
         scaleType = ImageView.ScaleType.FIT_CENTER
-        setPadding(dp(6), dp(6), dp(6), dp(6))
+        setPadding(dp(8), dp(8), dp(8), dp(8))
         background = GradientDrawable().apply {
-            cornerRadius = dp(17).toFloat()
-            setColor(Color.argb(235, 26, 34, 45))
-            setStroke(dp(1), Color.argb(160, 46, 58, 75))
+            cornerRadius = dp(40).toFloat()
+            setColor(colors.cardHi)
+            setStroke(dp(1), cardDivider)
         }
         setImageResource(R.drawable.ic_tile_youtube_music)
         isClickable = true
@@ -600,38 +649,55 @@ fun buildHomeContent(
     mediaTextCol.addView(mediaTitleTv, LinearLayout.LayoutParams(match, wrap))
     mediaTextCol.addView(mediaSubTv, LinearLayout.LayoutParams(match, wrap))
 
-    fun mediaBtn(sym: String, sizeDp: Int, primary: Boolean = false, onTap: () -> Unit) = TextView(context).apply {
+    // 48dp targets with 8dp gaps: the old 34dp circles were below the Android
+    // touch minimum and too close together for use on the move.
+    fun mediaBtn(sym: String, sizeDp: Int, primary: Boolean = false, contentDesc: CharSequence? = null, onTap: () -> Unit) = TextView(context).apply {
         text = sym
-        setTextColor(if (primary) colors.bg else colors.text)
+        setTextColor(if (primary) colors.onAccent else colors.text)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
         typeface = AppFonts.bold(context)
         gravity = Gravity.CENTER
-        background = GradientDrawable().apply {
-            cornerRadius = dp(sizeDp / 2).toFloat()
-            setColor(if (primary) colors.accent else Color.argb(235, 28, 36, 48))
-            setStroke(dp(1), if (primary) colors.accent else Color.argb(160, 43, 54, 70))
+        contentDescription = contentDesc
+        // Pressed state: without it a tap on the car screen gave no feedback
+        // at all (and the old palette fills were 1.1:1 apart anyway).
+        background = StateListDrawable().apply {
+            addState(intArrayOf(android.R.attr.state_pressed), GradientDrawable().apply {
+                cornerRadius = dp(sizeDp / 2).toFloat()
+                setColor(if (primary) colors.accent else colors.cardPressed)
+                setStroke(dp(1), colors.accent)
+            })
+            addState(intArrayOf(android.R.attr.state_focused), GradientDrawable().apply {
+                cornerRadius = dp(sizeDp / 2).toFloat()
+                setColor(if (primary) colors.accent else colors.cardHi)
+                setStroke(dp(1), colors.accent)
+            })
+            addState(intArrayOf(), GradientDrawable().apply {
+                cornerRadius = dp(sizeDp / 2).toFloat()
+                setColor(if (primary) colors.accent else mediaButtonBg)
+                setStroke(dp(1), if (primary) colors.accent else cardDivider)
+            })
         }
         isClickable = true
         isFocusable = true
         setOnClickListener { onTap() }
     }
-    val mediaPrevBtn = mediaBtn("‹", 34) {
+    val mediaPrevBtn = mediaBtn("‹", 48, contentDesc = context.getString(R.string.car_media_previous)) {
         if (PodcastPlayerHolder.isActive) PodcastPlayerHolder.seekBy(-30_000) else YouTubeMusicHolder.prevTrack()
     }
     lateinit var mediaPlayPauseBtn: TextView
-    mediaPlayPauseBtn = mediaBtn("⏸", 36, primary = true) {
+    mediaPlayPauseBtn = mediaBtn("⏸", 48, primary = true, contentDesc = context.getString(R.string.car_media_play_pause)) {
         if (PodcastPlayerHolder.isActive) PodcastPlayerHolder.togglePlayPause() else YouTubeMusicHolder.togglePlayPause()
         val playing = if (PodcastPlayerHolder.isActive) PodcastPlayerHolder.isPlaying else YouTubeMusicHolder.isPlaying
         mediaPlayPauseBtn.text = if (playing) "⏸" else "▶"
     }
-    val mediaNextBtn = mediaBtn("›", 34) {
+    val mediaNextBtn = mediaBtn("›", 48, contentDesc = context.getString(R.string.car_media_next)) {
         if (PodcastPlayerHolder.isActive) PodcastPlayerHolder.seekBy(30_000) else YouTubeMusicHolder.nextTrack()
     }
-    mediaRow.addView(mediaSourceIcon, LinearLayout.LayoutParams(dp(34), dp(34)).apply { marginEnd = dp(10) })
+    mediaRow.addView(mediaSourceIcon, LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginEnd = dp(10) })
     mediaRow.addView(mediaTextCol, LinearLayout.LayoutParams(dp(190), wrap).apply { marginEnd = dp(10) })
-    mediaRow.addView(mediaPrevBtn, LinearLayout.LayoutParams(dp(34), dp(34)).apply { marginEnd = dp(6) })
-    mediaRow.addView(mediaPlayPauseBtn, LinearLayout.LayoutParams(dp(36), dp(36)).apply { marginEnd = dp(6) })
-    mediaRow.addView(mediaNextBtn, LinearLayout.LayoutParams(dp(34), dp(34)))
+    mediaRow.addView(mediaPrevBtn, LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginEnd = dp(8) })
+    mediaRow.addView(mediaPlayPauseBtn, LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginEnd = dp(8) })
+    mediaRow.addView(mediaNextBtn, LinearLayout.LayoutParams(dp(48), dp(48)))
     mediaBar.addView(mediaRow, LinearLayout.LayoutParams(wrap, wrap))
 
     val mediaProgressFill = View(context).apply {
@@ -645,17 +711,19 @@ fun buildHomeContent(
         orientation = LinearLayout.HORIZONTAL
         setPadding(dp(12), 0, dp(12), 0)
         background = GradientDrawable().apply {
-            cornerRadius = dp(1).toFloat()
-            setColor(Color.argb(160, 36, 48, 64))
+            cornerRadius = dp(2).toFloat()
+            setColor(colors.cardHi)
         }
         addView(mediaProgressFill, LinearLayout.LayoutParams(0, match, 0f))
         addView(mediaProgressRest, LinearLayout.LayoutParams(0, match, 1f))
         visibility = View.GONE
     }
-    mediaBar.addView(mediaProgressTrack, LinearLayout.LayoutParams(match, dp(2)).apply {
-        topMargin = dp(4)
-        marginStart = dp(10)
-        marginEnd = dp(10)
+    // 4dp, not 2: a 2dp line on a car panel is at the edge of visible at
+    // arm's length, and the track/fill pair needs to read at a glance.
+    mediaBar.addView(mediaProgressTrack, LinearLayout.LayoutParams(match, dp(4)).apply {
+        topMargin = dp(6)
+        marginStart = dp(12)
+        marginEnd = dp(12)
     })
     root.addView(mediaBar, FrameLayout.LayoutParams(wrap, wrap).apply {
         gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
@@ -669,11 +737,12 @@ fun buildHomeContent(
     }
     // Trailing fade so a clipped tile row reads as scrollable; hidden once the
     // end is reached. The fade is on the end edge in layout terms, so it mirrors
-    // in RTL automatically.
+    // in RTL automatically. Fades to the palette background: the old black
+    // gradient painted a dark smear over the DAY theme's white UI.
     val menuFade = View(context).apply {
         background = GradientDrawable(
             GradientDrawable.Orientation.LEFT_RIGHT,
-            intArrayOf(Color.argb(0, 0, 0, 0), Color.argb(200, 0, 0, 0)),
+            intArrayOf(Color.TRANSPARENT, colors.bg),
         )
         visibility = View.GONE
     }
@@ -707,16 +776,19 @@ fun buildHomeContent(
                 addState(intArrayOf(android.R.attr.state_pressed), GradientDrawable().apply {
                     cornerRadius = dp(18).toFloat()
                     setColor(colors.cardPressed)
+                    setStroke(dp(1), colors.accent)
                 })
                 addState(intArrayOf(android.R.attr.state_focused), GradientDrawable().apply {
                     cornerRadius = dp(18).toFloat()
                     setColor(colors.cardHi)
-                    setStroke(dp(1), colors.cardEdge)
+                    setStroke(dp(1), colors.accent)
                 })
                 addState(intArrayOf(), GradientDrawable().apply {
                     cornerRadius = dp(18).toFloat()
-                    setColor(Color.argb(20, 255, 255, 255)) // soft glass chip so tiles read as tappable
-                    setStroke(dp(1), Color.argb(14, 255, 255, 255))
+                    // Palette chip, not white@8%: on DAY that was 1.01:1, so
+                    // every tile looked flat and untappable in daylight.
+                    setColor(colors.cardHi)
+                    setStroke(dp(1), colors.cardEdge)
                 })
             }
             setOnClickListener { tile.onTap() }
@@ -830,7 +902,7 @@ fun buildHomeContent(
             val charging = status == android.os.BatteryManager.BATTERY_STATUS_CHARGING ||
                 status == android.os.BatteryManager.BATTERY_STATUS_FULL
             batteryPct.text = if (pct >= 0) "$pct%" else ""
-            batteryIcon.setColorFilter(BatteryState.levelColor(pct))
+            batteryIcon.setColorFilter(BatteryState.levelColor(pct, colors))
             batteryCharging.visibility = if (charging) View.VISIBLE else View.GONE
         }
     }

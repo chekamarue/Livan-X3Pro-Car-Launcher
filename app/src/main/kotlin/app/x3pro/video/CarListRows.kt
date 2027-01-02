@@ -3,7 +3,6 @@ package app.x3pro.video
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.StateListDrawable
 import android.os.Handler
@@ -48,9 +47,10 @@ internal class RowAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
         val ctx = parent.context
+        val colors = app.x3pro.ui.theme.ThemeColors.forTheme(ctx, app.x3pro.ui.theme.AppTheme.current(ctx))
         if (viewType == 1) {
             val tv = TextView(ctx).apply {
-                setTextColor(Color.parseColor("#9AA7AE"))
+                setTextColor(colors.textLo)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
                 setPadding(dp(16), dp(14), dp(16), dp(6))
                 typeface = AppFonts.bold(ctx)
@@ -67,24 +67,24 @@ internal class RowAdapter(
             // Pressed state: car lists are touch-only while driving, so rows
             // need visible feedback (mirrors the home tile pattern).
             background = StateListDrawable().apply {
-                addState(intArrayOf(android.R.attr.state_pressed), GradientDrawable().apply { setColor(Color.parseColor("#1E2A31")) })
-                addState(intArrayOf(), GradientDrawable().apply { setColor(Color.parseColor("#12181D")) })
+                addState(intArrayOf(android.R.attr.state_pressed), GradientDrawable().apply { setColor(colors.cardPressed) })
+                addState(intArrayOf(), GradientDrawable().apply { setColor(colors.card) })
             }
             layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(2) }
         }
         val logo = ImageView(ctx).apply {
-            setBackgroundColor(Color.parseColor("#1F2A30"))
+            setBackgroundColor(colors.cardHi)
             scaleType = ImageView.ScaleType.FIT_CENTER
         }
         row.addView(logo, LinearLayout.LayoutParams(dp(64), dp(40)).apply { marginEnd = dp(16) })
         val texts = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         // VIEW_START: Latin channel names still line up with the row's start edge in Arabic.
         val title = TextView(ctx).apply {
-            setTextColor(Color.WHITE); setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
+            setTextColor(colors.text); setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
             typeface = AppFonts.regular(ctx); textAlignment = View.TEXT_ALIGNMENT_VIEW_START
         }
         val subtitle = TextView(ctx).apply {
-            setTextColor(Color.parseColor("#9AA7AE")); setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            setTextColor(colors.textLo); setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             typeface = AppFonts.regular(ctx); textAlignment = View.TEXT_ALIGNMENT_VIEW_START
         }
         texts.addView(title); texts.addView(subtitle)

@@ -286,6 +286,9 @@
     <string name="car_dash_speed">km/h</string>
     <string name="car_dash_compass">Heading</string>
     <string name="car_dash_prayer">Next prayer</string>
+    <string name="car_media_previous">Previous track</string>
+    <string name="car_media_play_pause">Play or pause</string>
+    <string name="car_media_next">Next track</string>
     <string name="prayer_fajr">Fajr</string>
     <string name="prayer_dhuhr">Dhuhr</string>
     <string name="prayer_asr">Asr</string>

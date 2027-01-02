@@ -286,6 +286,9 @@
     <string name="car_dash_speed">km/h</string>
     <string name="car_dash_compass">الاتجاه</string>
     <string name="car_dash_prayer">الصلاة القادمة</string>
+    <string name="car_media_previous">المقطع السابق</string>
+    <string name="car_media_play_pause">تشغيل أو إيقاف مؤقت</string>
+    <string name="car_media_next">المقطع التالي</string>
     <string name="prayer_fajr">الفجر</string>
     <string name="prayer_dhuhr">الظهر</string>
     <string name="prayer_asr">العصر</string>

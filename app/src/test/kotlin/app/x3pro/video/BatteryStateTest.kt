@@ -18,6 +18,15 @@ class BatteryStateTest {
     }
 
     @Test
+    fun paletteOverridesEveryBucket() {
+        val colors = app.x3pro.ui.theme.ThemeColors.DAY
+        assertEquals(colors.positive, BatteryState.levelColor(70, colors))
+        assertEquals(colors.caution, BatteryState.levelColor(40, colors))
+        assertEquals(colors.danger, BatteryState.levelColor(0, colors))
+        assertEquals(colors.textLo, BatteryState.levelColor(-1, colors))
+    }
+
+    @Test
     fun weatherIconsCoverDayAndNight() {
         val sunny = WeatherCard.iconForWeatherCode(0, true)
         val clearNight = WeatherCard.iconForWeatherCode(0, false)

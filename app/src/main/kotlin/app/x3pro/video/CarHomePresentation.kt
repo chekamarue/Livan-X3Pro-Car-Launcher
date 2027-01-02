@@ -446,12 +446,15 @@ fun buildHomeContent(
         bottomMargin = dp(119 + if (showDuaCard) 140 else 0)
         marginEnd = dp(78)
     })
-    fun dashColumn(value: TextView, caption: TextView) = LinearLayout(context).apply {
+    // value is a View, not a TextView: the compass column's value is the drawn
+    // needle, and all this does is stack the two. The value keeps whatever
+    // LayoutParams it already has (the needle carries its own size).
+    fun dashColumn(value: View, caption: TextView) = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         gravity = Gravity.CENTER_HORIZONTAL
         setPadding(dp(10), 0, dp(10), 0)
-        addView(value, LinearLayout.LayoutParams(wrap, wrap))
-        addView(caption, LinearLayout.LayoutParams(wrap, wrap))
+        addView(value)
+        addView(caption)
     }
     fun dashValue(sizeSp: Float = 24f) = label(sizeSp, colors.text, bold = true).apply {
         gravity = Gravity.CENTER_HORIZONTAL
@@ -499,16 +502,14 @@ fun buildHomeContent(
             }
     }
     compassArrow.contentDescription = context.getString(R.string.car_dash_compass)
+    // Size set before addView: mutating LayoutParams after the column has
+    // measured does not trigger a re-layout, and the needle is a View with no
+    // intrinsic size, so it would collapse to 0x0.
+    compassArrow.layoutParams = LinearLayout.LayoutParams(dp(24), dp(26))
     val compassCol = dashColumn(
         compassArrow,
         dashCaption().apply { text = context.getString(R.string.car_dash_compass) },
-    ).apply {
-        // The needle is a View, not text: give it a box the same height as the
-        // 24sp speed value so both columns share a baseline.
-        (getChildAt(0).layoutParams as LinearLayout.LayoutParams).apply {
-            width = dp(24); height = dp(26)
-        }
-    }
+    )
     // Prayer is a name + clock, not a 26sp display figure: at display size
     // "Maghrib 19:31" overflowed the column and collided with the compass.
     val prayerValue = dashValue(15f).apply { text = "--" }

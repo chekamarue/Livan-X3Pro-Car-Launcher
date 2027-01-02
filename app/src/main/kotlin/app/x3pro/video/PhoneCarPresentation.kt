@@ -61,6 +61,7 @@ class PhoneCarPresentation(
         load()
         // A voice "call X" arrives before this screen exists, so apply it here.
         pendingSearch?.let { q -> searchBox.setText(q); tab = Tab.CONTACTS; refresh() }
+        pendingSearch = null
     }
 
     override fun onNavBack(): Boolean {
@@ -284,6 +285,15 @@ class PhoneCarPresentation(
         alive = false
         super.dismiss()
     }
+
+    companion object {
+        /** Next Phone screen opens with this search filter (set by voice "call X"). */
+        private var pendingSearch: String? = null
+
+        fun requestSearch(query: String) {
+            pendingSearch = query.trim().ifBlank { null }
+        }
+    }
 }
 
 /** One list entry for the phone screen: avatar initial, name, number, tap to call. */
@@ -358,14 +368,5 @@ internal class PhoneRowAdapter(private val dp: (Int) -> Int) : RecyclerView.Adap
         holder.title.setTextColor(if (r.missed) colors.danger else colors.text)
         holder.detail.text = r.detail
         holder.root.setOnClickListener { r.onTap.invoke() }
-    }
-
-    companion object {
-        /** Next Phone screen opens with this search filter (set by voice "call X"). */
-        private var pendingSearch: String? = null
-
-        fun requestSearch(query: String) {
-            pendingSearch = query.trim().ifBlank { null }
-        }
     }
 }

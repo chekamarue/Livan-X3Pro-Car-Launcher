@@ -102,8 +102,10 @@ object PrayerCalc {
         val transitLocal = transitUtc + tzOffsetHours
 
         fun hoursToMillis(h: Double): Long {
-            val ms = cal.timeInMillis + (h * 3_600_000.0).toLong()
-            return ms
+            // cal.timeInMillis is *local* midnight, i.e. tzOffsetHours before
+            // 00:00 UTC, so the elapsed-from-midnight reference must be UTC.
+            val utcMidnight = cal.timeInMillis - (tzOffsetHours * 3_600_000.0).toLong()
+            return utcMidnight + (h * 3_600_000.0).toLong()
         }
 
         fun timeForAngle(angleDeg: Double): Double {

@@ -272,10 +272,6 @@
     <string name="set_voice_confirm_summary">Confirm commands and read results aloud</string>
     <string name="set_voice_commands_title">Supported commands</string>
     <string name="set_voice_commands_summary">Navigate to a place, call a contact, open an app, pause / resume / next track</string>
-    <string name="set_media_queue_title">Media queue</string>
-    <string name="set_media_queue_summary">Show what is playing and the up-next count on the car dashboard, across YouTube Music, radio and IPTV</string>
-    <string name="set_media_queue_persist_title">Remember the queue</string>
-    <string name="set_media_queue_persist_summary">Resume where you left off after the session ends</string>
     <string name="set_dash_enabled_title">Dashboard card</string>
     <string name="set_dash_enabled_summary">Show the speed, compass and prayer card on the car dashboard</string>
     <string name="set_dash_speed_title">Speed</string>

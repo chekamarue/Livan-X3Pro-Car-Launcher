@@ -272,10 +272,6 @@
     <string name="set_voice_confirm_summary">تأكيد الأوامر وقراءة النتائج بصوت عالٍ</string>
     <string name="set_voice_commands_title">الأوامر المدعومة</string>
     <string name="set_voice_commands_summary">الملاحة إلى مكان، اتصال بجهة اتصال، فتح تطبيق، إيقاف / متابعة / التالي، الراديو</string>
-    <string name="set_media_queue_title">قائمة التشغيل</string>
-    <string name="set_media_queue_summary">عرض ما يُشغَّل الآن وقائمة التالي على شاشة السيارة: يوتيوب ميوزيك والراديو وIPTV</string>
-    <string name="set_media_queue_persist_title">تذكّر القائمة</string>
-    <string name="set_media_queue_persist_summary">متابعة من حيث توقفت بعد انتهاء الجلسة</string>
     <string name="set_dash_enabled_title">بطاقة لوحة القيادة</string>
     <string name="set_dash_enabled_summary">إظهار بطاقة السرعة والاتجاه والصلاة على شاشة السيارة</string>
     <string name="set_dash_speed_title">السرعة</string>

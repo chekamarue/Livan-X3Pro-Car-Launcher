@@ -436,12 +436,14 @@ fun buildHomeContent(
         background = masterCardBg
         setPadding(dp(20), dp(10), dp(20), dp(10))
         elevation = dp(10).toFloat()
-        visibility = if (dashEnabled) View.VISIBLE else View.GONE
+        // Starts hidden: refreshDashboard() decides on the first tick, so the
+        // card cannot flash before GPS/prayer data exists.
+        visibility = View.GONE
     }
     root.addView(dashCard, FrameLayout.LayoutParams(wrap, wrap).apply {
         gravity = Gravity.BOTTOM or Gravity.END
-        // Sits one dua card + a gap above the bottom edge.
-        bottomMargin = dp(119 + 140)
+        // Clear the du'a card when it is shown, otherwise sit near the edge.
+        bottomMargin = dp(119 + if (showDuaCard) 140 else 0)
         marginEnd = dp(78)
     })
     fun dashColumn(value: TextView, caption: TextView) = LinearLayout(context).apply {
@@ -878,11 +880,6 @@ fun buildHomeContent(
                     mediaTitleTv.text = YouTubeMusicHolder.title?.takeIf { it.isNotBlank() } ?: "YouTube Music"
                     mediaSubTv.text = YouTubeMusicHolder.artist?.takeIf { it.isNotBlank() } ?: "YouTube Music"
                     mediaPlayPauseBtn.text = if (YouTubeMusicHolder.isPlaying) "⏸" else "▶"
-                }
-                // Queue count (v1.18.0): "+3" when items are queued.
-                if (app.x3pro.settings.AppSettings.mediaQueueEnabled(context)) {
-                    val q = app.x3pro.media.MediaQueue.upNext.size
-                    if (q > 0) mediaSubTv.text = (mediaSubTv.text.toString()) + "  +$q"
                 }
                 val progFrac = if (podcastActive) PodcastPlayerHolder.progressFraction else YouTubeMusicHolder.progressFraction
                 if (progFrac >= 0f) {

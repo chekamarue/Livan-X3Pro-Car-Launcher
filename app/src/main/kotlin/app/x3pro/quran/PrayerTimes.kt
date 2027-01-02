@@ -66,6 +66,7 @@ data class PrayerTimes(val prayers: List<Prayer>) {
         return ((n.atMillis - now + 59_999) / 60_000).toInt()
     }
 
+
     companion object {
         const val DAY_MS = 86_400_000L
     }
@@ -146,13 +147,6 @@ object PrayerCalc {
             .map { (name, h) -> Prayer(name, hoursToMillis(h)) }
 
         return PrayerTimes(list)
-    }
-
-    /** Normalizes to [0,24). */
-    private fun normalizeHours(h: Double): Double {
-        var v = h % 24.0
-        if (v < 0) v += 24.0
-        return v
     }
 
     /** Normalizes to [-12,12): equation of time is a small signed offset. */

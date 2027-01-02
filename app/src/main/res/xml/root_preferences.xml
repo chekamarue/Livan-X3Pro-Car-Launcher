@@ -642,17 +642,6 @@
                     android:summary="@string/set_voice_commands_summary" />
 
                 <SwitchPreferenceCompat
-                    android:key="media_queue_enabled"
-                    android:title="@string/set_media_queue_title"
-                    android:summary="@string/set_media_queue_summary"
-                    android:defaultValue="true" />
-                <SwitchPreferenceCompat
-                    android:key="media_queue_persist"
-                    android:title="@string/set_media_queue_persist_title"
-                    android:summary="@string/set_media_queue_persist_summary"
-                    android:defaultValue="true" />
-
-                <SwitchPreferenceCompat
                     android:key="dashboard_widgets_enabled"
                     android:title="@string/set_dash_enabled_title"
                     android:summary="@string/set_dash_enabled_summary"

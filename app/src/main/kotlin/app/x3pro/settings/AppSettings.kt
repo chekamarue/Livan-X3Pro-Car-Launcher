@@ -224,12 +224,6 @@ object AppSettings {
     fun voiceConfirmations(context: Context): Boolean =
         prefs(context).getBoolean("voice_confirmations", true)
 
-    fun mediaQueueEnabled(context: Context): Boolean =
-        prefs(context).getBoolean("media_queue_enabled", true)
-
-    fun mediaQueuePersist(context: Context): Boolean =
-        prefs(context).getBoolean("media_queue_persist", true)
-
     fun dashboardWidgetsEnabled(context: Context): Boolean =
         prefs(context).getBoolean("dashboard_widgets_enabled", true)
 

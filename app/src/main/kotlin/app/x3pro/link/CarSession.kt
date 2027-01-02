@@ -289,7 +289,6 @@ class CarSession(
                 accessoryModel = accessory.model, bytesRead = 0, bytesWritten = 0, lastError = null)
         }
         app.x3pro.diagnostics.TripLogger.start(context)
-        app.x3pro.media.MediaQueue.restore(context, app.x3pro.settings.AppSettings.mediaQueuePersist(context))
         features.start()
         transport = AdbTransport(conn, logger, channels(), ::onTransportClosed).also { it.start() }
         return true
@@ -298,7 +297,6 @@ class CarSession(
     /** The same channels over the car's Wi-Fi Direct TCP connections (no USB). */
     fun startWireless() {
         app.x3pro.diagnostics.TripLogger.start(context)
-        app.x3pro.media.MediaQueue.restore(context, app.x3pro.settings.AppSettings.mediaQueuePersist(context))
         features.start()
         val t = SocketTransport(logger, channels(), ::onTransportClosed)
         transport = t
@@ -368,7 +366,11 @@ class CarSession(
         app.x3pro.aa.AaSessionProbe.active?.stop()
         aaDecoder?.stop()
         aaDecoder = null
-        android.os.Handler(android.os.Looper.getMainLooper()).post { features.stop() }
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            features.stop()
+            // Free the recognizer/TTS engines; otherwise each session leaks them.
+            app.x3pro.voice.VoiceControl.release()
+        }
         app.x3pro.diagnostics.TripLogger.end(context)
         encoder?.release()
         encoder = null
@@ -771,7 +773,11 @@ class CarSession(
                 )
             }
             is app.x3pro.voice.VoiceCommands.Command.Call -> {
+                // Hosts the Phone screen with the name as a search filter (then
+                // the driver taps to dial) and says exactly that, rather than
+                // promising a call that does not start.
                 openContacts()
+                app.x3pro.video.PhoneCarPresentation.requestSearch(cmd.name)
                 app.x3pro.voice.VoiceControl.say(context, ui.getString(R.string.car_voice_open_contacts, cmd.name))
             }
             app.x3pro.voice.VoiceCommands.Command.PlayPause -> app.x3pro.media.MediaQueue.togglePlayPause()

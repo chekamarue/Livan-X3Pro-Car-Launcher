@@ -272,10 +272,6 @@
     <string name="set_voice_confirm_summary">Confirmer les commandes et lire les résultats à voix haute</string>
     <string name="set_voice_commands_title">Commandes prises en charge</string>
     <string name="set_voice_commands_summary">Naviguer vers un lieu, appeler un contact, ouvrir une appli, pause / reprendre / suivant</string>
-    <string name="set_media_queue_title">File de lecture</string>
-    <string name="set_media_queue_summary">Afficher la lecture en cours et la suite sur l\'écran de la voiture : YouTube Music, radio et IPTV</string>
-    <string name="set_media_queue_persist_title">Mémoriser la file</string>
-    <string name="set_media_queue_persist_summary">Reprendre là où vous étiez après la fin de la session</string>
     <string name="set_dash_enabled_title">Carte tableau de bord</string>
     <string name="set_dash_enabled_summary">Afficher la carte vitesse, boussole et prière sur l\'écran de la voiture</string>
     <string name="set_dash_speed_title">Vitesse</string>
